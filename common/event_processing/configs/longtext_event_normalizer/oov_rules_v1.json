@@ -1,0 +1,1652 @@
+{
+  "version": 3,
+  "supported_verbs_ref": "datasets/newproj/configs/longtext_event_normalizer/supported_verbs_v1.json",
+  "description": "Comprehensive draft handling rules for all OOV verbs observed by the 2026-06-12 full train/val/test dry-run. These are Codex-classified and should be treated as v4-cache draft rules, not final frozen annotation.",
+  "handling_types": {
+    "alias_to_supported": "Replace this parsed verb with a supported verb and keep it as an event.",
+    "merge_to_neighbor": "Do not create an independent event; merge this text/span into a nearby supported event after manual merge-rule design.",
+    "drop_parser_noise": "Ignore this parsed verb because it is usually a noun/state/parser artifact rather than a target motion event.",
+    "unsupported": "Keep as unsupported; cannot be safely represented by the current supported verb set.",
+    "needs_review": "No decision yet."
+  },
+  "rules": {
+    "adjust": {
+      "handling": "alias_to_supported",
+      "target_verb": "move",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "aim": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "applaud": {
+      "handling": "alias_to_supported",
+      "target_verb": "clap",
+      "confidence": "draft_high",
+      "note": "Close hand-action synonym."
+    },
+    "approach": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "arch": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "assist": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "attack": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "backstep": {
+      "handling": "alias_to_supported",
+      "target_verb": "step",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "bang": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "bat": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "block": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "bob": {
+      "handling": "alias_to_supported",
+      "target_verb": "bounce",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "box": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "brace": {
+      "handling": "alias_to_supported",
+      "target_verb": "hold",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "break": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "breakdance": {
+      "handling": "alias_to_supported",
+      "target_verb": "dance",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "brush": {
+      "handling": "alias_to_supported",
+      "target_verb": "wipe",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "build": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "bump": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "carry": {
+      "handling": "alias_to_supported",
+      "target_verb": "hold",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "cartwheel": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "cast": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "change": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "check": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "cheer": {
+      "handling": "alias_to_supported",
+      "target_verb": "wave",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "chop": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "circle": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "clasp": {
+      "handling": "alias_to_supported",
+      "target_verb": "grab",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "clockwise": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "manual_high",
+      "note": "Manual review: directional adjective/adverb, should remain only as a direction modifier of a neighboring action, not an independent event."
+    },
+    "close": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted from manual merge review: usually adjective/state phrase such as close to body, not an independent event."
+    },
+    "clutch": {
+      "handling": "alias_to_supported",
+      "target_verb": "grab",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "cock": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "collect": {
+      "handling": "alias_to_supported",
+      "target_verb": "pick",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "color": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "cook": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "cough": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "counter": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted from manual merge review: usually adjective in counter clockwise, not an independent event."
+    },
+    "cover": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "cower": {
+      "handling": "alias_to_supported",
+      "target_verb": "crouch",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "cradle": {
+      "handling": "alias_to_supported",
+      "target_verb": "hold",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "creep": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "crisscross": {
+      "handling": "alias_to_supported",
+      "target_verb": "cross",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "cup": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "curl": {
+      "handling": "alias_to_supported",
+      "target_verb": "bend",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "curve": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "cut": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "dart": {
+      "handling": "alias_to_supported",
+      "target_verb": "run",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "dash": {
+      "handling": "alias_to_supported",
+      "target_verb": "run",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "defend": {
+      "handling": "alias_to_supported",
+      "target_verb": "dodge",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "deliver": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "descend": {
+      "handling": "alias_to_supported",
+      "target_verb": "lower",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "dial": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "dig": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "dip": {
+      "handling": "alias_to_supported",
+      "target_verb": "lower",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "drag": {
+      "handling": "alias_to_supported",
+      "target_verb": "pull",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "draw": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "dribble": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "drift": {
+      "handling": "alias_to_supported",
+      "target_verb": "slide",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "drum": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "dry": {
+      "handling": "alias_to_supported",
+      "target_verb": "wipe",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "duck": {
+      "handling": "alias_to_supported",
+      "target_verb": "crouch",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "dust": {
+      "handling": "alias_to_supported",
+      "target_verb": "clean",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "eat": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "elbow": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "enter": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "excercise": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "exercise": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "face": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "fiddle": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "fight": {
+      "handling": "alias_to_supported",
+      "target_verb": "punch",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "fill": {
+      "handling": "alias_to_supported",
+      "target_verb": "pour",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "flail": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "flex": {
+      "handling": "alias_to_supported",
+      "target_verb": "bend",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "flick": {
+      "handling": "alias_to_supported",
+      "target_verb": "tap",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "fling": {
+      "handling": "alias_to_supported",
+      "target_verb": "throw",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "flip": {
+      "handling": "alias_to_supported",
+      "target_verb": "spin",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "float": {
+      "handling": "alias_to_supported",
+      "target_verb": "sway",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "fold": {
+      "handling": "alias_to_supported",
+      "target_verb": "bend",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "follow": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "gather": {
+      "handling": "alias_to_supported",
+      "target_verb": "pick",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "gesture": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "glance": {
+      "handling": "alias_to_supported",
+      "target_verb": "look",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "go": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "grasp": {
+      "handling": "alias_to_supported",
+      "target_verb": "grab",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "greet": {
+      "handling": "alias_to_supported",
+      "target_verb": "wave",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "grip": {
+      "handling": "alias_to_supported",
+      "target_verb": "grab",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "guard": {
+      "handling": "alias_to_supported",
+      "target_verb": "hold",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "guide": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "hammer": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "hand": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "hang": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "head": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "help": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted from manual merge review: purpose/auxiliary phrase such as to help them walk, not a motion event."
+    },
+    "hobble": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "hug": {
+      "handling": "alias_to_supported",
+      "target_verb": "hold",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "hunch": {
+      "handling": "alias_to_supported",
+      "target_verb": "bend",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "hurt": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "imitate": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "inspect": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "itch": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "jab": {
+      "handling": "alias_to_supported",
+      "target_verb": "punch",
+      "confidence": "draft_high",
+      "note": "Close action synonym; verify examples before committing."
+    },
+    "jerk": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "jiggle": {
+      "handling": "alias_to_supported",
+      "target_verb": "shake",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "juggle": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_low",
+      "note": "Classified by Codex full OOV pass: conservative default because no reliable supported equivalent was identified."
+    },
+    "karate": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "knee": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "kneel": {
+      "handling": "alias_to_supported",
+      "target_verb": "crouch",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "knock": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "land": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "launch": {
+      "handling": "alias_to_supported",
+      "target_verb": "throw",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "lead": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "manual_high",
+      "note": "Manual review: leading/lead is usually a modifier such as leading foot/leg in this corpus, not an independent motion event."
+    },
+    "leap": {
+      "handling": "alias_to_supported",
+      "target_verb": "jump",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "leave": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "leg": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "level": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "lie": {
+      "handling": "alias_to_supported",
+      "target_verb": "lay",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "limber": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "limp": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "listen": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "lock": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "lounge": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "lumber": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "lunge": {
+      "handling": "alias_to_supported",
+      "target_verb": "step",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "maintain": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "manipulate": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "march": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "mimic": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "mop": {
+      "handling": "alias_to_supported",
+      "target_verb": "clean",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "motion": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "nod": {
+      "handling": "alias_to_supported",
+      "target_verb": "look",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "observe": {
+      "handling": "alias_to_supported",
+      "target_verb": "look",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "outstretche": {
+      "handling": "alias_to_supported",
+      "target_verb": "stretch",
+      "confidence": "draft_high",
+      "note": "Lemma artifact seen in tagged text; normalize to stretch."
+    },
+    "paddle": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "paint": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "palm": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "pass": {
+      "handling": "alias_to_supported",
+      "target_verb": "throw",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "pause": {
+      "handling": "alias_to_supported",
+      "target_verb": "stop",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "pet": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "pitch": {
+      "handling": "alias_to_supported",
+      "target_verb": "throw",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "pivot": {
+      "handling": "alias_to_supported",
+      "target_verb": "turn",
+      "confidence": "draft_high",
+      "note": "Usually rotational motion."
+    },
+    "poke": {
+      "handling": "alias_to_supported",
+      "target_verb": "touch",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "pose": {
+      "handling": "alias_to_supported",
+      "target_verb": "stand",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "pound": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "pray": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "press": {
+      "handling": "alias_to_supported",
+      "target_verb": "push",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "proceed": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "prop": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "propel": {
+      "handling": "alias_to_supported",
+      "target_verb": "push",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "pump": {
+      "handling": "alias_to_supported",
+      "target_verb": "raise",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "rake": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "rasie": {
+      "handling": "alias_to_supported",
+      "target_verb": "raise",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "recoil": {
+      "handling": "alias_to_supported",
+      "target_verb": "move",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "recover": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Usually describes aftermath of fall/stumble/jump rather than a standalone supported event."
+    },
+    "regain": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "relax": {
+      "handling": "alias_to_supported",
+      "target_verb": "stop",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "release": {
+      "handling": "alias_to_supported",
+      "target_verb": "drop",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "remain": {
+      "handling": "alias_to_supported",
+      "target_verb": "stop",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "remove": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "rest": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "resume": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: ambiguous phase/object/state/modifier usage; merge into nearest compatible supported event instead of forcing a single action label."
+    },
+    "retract": {
+      "handling": "alias_to_supported",
+      "target_verb": "pull",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "retrieve": {
+      "handling": "alias_to_supported",
+      "target_verb": "pick",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "return": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Usually a directional/phase modifier for the neighboring event."
+    },
+    "reverse": {
+      "handling": "alias_to_supported",
+      "target_verb": "turn",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "ride": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "ring": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "rise": {
+      "handling": "alias_to_supported",
+      "target_verb": "stand",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "rock": {
+      "handling": "alias_to_supported",
+      "target_verb": "sway",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "roll": {
+      "handling": "alias_to_supported",
+      "target_verb": "spin",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "rotate": {
+      "handling": "alias_to_supported",
+      "target_verb": "turn",
+      "confidence": "draft_high",
+      "note": "Usually rotational motion."
+    },
+    "row": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "rush": {
+      "handling": "alias_to_supported",
+      "target_verb": "run",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "salute": {
+      "handling": "alias_to_supported",
+      "target_verb": "raise",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "saunter": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "saw": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "scan": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "scoop": {
+      "handling": "alias_to_supported",
+      "target_verb": "pick",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "screw": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "scrub": {
+      "handling": "alias_to_supported",
+      "target_verb": "wash",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "seat": {
+      "handling": "alias_to_supported",
+      "target_verb": "sit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "serve": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "settle": {
+      "handling": "alias_to_supported",
+      "target_verb": "stop",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "sew": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "shape": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Adjusted from manual merge review: usually noun describing path/object shape, not an independent event."
+    },
+    "shield": {
+      "handling": "alias_to_supported",
+      "target_verb": "hold",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "shift": {
+      "handling": "alias_to_supported",
+      "target_verb": "move",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "shimmy": {
+      "handling": "alias_to_supported",
+      "target_verb": "dance",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "shoot": {
+      "handling": "alias_to_supported",
+      "target_verb": "throw",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "shove": {
+      "handling": "alias_to_supported",
+      "target_verb": "push",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "show": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "shrug": {
+      "handling": "alias_to_supported",
+      "target_verb": "raise",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "sidestep": {
+      "handling": "alias_to_supported",
+      "target_verb": "step",
+      "confidence": "draft_medium",
+      "note": "Side-direction step variant."
+    },
+    "signal": {
+      "handling": "alias_to_supported",
+      "target_verb": "wave",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "sip": {
+      "handling": "alias_to_supported",
+      "target_verb": "drink",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "skip": {
+      "handling": "alias_to_supported",
+      "target_verb": "hop",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "slam": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "slap": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "slice": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "slouch": {
+      "handling": "alias_to_supported",
+      "target_verb": "lean",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "slump": {
+      "handling": "alias_to_supported",
+      "target_verb": "lower",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "smack": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "smash": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "smell": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "sneak": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Adjusted by Codex self-review: common motion meaning has a workable supported-verb substitute; examples should still be spot-checked before freezing."
+    },
+    "speed": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "splay": {
+      "handling": "alias_to_supported",
+      "target_verb": "spread",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "sprint": {
+      "handling": "alias_to_supported",
+      "target_verb": "run",
+      "confidence": "draft_high",
+      "note": "Fast run variant."
+    },
+    "squeeze": {
+      "handling": "alias_to_supported",
+      "target_verb": "grab",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "stack": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "stagger": {
+      "handling": "alias_to_supported",
+      "target_verb": "stumble",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "stare": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "stay": {
+      "handling": "alias_to_supported",
+      "target_verb": "stop",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "steady": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "steer": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "stir": {
+      "handling": "alias_to_supported",
+      "target_verb": "twist",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "stomp": {
+      "handling": "alias_to_supported",
+      "target_verb": "step",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "stoop": {
+      "handling": "alias_to_supported",
+      "target_verb": "bend",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "straddle": {
+      "handling": "alias_to_supported",
+      "target_verb": "spread",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "strafe": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "straighten": {
+      "handling": "alias_to_supported",
+      "target_verb": "stand",
+      "confidence": "draft_medium",
+      "note": "Often means return to upright posture; may also be merge-only."
+    },
+    "streche": {
+      "handling": "alias_to_supported",
+      "target_verb": "stretch",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "stride": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "strike": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "stroke": {
+      "handling": "alias_to_supported",
+      "target_verb": "rub",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "stroll": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_high",
+      "note": "Slow/casual walk variant."
+    },
+    "struggle": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "strum": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "strut": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "stuff": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "manual_high",
+      "note": "Manual review: usually object noun in phrases like pick up stuff, not an independent event."
+    },
+    "swat": {
+      "handling": "alias_to_supported",
+      "target_verb": "hit",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "sweep": {
+      "handling": "alias_to_supported",
+      "target_verb": "wipe",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "swinge": {
+      "handling": "alias_to_supported",
+      "target_verb": "swing",
+      "confidence": "draft_high",
+      "note": "Lemma artifact seen in tagged text; normalize to swing."
+    },
+    "swipe": {
+      "handling": "alias_to_supported",
+      "target_verb": "wipe",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "swirl": {
+      "handling": "alias_to_supported",
+      "target_verb": "spin",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "switch": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "swivel": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "thrust": {
+      "handling": "alias_to_supported",
+      "target_verb": "push",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "tie": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_low",
+      "note": "Classified by Codex full OOV pass: conservative default because no reliable supported equivalent was identified."
+    },
+    "tilt": {
+      "handling": "alias_to_supported",
+      "target_verb": "lean",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "tip": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "tiptoe": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "toe": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "toss": {
+      "handling": "alias_to_supported",
+      "target_verb": "throw",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "trip": {
+      "handling": "alias_to_supported",
+      "target_verb": "stumble",
+      "confidence": "draft_medium",
+      "note": "Likely close to stumble, but examples should be checked."
+    },
+    "tuck": {
+      "handling": "alias_to_supported",
+      "target_verb": "bend",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "twirl": {
+      "handling": "alias_to_supported",
+      "target_verb": "spin",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "type": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "unclasp": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_low",
+      "note": "Classified by Codex full OOV pass: conservative default because no reliable supported equivalent was identified."
+    },
+    "uncross": {
+      "handling": "alias_to_supported",
+      "target_verb": "cross",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "unfold": {
+      "handling": "alias_to_supported",
+      "target_verb": "spread",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "unscrew": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "unzip": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "uplift": {
+      "handling": "alias_to_supported",
+      "target_verb": "lift",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "uppercut": {
+      "handling": "alias_to_supported",
+      "target_verb": "punch",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "veer": {
+      "handling": "alias_to_supported",
+      "target_verb": "turn",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "waddle": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "waltz": {
+      "handling": "alias_to_supported",
+      "target_verb": "dance",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "wander": {
+      "handling": "alias_to_supported",
+      "target_verb": "walk",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "watch": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "widen": {
+      "handling": "alias_to_supported",
+      "target_verb": "spread",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "wiggle": {
+      "handling": "alias_to_supported",
+      "target_verb": "shake",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "wind": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: mostly body-part/direction/state token or parser artifact, not a standalone event."
+    },
+    "wobble": {
+      "handling": "alias_to_supported",
+      "target_verb": "sway",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "wrap": {
+      "handling": "alias_to_supported",
+      "target_verb": "hold",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "wriggle": {
+      "handling": "alias_to_supported",
+      "target_verb": "shake",
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: close supported-verb substitute; verify with examples before freezing v4."
+    },
+    "wring": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "write": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "yawn": {
+      "handling": "unsupported",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: no reliable equivalent in the current supported verb set."
+    },
+    "zag": {
+      "handling": "merge_to_neighbor",
+      "target_verb": null,
+      "confidence": "draft_medium",
+      "note": "Classified by Codex full OOV pass: phase/direction/shape/context modifier; merge into nearest compatible supported event."
+    },
+    "counterclockwise": {
+      "handling": "drop_parser_noise",
+      "target_verb": null,
+      "confidence": "manual_high",
+      "note": "Manual review: directional adjective/adverb, should remain only as a direction modifier of a neighboring action, not an independent event."
+    }
+  },
+  "coverage_report": {
+    "source_summary": "datasets/thesis/longtext_event_normalizer_oov_summary_v3.csv",
+    "source_dryrun": "datasets/thesis/longtext_event_normalizer_dryrun_v3.json",
+    "classified_oov_verb_count": 269,
+    "remaining_needs_review_count": 0,
+    "rule_verb_counts": {
+      "alias_to_supported": 151,
+      "drop_parser_noise": 14,
+      "merge_to_neighbor": 63,
+      "unsupported": 41
+    },
+    "event_handling_counts": {
+      "alias_to_supported": 9780,
+      "drop_parser_noise": 1216,
+      "merge_to_neighbor": 8332,
+      "unsupported": 1200
+    }
+  }
+}

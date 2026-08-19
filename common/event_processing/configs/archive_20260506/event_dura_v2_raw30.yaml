@@ -1,0 +1,37 @@
+MODEL:
+  CLIP_MODEL: "ViT-L/14@336px"
+  D_MODEL: 256
+  NHEAD: 4
+  NUM_LAYERS: 2
+  FFN_DIM: 512
+  MAX_EVENTS: 20
+  DROPOUT: 0.1
+
+DATA:
+  TRAIN_JSONL: "checkpoints/newproj/event_dura_v2_sequence_dataset_raw30/event_dura_v2_sequence_train.jsonl"
+  VAL_JSONL: "checkpoints/newproj/event_dura_v2_sequence_dataset_raw30/event_dura_v2_sequence_val.jsonl"
+  MAX_TRAIN_SAMPLES: -1
+  MAX_VAL_SAMPLES: -1
+
+LOSS:
+  RESIDUAL_WEIGHT_ALPHA: 1.0
+  RESIDUAL_WEIGHT_CLIP: 1.5
+  SHARE_LOSS_WEIGHT: 0.5
+
+TRAIN:
+  BATCH_SIZE: 256
+  EPOCHS: 120
+  LR: 0.0002
+  WEIGHT_DECAY: 0.0001
+  NUM_WORKERS: 4
+  LOG_DIR: "./checkpoints/newproj/event_dura_v2_predictor_raw30"
+  RESUME: ""
+  ONLYWEIGHTS: false
+  CLEAR_LOG_DIR: false
+  CHECK_VAL_EVERY_N_EPOCH: 1
+  NUM_SANITY_VAL_STEPS: 0
+  DDP_STRATEGY: "ddp_find_unused_parameters_true"
+  GPUS: 1
+  SEED: 42
+  EARLY_STOPPING_PATIENCE: 6
+  EARLY_STOPPING_MIN_DELTA: 0.0005

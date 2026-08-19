@@ -1,0 +1,791 @@
+{
+  "source_dir": "datasets/animation/newproj/motion_event_cache_raw30_v3",
+  "whitelist": "datasets/animation/newproj/motion_event_cache_raw30_v3/verb_whitelist_ge100_plus_selected_50_100.json",
+  "output_dir": "datasets/animation/newproj/motion_event_cache_raw30_v3_verb74_stratified",
+  "seed": 20260502,
+  "ratios": {
+    "train": 0.8,
+    "val": 0.1,
+    "test": 0.1
+  },
+  "total_weight": 20.0,
+  "verb_weight": 1.0,
+  "improve_passes": 5,
+  "source_events": 49860,
+  "kept_events": 44591,
+  "dropped_events": 5269,
+  "kept_verbs": 74,
+  "groups_motion_ids": 12882,
+  "objective": 0.0007207884387303976,
+  "target_total": {
+    "train": 35672.8,
+    "val": 4459.1,
+    "test": 4459.1
+  },
+  "actual_total": {
+    "train": 35669,
+    "val": 4461,
+    "test": 4461
+  },
+  "motion_id_overlaps": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "summary": {
+    "total_events": 44591,
+    "total_verbs": 74,
+    "split_counts": {
+      "train": 35669,
+      "val": 4461,
+      "test": 4461
+    },
+    "split_ratios": {
+      "train": 0.7999147810096208,
+      "val": 0.10004260949518962,
+      "test": 0.10004260949518962
+    },
+    "verbs": [
+      {
+        "verb": "walk",
+        "total": 6772,
+        "train": 5419,
+        "val": 677,
+        "test": 676,
+        "train_ratio": 0.8002067336089781,
+        "val_ratio": 0.09997046662728884,
+        "test_ratio": 0.09982279976373302
+      },
+      {
+        "verb": "stand",
+        "total": 3090,
+        "train": 2472,
+        "val": 309,
+        "test": 309,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "move",
+        "total": 2517,
+        "train": 2014,
+        "val": 252,
+        "test": 251,
+        "train_ratio": 0.8001589193484306,
+        "val_ratio": 0.10011918951132301,
+        "test_ratio": 0.09972189114024632
+      },
+      {
+        "verb": "raise",
+        "total": 1904,
+        "train": 1523,
+        "val": 190,
+        "test": 191,
+        "train_ratio": 0.7998949579831933,
+        "val_ratio": 0.09978991596638656,
+        "test_ratio": 0.10031512605042017
+      },
+      {
+        "verb": "step",
+        "total": 1632,
+        "train": 1306,
+        "val": 163,
+        "test": 163,
+        "train_ratio": 0.8002450980392157,
+        "val_ratio": 0.09987745098039216,
+        "test_ratio": 0.09987745098039216
+      },
+      {
+        "verb": "turn",
+        "total": 1490,
+        "train": 1192,
+        "val": 149,
+        "test": 149,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "put",
+        "total": 1463,
+        "train": 1171,
+        "val": 146,
+        "test": 146,
+        "train_ratio": 0.8004101161995899,
+        "val_ratio": 0.09979494190020506,
+        "test_ratio": 0.09979494190020506
+      },
+      {
+        "verb": "hold",
+        "total": 1389,
+        "train": 1111,
+        "val": 139,
+        "test": 139,
+        "train_ratio": 0.7998560115190785,
+        "val_ratio": 0.10007199424046076,
+        "test_ratio": 0.10007199424046076
+      },
+      {
+        "verb": "pick",
+        "total": 1024,
+        "train": 819,
+        "val": 102,
+        "test": 103,
+        "train_ratio": 0.7998046875,
+        "val_ratio": 0.099609375,
+        "test_ratio": 0.1005859375
+      },
+      {
+        "verb": "stop",
+        "total": 988,
+        "train": 790,
+        "val": 99,
+        "test": 99,
+        "train_ratio": 0.7995951417004049,
+        "val_ratio": 0.10020242914979757,
+        "test_ratio": 0.10020242914979757
+      },
+      {
+        "verb": "lift",
+        "total": 958,
+        "train": 766,
+        "val": 96,
+        "test": 96,
+        "train_ratio": 0.7995824634655533,
+        "val_ratio": 0.10020876826722339,
+        "test_ratio": 0.10020876826722339
+      },
+      {
+        "verb": "jump",
+        "total": 928,
+        "train": 742,
+        "val": 93,
+        "test": 93,
+        "train_ratio": 0.7995689655172413,
+        "val_ratio": 0.10021551724137931,
+        "test_ratio": 0.10021551724137931
+      },
+      {
+        "verb": "bend",
+        "total": 855,
+        "train": 684,
+        "val": 86,
+        "test": 85,
+        "train_ratio": 0.8,
+        "val_ratio": 0.10058479532163743,
+        "test_ratio": 0.09941520467836257
+      },
+      {
+        "verb": "run",
+        "total": 814,
+        "train": 651,
+        "val": 81,
+        "test": 82,
+        "train_ratio": 0.7997542997542998,
+        "val_ratio": 0.09950859950859951,
+        "test_ratio": 0.10073710073710074
+      },
+      {
+        "verb": "throw",
+        "total": 810,
+        "train": 648,
+        "val": 81,
+        "test": 81,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "use",
+        "total": 779,
+        "train": 623,
+        "val": 78,
+        "test": 78,
+        "train_ratio": 0.7997432605905006,
+        "val_ratio": 0.10012836970474968,
+        "test_ratio": 0.10012836970474968
+      },
+      {
+        "verb": "wave",
+        "total": 761,
+        "train": 609,
+        "val": 76,
+        "test": 76,
+        "train_ratio": 0.8002628120893561,
+        "val_ratio": 0.09986859395532194,
+        "test_ratio": 0.09986859395532194
+      },
+      {
+        "verb": "sit",
+        "total": 668,
+        "train": 534,
+        "val": 67,
+        "test": 67,
+        "train_ratio": 0.7994011976047904,
+        "val_ratio": 0.10029940119760479,
+        "test_ratio": 0.10029940119760479
+      },
+      {
+        "verb": "reach",
+        "total": 649,
+        "train": 519,
+        "val": 65,
+        "test": 65,
+        "train_ratio": 0.7996918335901386,
+        "val_ratio": 0.10015408320493066,
+        "test_ratio": 0.10015408320493066
+      },
+      {
+        "verb": "lower",
+        "total": 645,
+        "train": 516,
+        "val": 64,
+        "test": 65,
+        "train_ratio": 0.8,
+        "val_ratio": 0.09922480620155039,
+        "test_ratio": 0.10077519379844961
+      },
+      {
+        "verb": "bring",
+        "total": 634,
+        "train": 507,
+        "val": 64,
+        "test": 63,
+        "train_ratio": 0.7996845425867508,
+        "val_ratio": 0.10094637223974763,
+        "test_ratio": 0.09936908517350158
+      },
+      {
+        "verb": "stretch",
+        "total": 622,
+        "train": 498,
+        "val": 62,
+        "test": 62,
+        "train_ratio": 0.8006430868167203,
+        "val_ratio": 0.09967845659163987,
+        "test_ratio": 0.09967845659163987
+      },
+      {
+        "verb": "grab",
+        "total": 584,
+        "train": 467,
+        "val": 58,
+        "test": 59,
+        "train_ratio": 0.7996575342465754,
+        "val_ratio": 0.09931506849315068,
+        "test_ratio": 0.10102739726027397
+      },
+      {
+        "verb": "kick",
+        "total": 545,
+        "train": 436,
+        "val": 55,
+        "test": 54,
+        "train_ratio": 0.8,
+        "val_ratio": 0.10091743119266056,
+        "test_ratio": 0.09908256880733946
+      },
+      {
+        "verb": "lean",
+        "total": 545,
+        "train": 436,
+        "val": 54,
+        "test": 55,
+        "train_ratio": 0.8,
+        "val_ratio": 0.09908256880733946,
+        "test_ratio": 0.10091743119266056
+      },
+      {
+        "verb": "place",
+        "total": 539,
+        "train": 431,
+        "val": 54,
+        "test": 54,
+        "train_ratio": 0.7996289424860853,
+        "val_ratio": 0.10018552875695733,
+        "test_ratio": 0.10018552875695733
+      },
+      {
+        "verb": "take",
+        "total": 539,
+        "train": 431,
+        "val": 54,
+        "test": 54,
+        "train_ratio": 0.7996289424860853,
+        "val_ratio": 0.10018552875695733,
+        "test_ratio": 0.10018552875695733
+      },
+      {
+        "verb": "look",
+        "total": 535,
+        "train": 428,
+        "val": 53,
+        "test": 54,
+        "train_ratio": 0.8,
+        "val_ratio": 0.09906542056074766,
+        "test_ratio": 0.10093457943925234
+      },
+      {
+        "verb": "push",
+        "total": 522,
+        "train": 418,
+        "val": 52,
+        "test": 52,
+        "train_ratio": 0.8007662835249042,
+        "val_ratio": 0.09961685823754789,
+        "test_ratio": 0.09961685823754789
+      },
+      {
+        "verb": "dance",
+        "total": 498,
+        "train": 398,
+        "val": 50,
+        "test": 50,
+        "train_ratio": 0.7991967871485943,
+        "val_ratio": 0.10040160642570281,
+        "test_ratio": 0.10040160642570281
+      },
+      {
+        "verb": "jog",
+        "total": 478,
+        "train": 382,
+        "val": 48,
+        "test": 48,
+        "train_ratio": 0.799163179916318,
+        "val_ratio": 0.100418410041841,
+        "test_ratio": 0.100418410041841
+      },
+      {
+        "verb": "swing",
+        "total": 458,
+        "train": 366,
+        "val": 46,
+        "test": 46,
+        "train_ratio": 0.7991266375545851,
+        "val_ratio": 0.10043668122270742,
+        "test_ratio": 0.10043668122270742
+      },
+      {
+        "verb": "extend",
+        "total": 405,
+        "train": 324,
+        "val": 41,
+        "test": 40,
+        "train_ratio": 0.8,
+        "val_ratio": 0.10123456790123457,
+        "test_ratio": 0.09876543209876543
+      },
+      {
+        "verb": "stumble",
+        "total": 388,
+        "train": 310,
+        "val": 39,
+        "test": 39,
+        "train_ratio": 0.7989690721649485,
+        "val_ratio": 0.10051546391752578,
+        "test_ratio": 0.10051546391752578
+      },
+      {
+        "verb": "touch",
+        "total": 387,
+        "train": 310,
+        "val": 38,
+        "test": 39,
+        "train_ratio": 0.8010335917312662,
+        "val_ratio": 0.09819121447028424,
+        "test_ratio": 0.10077519379844961
+      },
+      {
+        "verb": "shake",
+        "total": 335,
+        "train": 268,
+        "val": 33,
+        "test": 34,
+        "train_ratio": 0.8,
+        "val_ratio": 0.09850746268656717,
+        "test_ratio": 0.10149253731343283
+      },
+      {
+        "verb": "sway",
+        "total": 314,
+        "train": 251,
+        "val": 32,
+        "test": 31,
+        "train_ratio": 0.7993630573248408,
+        "val_ratio": 0.10191082802547771,
+        "test_ratio": 0.09872611464968153
+      },
+      {
+        "verb": "drop",
+        "total": 310,
+        "train": 248,
+        "val": 31,
+        "test": 31,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "hop",
+        "total": 305,
+        "train": 244,
+        "val": 31,
+        "test": 30,
+        "train_ratio": 0.8,
+        "val_ratio": 0.10163934426229508,
+        "test_ratio": 0.09836065573770492
+      },
+      {
+        "verb": "squat",
+        "total": 282,
+        "train": 226,
+        "val": 28,
+        "test": 28,
+        "train_ratio": 0.8014184397163121,
+        "val_ratio": 0.09929078014184398,
+        "test_ratio": 0.09929078014184398
+      },
+      {
+        "verb": "balance",
+        "total": 256,
+        "train": 205,
+        "val": 25,
+        "test": 26,
+        "train_ratio": 0.80078125,
+        "val_ratio": 0.09765625,
+        "test_ratio": 0.1015625
+      },
+      {
+        "verb": "cross",
+        "total": 253,
+        "train": 203,
+        "val": 25,
+        "test": 25,
+        "train_ratio": 0.8023715415019763,
+        "val_ratio": 0.09881422924901186,
+        "test_ratio": 0.09881422924901186
+      },
+      {
+        "verb": "pace",
+        "total": 249,
+        "train": 199,
+        "val": 25,
+        "test": 25,
+        "train_ratio": 0.7991967871485943,
+        "val_ratio": 0.10040160642570281,
+        "test_ratio": 0.10040160642570281
+      },
+      {
+        "verb": "catch",
+        "total": 242,
+        "train": 194,
+        "val": 24,
+        "test": 24,
+        "train_ratio": 0.8016528925619835,
+        "val_ratio": 0.09917355371900827,
+        "test_ratio": 0.09917355371900827
+      },
+      {
+        "verb": "fall",
+        "total": 212,
+        "train": 170,
+        "val": 21,
+        "test": 21,
+        "train_ratio": 0.8018867924528302,
+        "val_ratio": 0.09905660377358491,
+        "test_ratio": 0.09905660377358491
+      },
+      {
+        "verb": "come",
+        "total": 208,
+        "train": 166,
+        "val": 21,
+        "test": 21,
+        "train_ratio": 0.7980769230769231,
+        "val_ratio": 0.10096153846153846,
+        "test_ratio": 0.10096153846153846
+      },
+      {
+        "verb": "crouch",
+        "total": 204,
+        "train": 163,
+        "val": 20,
+        "test": 21,
+        "train_ratio": 0.7990196078431373,
+        "val_ratio": 0.09803921568627451,
+        "test_ratio": 0.10294117647058823
+      },
+      {
+        "verb": "pull",
+        "total": 204,
+        "train": 163,
+        "val": 21,
+        "test": 20,
+        "train_ratio": 0.7990196078431373,
+        "val_ratio": 0.10294117647058823,
+        "test_ratio": 0.09803921568627451
+      },
+      {
+        "verb": "wipe",
+        "total": 197,
+        "train": 157,
+        "val": 20,
+        "test": 20,
+        "train_ratio": 0.7969543147208121,
+        "val_ratio": 0.10152284263959391,
+        "test_ratio": 0.10152284263959391
+      },
+      {
+        "verb": "clap",
+        "total": 191,
+        "train": 153,
+        "val": 19,
+        "test": 19,
+        "train_ratio": 0.8010471204188482,
+        "val_ratio": 0.09947643979057591,
+        "test_ratio": 0.09947643979057591
+      },
+      {
+        "verb": "climb",
+        "total": 187,
+        "train": 149,
+        "val": 19,
+        "test": 19,
+        "train_ratio": 0.7967914438502673,
+        "val_ratio": 0.10160427807486631,
+        "test_ratio": 0.10160427807486631
+      },
+      {
+        "verb": "hit",
+        "total": 184,
+        "train": 147,
+        "val": 19,
+        "test": 18,
+        "train_ratio": 0.7989130434782609,
+        "val_ratio": 0.10326086956521739,
+        "test_ratio": 0.09782608695652174
+      },
+      {
+        "verb": "rub",
+        "total": 169,
+        "train": 135,
+        "val": 17,
+        "test": 17,
+        "train_ratio": 0.7988165680473372,
+        "val_ratio": 0.10059171597633136,
+        "test_ratio": 0.10059171597633136
+      },
+      {
+        "verb": "twist",
+        "total": 168,
+        "train": 134,
+        "val": 17,
+        "test": 17,
+        "train_ratio": 0.7976190476190477,
+        "val_ratio": 0.10119047619047619,
+        "test_ratio": 0.10119047619047619
+      },
+      {
+        "verb": "crawl",
+        "total": 160,
+        "train": 128,
+        "val": 16,
+        "test": 16,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "spin",
+        "total": 151,
+        "train": 121,
+        "val": 15,
+        "test": 15,
+        "train_ratio": 0.8013245033112583,
+        "val_ratio": 0.09933774834437085,
+        "test_ratio": 0.09933774834437085
+      },
+      {
+        "verb": "punch",
+        "total": 150,
+        "train": 120,
+        "val": 15,
+        "test": 15,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "wash",
+        "total": 149,
+        "train": 119,
+        "val": 15,
+        "test": 15,
+        "train_ratio": 0.7986577181208053,
+        "val_ratio": 0.10067114093959731,
+        "test_ratio": 0.10067114093959731
+      },
+      {
+        "verb": "bounce",
+        "total": 137,
+        "train": 109,
+        "val": 14,
+        "test": 14,
+        "train_ratio": 0.7956204379562044,
+        "val_ratio": 0.10218978102189781,
+        "test_ratio": 0.10218978102189781
+      },
+      {
+        "verb": "open",
+        "total": 137,
+        "train": 109,
+        "val": 14,
+        "test": 14,
+        "train_ratio": 0.7956204379562044,
+        "val_ratio": 0.10218978102189781,
+        "test_ratio": 0.10218978102189781
+      },
+      {
+        "verb": "shuffle",
+        "total": 133,
+        "train": 107,
+        "val": 13,
+        "test": 13,
+        "train_ratio": 0.8045112781954887,
+        "val_ratio": 0.09774436090225563,
+        "test_ratio": 0.09774436090225563
+      },
+      {
+        "verb": "scratch",
+        "total": 130,
+        "train": 104,
+        "val": 13,
+        "test": 13,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "spread",
+        "total": 126,
+        "train": 101,
+        "val": 13,
+        "test": 12,
+        "train_ratio": 0.8015873015873016,
+        "val_ratio": 0.10317460317460317,
+        "test_ratio": 0.09523809523809523
+      },
+      {
+        "verb": "pour",
+        "total": 125,
+        "train": 100,
+        "val": 13,
+        "test": 12,
+        "train_ratio": 0.8,
+        "val_ratio": 0.104,
+        "test_ratio": 0.096
+      },
+      {
+        "verb": "clean",
+        "total": 124,
+        "train": 99,
+        "val": 13,
+        "test": 12,
+        "train_ratio": 0.7983870967741935,
+        "val_ratio": 0.10483870967741936,
+        "test_ratio": 0.0967741935483871
+      },
+      {
+        "verb": "drink",
+        "total": 107,
+        "train": 85,
+        "val": 11,
+        "test": 11,
+        "train_ratio": 0.794392523364486,
+        "val_ratio": 0.102803738317757,
+        "test_ratio": 0.102803738317757
+      },
+      {
+        "verb": "slide",
+        "total": 105,
+        "train": 84,
+        "val": 10,
+        "test": 11,
+        "train_ratio": 0.8,
+        "val_ratio": 0.09523809523809523,
+        "test_ratio": 0.10476190476190476
+      },
+      {
+        "verb": "bow",
+        "total": 90,
+        "train": 72,
+        "val": 9,
+        "test": 9,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "dodge",
+        "total": 90,
+        "train": 72,
+        "val": 9,
+        "test": 9,
+        "train_ratio": 0.8,
+        "val_ratio": 0.1,
+        "test_ratio": 0.1
+      },
+      {
+        "verb": "flap",
+        "total": 88,
+        "train": 70,
+        "val": 9,
+        "test": 9,
+        "train_ratio": 0.7954545454545454,
+        "val_ratio": 0.10227272727272728,
+        "test_ratio": 0.10227272727272728
+      },
+      {
+        "verb": "swim",
+        "total": 88,
+        "train": 70,
+        "val": 9,
+        "test": 9,
+        "train_ratio": 0.7954545454545454,
+        "val_ratio": 0.10227272727272728,
+        "test_ratio": 0.10227272727272728
+      },
+      {
+        "verb": "lay",
+        "total": 82,
+        "train": 66,
+        "val": 8,
+        "test": 8,
+        "train_ratio": 0.8048780487804879,
+        "val_ratio": 0.0975609756097561,
+        "test_ratio": 0.0975609756097561
+      },
+      {
+        "verb": "point",
+        "total": 76,
+        "train": 61,
+        "val": 7,
+        "test": 8,
+        "train_ratio": 0.8026315789473685,
+        "val_ratio": 0.09210526315789473,
+        "test_ratio": 0.10526315789473684
+      },
+      {
+        "verb": "tap",
+        "total": 58,
+        "train": 46,
+        "val": 6,
+        "test": 6,
+        "train_ratio": 0.7931034482758621,
+        "val_ratio": 0.10344827586206896,
+        "test_ratio": 0.10344827586206896
+      }
+    ]
+  }
+}

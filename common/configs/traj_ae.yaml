@@ -1,0 +1,21 @@
+d_time: 1
+d_model: 256
+n_heads: 8
+ff_dim: 512
+enc_layers: 4
+dec_layers: 4
+num_layers: 4
+dropout: 0.1
+encodertype: transformer
+in_channels: 8
+# encodertype: cnn
+# in_channels: 6
+resume_onlyweight: true
+
+RESUME: checkpoints/trajae/best.ckpt
+train: 
+  logdir: './checkpoints/trajae/logs'
+  epochs: 300
+  lr: 0.001
+  batch_size: 128
+  num_workers: 2

@@ -1,0 +1,54 @@
+NAME: FlexibleTextMotionEvaluator
+
+INPUT_DIM: 138  # normalized 22*6 rot6d + 3 root_pos + 3 root_vel
+LATENT_DIM: 1024
+EMBED_DIM: 512
+FF_SIZE: 2048
+NUM_LAYERS: 8
+NUM_HEADS: 8
+DROPOUT: 0.1
+ACTIVATION: gelu
+
+TEXT_ENCODER_TYPE: clip_transformer
+CLIP_BACKEND: auto
+CLIP_MODEL_NAME: ViT-L/14@336px
+CLIP_PRETRAINED: openai/clip-vit-large-patch14
+FREEZE_TEXT_ENCODER: True
+FREEZE_TOKEN_EMBEDDING: True
+TEXT_NUM_LAYERS: 8
+TEXT_NUM_HEADS: 8
+TEXT_FF_SIZE: 2048
+TEXT_DROPOUT: 0.1
+MAX_TEXT_LENGTH: 77
+INIT_LOGIT_SCALE: 2.659260036932778
+
+TRAIN:
+  BATCH_SIZE: 72
+  EPOCHS: 1000
+  LR: 0.00003
+  WEIGHT_DECAY: 0.0001
+  NUM_WORKERS: 2
+  LOG_DIR: './checkpoints/flexible_singleclip_longpair138_norm'
+  CHECK_VAL_EVERY_N_EPOCH: 1
+  SAVE_TOP_K: 1
+  EARLY_STOPPING_PATIENCE: 50
+  RANDOM_TRIM_RATIO: 0.1
+  RESUME:
+  ONLYWEIGHTS: False
+
+EVENT_DATA:
+  DATA_MODE: 'long_pair'
+  EVENT_CACHE_TRAIN: 'animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_train.json'
+  EVENT_CACHE_VAL: 'animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_val.json'
+  MOTION_ROOT: 'HumanML3D/single_motion'
+  TEXT_ROOT: 'HumanML3D/texts'
+  STATS_MEAN_PATH: 'HumanML3D/split_eventcache_raw30_v3/event_alignstart_train_mean.npy'
+  STATS_STD_PATH: 'HumanML3D/split_eventcache_raw30_v3/event_alignstart_train_std.npy'
+  ALIGN_START: True
+  VERBS: ''
+  MIN_EVENT_FRAMES: 1
+  MAX_EVENTS_PER_VERB: 0
+  LONGPAIR_REQUIRE_FULL_CAPTION: True
+  LONGPAIR_MAX_TEXTS_PER_MOTION: 0
+  PRELOAD_FULL_MOTIONS: True
+  DEDUP_TEXT_IN_BATCH: True

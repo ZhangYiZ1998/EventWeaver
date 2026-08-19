@@ -1,0 +1,160 @@
+############################################
+# MARDM Stage 1: AutoEncoder pretraining on custom138 (2 GPUs)
+# Shared across both the ①event-baseline and ③fullseq-baseline MARDM
+# diffusion-stage configs (see TRAIN.PRETRAINED_VAE in those configs) --
+# the AE is a pure motion-feature compressor with no text/event framing
+# dependence, so one checkpoint is reused by both downstream configs.
+# DATASET section here mirrors the fullseq config (broadest length variety);
+# see config_mardm_custom138_text_baseline_2gpu.yaml / _fullseq_ for the
+# Stage 2 (diffusion) configs that consume this checkpoint.
+############################################
+
+NAME: mardm_custom138_ae_stage1_2gpu
+DEBUG: False
+ACCELERATOR: 'gpu'
+DEVICE: [0]  # switched to 1 GPU for faster queueing; batch size bumped to 512 to compensate
+
+TRAIN:
+  STAGE: vae
+  DATASETS: ['custom138']
+  NUM_WORKERS: 12
+  BATCH_SIZE: 512   # single GPU now (see DEVICE above); empirically probed up to 512 with
+                    # no OOM on A100-40G (peak_reserved 3.0/3.7/4.4/5.2/6.6/8.0 GB @
+                    # bs=64/128/192/256/384/512) -- bumped from 256->512 to compensate for
+                    # dropping the 2nd GPU, still only ~8GB/40GB used
+  END_EPOCH: 50000  # bumped way up (was 3000, first run only reached epoch 2204 in 4h) so END_EPOCH
+                    # is never the binding constraint -- SLURM --time is the only real stop condition
+  # 2026-07-25: set to the Stage1 experiment dir to CONTINUE training toward convergence.
+  # train.py's resume path (see resolve_resume_checkpoint) picks up checkpoints/last.ckpt
+  # (epoch 2204, val=0.00060, still improving ~5%/200ep -- not yet plateaued, not overfit,
+  # was only stopped by the previous run's 4h time limit) and restores full optimizer/
+  # scheduler state (both LR milestones already consumed, so LR continues flat from where
+  # it left off -- no re-warmup). Set back to null for a from-scratch run.
+  RESUME: 'experiments/mardm/debug--mardm_custom138_ae_stage1_2gpu'
+  PRETRAINED: ''
+  PRETRAINED_STRICT: False
+  PRETRAINED_VAE: ''
+  OPTIM:
+    TYPE: AdamW
+    LR: 2e-4
+  ABLATION:
+    VAE: False
+    VAE_PE_TYPE: 'sine'
+    VAE_PE_DIM: '1D'
+    VAE_LATENT_NUMS: 8
+    RF_SEP: False
+    LN_Sampling: False
+    WARM_UP: False
+    HINT_GUIDANCE: False
+
+model:
+  model_type: 'mardm'
+  condition_type: 'text'
+  clip_path: 'openai/clip-vit-large-patch14'
+  mardm_ae:
+    drop_root_xz: True  # 138D->136D AE space, mirrors MoLingo VAE migration decision (drop root_pos X/Z, keep Y+vel)
+    output_emb_width: 512
+    down_t: 2
+    stride_t: 2
+    width: 512
+    depth: 3
+    dilation_growth_rate: 3
+    activation: 'relu'
+    norm: null
+  mardm_optim:
+    # Matches official train_AE.py exactly (betas=(0.9,0.99), weight_decay=0.0).
+    # 2026-07-24 postmortem: run 4915272 used AdamW's plain defaults
+    # (betas=(0.9,0.999), weight_decay=0.01) with NO lr decay at all --
+    # converged beautifully to val=0.00093 by epoch~420, then collapsed
+    # ~200x within one 20-epoch validation interval and never recovered for
+    # the remaining ~1800 epochs. beta2=0.999 keeps a much longer memory of
+    # the (shrinking) gradient second moment than the paper's 0.99, letting
+    # Adam's adaptive step size grow unboundedly during the long, very-low-
+    # gradient plateau near the optimum -- exactly what a never-decayed LR
+    # gives every opportunity to do. milestones are in raw *training step*
+    # units (~35 steps/epoch at batch_size=512), stepped every iteration
+    # (matches official train_AE.py's per-iteration scheduler.step()),
+    # placed well before the step~15000 danger zone observed in that run.
+    adamw_betas: [0.9, 0.99]
+    weight_decay: 0.0
+    lr_milestones: [3000, 8000]
+    lr_decay_gamma: 0.1
+
+EVAL:
+  DATASETS: ['custom138']
+  BATCH_SIZE: 32
+  NUM_WORKERS: 4
+  SPLIT: test
+
+TEST:
+  CHECKPOINTS: ''
+  DATASETS: ['custom138']
+  SPLIT: test
+  BATCH_SIZE: 32
+  NUM_WORKERS: 4
+  MEAN: False
+  NUM_SAMPLES: 1
+  FACT: 1
+
+DEMO:
+  TYPE: ''
+  CHECKPOINTS: ''
+  DATASETS: ['custom138']
+  SPLIT: test
+  BATCH_SIZE: 1
+  MEAN: False
+  NUM_SAMPLES: 1
+  FACT: 1
+  SAMPLE_NUMS: 10
+  REPLICATION: 1
+
+METRIC:
+  TYPE: []
+
+LOSS:
+  TYPE: mld
+  LAMBDA_LATENT: 1.0e-5
+  LAMBDA_KL: 1.0e-4
+  LAMBDA_REC: 1.0
+  LAMBDA_GEN: 1.0
+  LAMBDA_CROSS: 1.0
+  LAMBDA_CYCLE: 0.0
+  LAMBDA_PRIOR: 0.0
+  DIST_SYNC_ON_STEP: False
+
+LOGGER:
+  SAVE_CHECKPOINT_EPOCH: 20  # epochs are fast at this batch size (~1096/256≈68 steps/epoch);
+  CHECK_VAL_EVERY_N_EPOCH: 20  # validating/saving every epoch would waste wall-clock on dataloader overhead
+  TENSORBOARD: True
+  WANDB:
+    PROJECT: null
+    OFFLINE: False
+    RESUME_ID: null
+
+DATASET:
+  NFEATS: 138
+  NJOINTS: 22
+  WORD_VERTILIZER_PATH: './checkpoints/glove/'
+  CUSTOM138:
+    ROOT: './datasets/custom138/'
+    SPLIT_ROOT: './datasets/custom138/'
+    MOTION_ROOT: '../datasets/HumanML3D/single_motionnew/'
+    TEXT_ROOT: '../datasets/HumanML3D/texts/'
+    EVENT_CACHE_TRAIN: '../datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_train.json'
+    EVENT_CACHE_VAL: '../datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_val.json'
+    EVENT_CACHE_TEST: '../datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_test.json'
+    MEAN_PATH: './datasets/custom138/Mean.npy'
+    STD_PATH: './datasets/custom138/Std.npy'
+    ALIGN_START: True
+    USE_EVENT_SEGMENTS: False
+    FULL_TEXT_ONLY_ZERO_SPAN: False
+    FULL_TEXT_PICK_FIRST: False
+    FULL_TEXT_RANDOM_SAMPLE: True
+    USE_BOUNDARY_CONDITION: False
+    BOUNDARY_FRAMES: 8
+    TARGET_PRE_FRAMES: 20
+    TARGET_POST_FRAMES: 20
+    MIN_MOTION_LENGTH: 1
+    MAX_MOTION_LENGTH: 196
+    UNIT_LEN: 4
+    ALLOWED_VERBS: null

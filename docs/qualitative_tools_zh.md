@@ -1,0 +1,85 @@
+# 定性检视工具
+
+*[English version: qualitative_tools.md](qualitative_tools.md)*
+
+本仓库附带一组用于**观察动作**（而非给动作打分）的小工具。它们都不训练、不评测：输入是磁盘上
+已有的结果（GT 或生成的 `.npz`），输出是可以看、可以对比、可以放进图里的东西。
+
+它们按"和产出它们的代码放在一起"的原则分散在各处，而不是集中在一个目录里。本页就是索引；每个
+条目说明它吃什么、吐什么、怎么启动。路径均相对仓库根目录。
+
+开始前两点说明：
+
+- 标注 **交互式** 的工具会起一个本地 web 服务并在浏览器打开页面。它们的用途就是让人用眼睛看，
+  因此没有批处理模式。
+- 渲染 SMPL mesh 的工具需要 SMPL body model，本仓库**不**再分发，见
+  [`../motionlab/rfmotion/PROVENANCE.md`](../motionlab/rfmotion/PROVENANCE.md) 的许可说明。
+
+## 浏览生成结果
+
+| 工具 | 输入 | 输出 |
+|---|---|---|
+| [`motionlab/viz_npz.py`](../motionlab/viz_npz.py) | 任意 rotroot135 `.npz`（可选附文本 `.jsonl`） | `localhost:8765` 交互式骨架播放器 |
+| [`common/event_processing/trainfile/tools/serve_chain_npz_viewer.py`](../common/event_processing/trainfile/tools/serve_chain_npz_viewer.py) | chain 产物（`{motionID}::txt00` → `[T,135]`，附 `::text`） | `localhost:8797` 交互式骨架播放器 |
+| [`common/event_processing/trainfile/tools/serve_rotroot135_compare.py`](../common/event_processing/trainfile/tools/serve_rotroot135_compare.py) | GT + **多个** rotroot135 bank 同时载入 | 多路对比页，每个 bank 一个复选框 |
+| [`common/event_processing/trainfile/tools/serve_qualitative_npz_picker.py`](../common/event_processing/trainfile/tools/serve_qualitative_npz_picker.py) | 一个 rotroot135 bank + event cache | 人工挑选定性展示样本的页面 |
+
+四者均为交互式。只是想看看某个 `.npz` 里有什么，用 `viz_npz.py`。
+
+## 检视编辑实验（EXP4）
+
+| 工具 | 输入 | 输出 |
+|---|---|---|
+| [`motionlab/viz_edit_results.py`](../motionlab/viz_edit_results.py) | `--pairs-json` + GT 动作目录 + 一个或多个生成目录（`--ec-dir`/`--fs-dir`） | `localhost:8766` 交互页；把 GT 上下文拼接到每段生成的 B 区两侧，因此能看到编辑"在原位"的效果 |
+| [`common/exp_eval/viz_edit_pairs_review.py`](../common/exp_eval/viz_edit_pairs_review.py) | `--pairs-json` + 仅 GT 动作目录 | `localhost:8767` 交互页，用于在跑模型之前先复核编辑对本身 |
+
+两者唯一差别是是否载入生成结果。
+
+## 渲染 SMPL mesh
+
+| 工具 | 输入 | 输出 | 交互式 |
+|---|---|---|---|
+| [`common/event_processing/trainfile/tools/serve_smpl_mesh_viewer.py`](../common/event_processing/trainfile/tools/serve_smpl_mesh_viewer.py) | rotroot135 `.npz` + SMPL 模型 | 浏览器 mesh 查看器；帧从页面上直接保存，保存的文件名会记录帧区间 | 是 |
+| [`common/event_processing/trainfile/tools/render_smpl_mesh_sequence.py`](../common/event_processing/trainfile/tools/render_smpl_mesh_sequence.py) | rotroot135 `.npz` + `--key` + SMPL 模型 | mp4，或 PNG 关键帧（`--save-keyframes`）、骨架叠加、顶点 `.npz` | 否 |
+
+`render_smpl_mesh_sequence.py` 是批处理版本，需要 `pyrender`、`trimesh`、`smplx`。
+
+## 构建可分享的对比 bundle
+
+| 工具 | 输入 | 输出 |
+|---|---|---|
+| [`common/event_processing/trainfile/tools/export_exp1_mesh_compare_bundle.py`](../common/event_processing/trainfile/tools/export_exp1_mesh_compare_bundle.py) | 一个 rotroot135 bank + key 列表 + event cache | 自包含 bundle 目录：`manifest.json`、`assets/`、`index.html`，以及一个小的本地服务脚本 |
+| [`common/event_processing/trainfile/tools/make_static_mesh_demo_bundle.py`](../common/event_processing/trainfile/tools/make_static_mesh_demo_bundle.py) | 上一个工具产出的 bundle 目录 | 单个独立 HTML，全部素材内联，可直接邮件发送或作为附件 |
+
+论文 EXP1 的定性对比图正是基于第一个工具产出的 bundle 制作的。
+
+## 拼接与重渲染已存片段
+
+以下工具只对磁盘上已有的结果操作，**都不跑模型**。
+
+| 工具 | 作用 |
+|---|---|
+| [`motionlab/chain_concat_raise_sit.py`](../motionlab/chain_concat_raise_sit.py) | 把两段已存片段串联成 chain，对齐根平移并在接缝处做 12 帧平滑 |
+| [`motionlab/blend_raise_sit_parallel.py`](../motionlab/blend_raise_sit_parallel.py) | 把两段已存片段按身体部位融合成一段并行动作（覆写双手通道） |
+| [`motionlab/blend_raise_sit_timed.py`](../motionlab/blend_raise_sit_timed.py) | 同上，但上肢通道只在指定帧窗口内覆写 |
+| [`motionlab/rerender_from_saved_rotroot135.py`](../motionlab/rerender_from_saved_rotroot135.py) | 把已存 `.npz` 重新渲染成视频，不重新生成（纯 CPU） |
+
+三个拼接脚本正是论文框架图素材的制作方式；它们也可以当作"在完整管线之外做链式拼接与部位融合"
+的可运行范例。
+
+## 会真正跑模型的工具
+
+| 工具 | 作用 |
+|---|---|
+| [`motionlab/gen_custom_single_event_demo.py`](../motionlab/gen_custom_single_event_demo.py) | 用 Event Baseline 生成一组固定的单 event demo，用 judge 给候选打分，每个实例保留最优 seed |
+| [`motionlab/rerender_custom_single_event_best.py`](../motionlab/rerender_custom_single_event_best.py) | 用已保存的获胜 seed 重新生成，先校验能复现出原结果再覆写 |
+| [`motionlab/vis_semantic_merged_events.py`](../motionlab/vis_semantic_merged_events.py) | 对一组固定 event 规格并排渲染 GT 与生成结果 |
+
+前两个需要 Event Baseline 的 checkpoint（见 [`../CHECKPOINTS.md`](../CHECKPOINTS.md)）；上一节的
+拼接脚本消费的就是它们的产物。
+
+## 查看 judge 自身的表示
+
+[`common/event_processing/trainfile/tools/serve_motion12_npz_viewer.py`](../common/event_processing/trainfile/tools/serve_motion12_npz_viewer.py)
+读的是 judge 的 `motion12` 格式而非 rotroot135，因此它是该表示唯一的查看工具。用
+`--results_npz` 指定要查看的 bank。

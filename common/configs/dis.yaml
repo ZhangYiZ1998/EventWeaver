@@ -1,0 +1,33 @@
+num_parts: 6
+in_dim: 64          # Input feature dim D, matching the (B, T, P, D) layout
+
+# Backbone architecture
+hidden_dim: 128
+depth: 4
+dropout: 0.1
+
+# Inside the backbone: temporal modelling is independent per part
+# Uses a depthwise temporal conv, which is stable and cheap
+kernel_size: 7
+
+# Lightweight cross-part modelling: attention over the 6 parts at each timestep
+use_cross_part_attn: false
+cross_part_heads: 4
+
+backbone_partwise_kernels: true
+# MIL pooling parameters
+# topk_ratio sets k = ceil(topk_ratio * (T*P)), which is then clamped to [topk_min, topk_max]
+topk_ratio: 0.1
+topk_min: 8
+topk_max: 64
+
+# Loss weights for the structural priors
+lambda_smooth_time: 0.20
+lambda_sparse_parts: 0.08
+lambda_sparse_time: 0.03
+
+# Regularization details
+smooth_l1_beta: 0.02  # beta of the SmoothL1 used for temporal smoothing; smaller values behave more like L1
+
+# Training
+pos_weight: 1.0       # Positive-class weight for verb imbalance; can be extended to a per-verb vector

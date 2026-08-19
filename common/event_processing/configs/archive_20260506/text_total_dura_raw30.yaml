@@ -1,0 +1,28 @@
+MODEL:
+  CLIP_MODEL: "ViT-L/14@336px"
+  D_MODEL: 256
+  DROPOUT: 0.1
+
+DATA:
+  TRAIN_JSONL: "checkpoints/newproj/text_total_dura_dataset_raw30/text_total_dura_train.jsonl"
+  VAL_JSONL: "checkpoints/newproj/text_total_dura_dataset_raw30/text_total_dura_val.jsonl"
+  MAX_TRAIN_SAMPLES: -1
+  MAX_VAL_SAMPLES: -1
+
+TRAIN:
+  BATCH_SIZE: 1024
+  EPOCHS: 120
+  LR: 0.0002
+  WEIGHT_DECAY: 0.0001
+  NUM_WORKERS: 4
+  LOG_DIR: "./checkpoints/newproj/text_total_dura_predictor_raw30"
+  RESUME: ""
+  ONLYWEIGHTS: false
+  CLEAR_LOG_DIR: false
+  CHECK_VAL_EVERY_N_EPOCH: 1
+  NUM_SANITY_VAL_STEPS: 0
+  DDP_STRATEGY: "ddp_find_unused_parameters_true"
+  GPUS: 1
+  SEED: 42
+  EARLY_STOPPING_PATIENCE: 10
+  EARLY_STOPPING_MIN_DELTA: 0.0005

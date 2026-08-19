@@ -1,0 +1,67 @@
+{
+  "mode": "exp3_parallel",
+  "evaluator_ckpt": "<repo_root>/datasets/event138_eval_pkg/checkpoints/event138_singleevent/eventpair_eval.ckpt",
+  "gt_embed_npz": "<repo_root>/datasets/checkpoints/newproj/analysis/event138_cache/motion_event_cache_raw30_v3_test/gt_test_embed.npz",
+  "pool_size": 64,
+  "seed": 42,
+  "aggregate": {
+    "num_runs": 1,
+    "n_samples": 20,
+    "mm_dist": {
+      "mean": 1.2668466925621034,
+      "std": 0.0,
+      "min": 1.2668466925621034,
+      "max": 1.2668466925621034
+    },
+    "R1": {
+      "mean": 0.2,
+      "std": 0.0,
+      "min": 0.2,
+      "max": 0.2
+    },
+    "R2": {
+      "mean": 0.4,
+      "std": 0.0,
+      "min": 0.4,
+      "max": 0.4
+    },
+    "R3": {
+      "mean": 0.45,
+      "std": 0.0,
+      "min": 0.45,
+      "max": 0.45
+    }
+  },
+  "runs": [
+    {
+      "npz": "<repo_root>/datasets/thesis/experiments/demo20_gt_blended_rotroot135.npz",
+      "mm_dist": 1.2668466925621034,
+      "R1": 0.2,
+      "R2": 0.4,
+      "R3": 0.45,
+      "n": 20,
+      "keys": [
+        "01_walk_wave::txt00",
+        "02_run_raise::txt00",
+        "03_jog_swing::txt00",
+        "04_walk_throw::txt00",
+        "05_squat_raise::txt00",
+        "06_kick_raise::txt00",
+        "07_walk_clap::txt00",
+        "08_walk_punch::txt00",
+        "09_stand_wave::txt00",
+        "10_walk_lift::txt00",
+        "11_hop_wave::txt00",
+        "12_walk_reach::txt00",
+        "13_stand_point::txt00",
+        "14_shuffle_raise::txt00",
+        "15_squat_reach::txt00",
+        "16_walk_stretch::txt00",
+        "17_step_wave::txt00",
+        "18_crouch_reach::txt00",
+        "19_run_wave::txt00",
+        "20_stand_grab::txt00"
+      ]
+    }
+  ]
+}

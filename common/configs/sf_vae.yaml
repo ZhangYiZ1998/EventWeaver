@@ -1,0 +1,57 @@
+name: sfae
+train_phase: 2
+input_J_width: 18
+output_J_width: 6
+Joint_num: 22
+rate: 4
+
+encodertype: mlp
+decoder_type: conv
+
+partencoder: true
+vae_use: true
+partlatent_dim: 64
+
+hidden_dim: 512
+latent_dim: 256
+# Keep the translation latent_dim aligned with the part encoder's: both 64
+translation:
+  hidden_dim: 64
+  latent_dim: 64
+  input_width: 6
+  output_width: 3
+  width: 256
+  dilation_growth_rate: 2
+
+
+ConvDecoder:
+  width: 512
+  depth: 3
+  dilation_growth_rate: 2
+  activation: relu
+  norm: none
+
+Decoder:  
+  type: trans
+  d_model: 512
+  nhead: 8
+  num_layers: 4
+  ff_dim: 2048
+  dropout: 0.1
+  smpluse: false
+  trandim: 32
+
+Quantizer:
+  type: none
+  nb_code: 256
+  mu: 0.90
+
+train:
+  batch_size: 64
+  num_workers: 2
+  epochs: 600
+  lr: 0.0001
+  logdir: checkpoints/sfae
+
+resume_onlyweight: false
+RESUME: #checkpoints/sfae/mlpconvpart-epoch=343.ckpt

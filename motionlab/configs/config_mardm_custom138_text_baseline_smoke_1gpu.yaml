@@ -1,0 +1,142 @@
+############################################
+# MARDM Stage 2 (diffusion) -- SMOKE TEST config (real Custom138DataModule +
+# real GPU + real Stage1 PRETRAINED_VAE checkpoint, NOT the full training
+# run). 1 GPU, small batch, short wall-clock via the job's SLURM --time
+# limit. Purpose: verify PRETRAINED_VAE loads correctly on GPU, forward/
+# backward runs without OOM, loss is finite and moves, checkpointing works.
+# See config_mardm_custom138_text_baseline_2gpu.yaml for the real training
+# config (①event-baseline analog).
+############################################
+
+NAME: mardm_custom138_text_baseline_smoke_1gpu
+DEBUG: False
+ACCELERATOR: 'gpu'
+DEVICE: [0]
+
+TRAIN:
+  STAGE: diffusion
+  DATASETS: ['custom138']
+  NUM_WORKERS: 4
+  BATCH_SIZE: 32
+  END_EPOCH: 3
+  RESUME: null
+  PRETRAINED: ''
+  PRETRAINED_STRICT: False
+  PRETRAINED_VAE: 'experiments/mardm/debug--mardm_custom138_ae_stage1_2gpu/checkpoints/last.ckpt'
+  OPTIM:
+    TYPE: AdamW
+    LR: 1e-4
+  ABLATION:
+    VAE: False
+    VAE_PE_TYPE: 'sine'
+    VAE_PE_DIM: '1D'
+    VAE_LATENT_NUMS: 8
+    RF_SEP: False
+    LN_Sampling: False
+    WARM_UP: False
+    HINT_GUIDANCE: False
+
+model:
+  model_type: 'mardm'
+  condition_type: 'text'
+  clip_path: 'openai/clip-vit-large-patch14'
+  mardm_ae:
+    drop_root_xz: True
+    output_emb_width: 512
+    down_t: 2
+    stride_t: 2
+    width: 512
+    depth: 3
+    dilation_growth_rate: 3
+    activation: 'relu'
+    norm: null
+  mardm_optim:
+    adamw_betas: [0.9, 0.99]
+    weight_decay: 1.0e-5
+    lr_milestones: [50000]
+    lr_decay_gamma: 0.1
+  mardm_generator:
+    latent_dim: 1024
+    ff_size: 4096
+    num_layers: 1
+    num_heads: 16
+    dropout: 0.2
+    diffmlps_model: 'SiT-M'
+    diffmlps_batch_mul: 4
+    cond_drop_prob: 0.1
+    num_gen_timesteps: 10
+    cfg_scale: 4.5
+
+EVAL:
+  DATASETS: ['custom138']
+  BATCH_SIZE: 16
+  NUM_WORKERS: 4
+  SPLIT: test
+
+TEST:
+  CHECKPOINTS: ''
+  DATASETS: ['custom138']
+  SPLIT: test
+  BATCH_SIZE: 16
+  NUM_WORKERS: 4
+  MEAN: False
+  NUM_SAMPLES: 1
+  FACT: 1
+
+DEMO:
+  TYPE: ''
+  CHECKPOINTS: ''
+  DATASETS: ['custom138']
+  SPLIT: test
+  BATCH_SIZE: 1
+  MEAN: False
+  NUM_SAMPLES: 1
+  FACT: 1
+  SAMPLE_NUMS: 10
+  REPLICATION: 1
+
+METRIC:
+  TYPE: []
+
+LOSS:
+  TYPE: mld
+  LAMBDA_LATENT: 1.0e-5
+  LAMBDA_KL: 1.0e-4
+  LAMBDA_REC: 1.0
+  LAMBDA_GEN: 1.0
+  LAMBDA_CROSS: 1.0
+  LAMBDA_CYCLE: 0.0
+  LAMBDA_PRIOR: 0.0
+  DIST_SYNC_ON_STEP: False
+
+LOGGER:
+  SAVE_CHECKPOINT_EPOCH: 1
+  CHECK_VAL_EVERY_N_EPOCH: 1
+  TENSORBOARD: True
+  WANDB:
+    PROJECT: null
+    OFFLINE: False
+    RESUME_ID: null
+
+DATASET:
+  NFEATS: 138
+  NJOINTS: 22
+  WORD_VERTILIZER_PATH: './checkpoints/glove/'
+  CUSTOM138:
+    ROOT: './datasets/custom138/'
+    SPLIT_ROOT: './datasets/custom138/'
+    MOTION_ROOT: '../datasets/HumanML3D/single_motionnew/'
+    EVENT_CACHE_TRAIN: '../datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_train.json'
+    EVENT_CACHE_VAL: '../datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_val.json'
+    EVENT_CACHE_TEST: '../datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_test.json'
+    MEAN_PATH: './datasets/custom138/Mean.npy'
+    STD_PATH: './datasets/custom138/Std.npy'
+    ALIGN_START: False
+    USE_BOUNDARY_CONDITION: False
+    BOUNDARY_FRAMES: 8
+    TARGET_PRE_FRAMES: 20
+    TARGET_POST_FRAMES: 20
+    MIN_MOTION_LENGTH: 1
+    MAX_MOTION_LENGTH: 196
+    UNIT_LEN: 4
+    ALLOWED_VERBS: null

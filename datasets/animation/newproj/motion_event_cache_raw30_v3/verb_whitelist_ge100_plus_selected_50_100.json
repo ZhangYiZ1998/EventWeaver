@@ -1,0 +1,3881 @@
+{
+  "version": 2,
+  "updated_at": "2026-05-02T14:00:56",
+  "source_event_bank": "<repo_root>/datasets/animation/newproj/motion_event_cache_raw30_v3",
+  "rule": {
+    "keep_if_total_count_ge": 100,
+    "extra_keep_verbs_50_100": [
+      "bow",
+      "dodge",
+      "flap",
+      "swim",
+      "point",
+      "tap",
+      "lay"
+    ],
+    "drop_other_verbs_lt_100": true,
+    "notes": "Whitelist for rebuilding verb-balanced group split. Text CLIP banks remain valid because event texts are unchanged."
+  },
+  "summary": {
+    "total_verbs": 280,
+    "total_events": 49860,
+    "kept_verbs": 74,
+    "kept_events": 44591,
+    "dropped_verbs": 206,
+    "dropped_events": 5269,
+    "kept_event_ratio": 0.8943241075010028,
+    "dropped_event_ratio": 0.1056758924989972,
+    "selected_extra_events": {
+      "bow": 90,
+      "dodge": 90,
+      "flap": 88,
+      "swim": 88,
+      "point": 76,
+      "tap": 58,
+      "lay": 82
+    }
+  },
+  "kept_verbs": [
+    "walk",
+    "stand",
+    "move",
+    "raise",
+    "step",
+    "turn",
+    "put",
+    "hold",
+    "pick",
+    "stop",
+    "lift",
+    "jump",
+    "bend",
+    "run",
+    "throw",
+    "use",
+    "wave",
+    "sit",
+    "reach",
+    "lower",
+    "bring",
+    "stretch",
+    "grab",
+    "kick",
+    "lean",
+    "place",
+    "take",
+    "look",
+    "push",
+    "dance",
+    "jog",
+    "swing",
+    "extend",
+    "stumble",
+    "touch",
+    "shake",
+    "sway",
+    "drop",
+    "hop",
+    "squat",
+    "balance",
+    "cross",
+    "pace",
+    "catch",
+    "fall",
+    "come",
+    "crouch",
+    "pull",
+    "wipe",
+    "clap",
+    "climb",
+    "hit",
+    "rub",
+    "twist",
+    "crawl",
+    "spin",
+    "punch",
+    "wash",
+    "bounce",
+    "open",
+    "shuffle",
+    "scratch",
+    "spread",
+    "pour",
+    "clean",
+    "drink",
+    "slide",
+    "bow",
+    "dodge",
+    "flap",
+    "swim",
+    "lay",
+    "point",
+    "tap"
+  ],
+  "dropped_verbs": [
+    "tilt",
+    "stay",
+    "roll",
+    "skip",
+    "rest",
+    "gesture",
+    "drag",
+    "toss",
+    "check",
+    "regain",
+    "lead",
+    "carry",
+    "show",
+    "pose",
+    "face",
+    "trip",
+    "exercise",
+    "wind",
+    "hang",
+    "pass",
+    "recover",
+    "pause",
+    "stir",
+    "fold",
+    "leap",
+    "sprint",
+    "brush",
+    "pivot",
+    "swat",
+    "rock",
+    "adjust",
+    "hand",
+    "head",
+    "wiggle",
+    "land",
+    "switch",
+    "clockwise",
+    "cover",
+    "fight",
+    "press",
+    "slap",
+    "strike",
+    "dry",
+    "hurt",
+    "sneak",
+    "eat",
+    "lie",
+    "shoot",
+    "block",
+    "help",
+    "thrust",
+    "tie",
+    "struggle",
+    "march",
+    "remain",
+    "steady",
+    "sweep",
+    "box",
+    "maintain",
+    "greet",
+    "scrub",
+    "release",
+    "rise",
+    "signal",
+    "stomp",
+    "strum",
+    "strut",
+    "duck",
+    "flex",
+    "knock",
+    "change",
+    "draw",
+    "dig",
+    "pet",
+    "circle",
+    "creep",
+    "grasp",
+    "pitch",
+    "mimic",
+    "relax",
+    "motion",
+    "jab",
+    "salute",
+    "close",
+    "row",
+    "stride",
+    "swipe",
+    "karate",
+    "remove",
+    "seat",
+    "waltz",
+    "chop",
+    "flip",
+    "jerk",
+    "brace",
+    "pump",
+    "cough",
+    "cut",
+    "descend",
+    "stare",
+    "stroll",
+    "swivel",
+    "cup",
+    "elbow",
+    "scoop",
+    "slam",
+    "cast",
+    "pray",
+    "tuck",
+    "write",
+    "yawn",
+    "bob",
+    "clutch",
+    "curl",
+    "grip",
+    "hug",
+    "smack",
+    "approach",
+    "break",
+    "bump",
+    "counter",
+    "dip",
+    "guide",
+    "shield",
+    "stroke",
+    "zag",
+    "cradle",
+    "enter",
+    "inspect",
+    "lock",
+    "paddle",
+    "serve",
+    "slump",
+    "veer",
+    "watch",
+    "attack",
+    "bang",
+    "level",
+    "poke",
+    "propel",
+    "rake",
+    "applaud",
+    "defend",
+    "fling",
+    "gather",
+    "reverse",
+    "toe",
+    "unfold",
+    "wander",
+    "wrap",
+    "assist",
+    "collect",
+    "drift",
+    "drum",
+    "glance",
+    "launch",
+    "nod",
+    "screw",
+    "squeeze",
+    "tip",
+    "arch",
+    "bat",
+    "dash",
+    "deliver",
+    "guard",
+    "knee",
+    "palm",
+    "ride",
+    "sew",
+    "smash",
+    "stuff",
+    "cook",
+    "curve",
+    "dial",
+    "fill",
+    "listen",
+    "pound",
+    "stack",
+    "uplift",
+    "cheer",
+    "lounge",
+    "lumber",
+    "mop",
+    "paint",
+    "ring",
+    "scan",
+    "smell",
+    "swirl",
+    "aim",
+    "dust",
+    "fiddle",
+    "flick",
+    "hammer",
+    "itch",
+    "rush",
+    "splay",
+    "build",
+    "dart",
+    "leg",
+    "prop",
+    "sip",
+    "slice",
+    "saw",
+    "settle",
+    "shape",
+    "steer"
+  ],
+  "verbs": [
+    {
+      "verb": "walk",
+      "total": 6772,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "walk forward on an angle to the right",
+        "walk toward the front turn to the right",
+        "walk forward favor his left leg and shift his walk he is possibly drunk",
+        "walk up and down from either stair rock or some unlevel terrain require a step",
+        "walk aimlessly and slowly in an imperfect circle around the room lathargecly"
+      ]
+    },
+    {
+      "verb": "stand",
+      "total": 3090,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "stand in place",
+        "stand",
+        "stand backup",
+        "stand with their arm out lean backwards into a bridge style pose",
+        "stand with their left arm"
+      ]
+    },
+    {
+      "verb": "move",
+      "total": 2517,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "move up and down",
+        "move and make gesture as if in a boxing ring",
+        "move their left arm up and down",
+        "move their arm in unison from left to right",
+        "move their arm forward"
+      ]
+    },
+    {
+      "verb": "raise",
+      "total": 1904,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "raise both arm",
+        "raise right hand",
+        "raise it up and with their right hand",
+        "raise their arm in a drinking motion",
+        "raise his right arm"
+      ]
+    },
+    {
+      "verb": "step",
+      "total": 1632,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "step over something",
+        "step back",
+        "step in something nasty outside",
+        "step around",
+        "step with their foot"
+      ]
+    },
+    {
+      "verb": "turn",
+      "total": 1490,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "turn around",
+        "quickly turn left use his left heel as the pivot point",
+        "turn",
+        "turn sideway",
+        "turn it slightly"
+      ]
+    },
+    {
+      "verb": "put",
+      "total": 1463,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "put their hand above their head",
+        "put their hand up to their shoulder area",
+        "put them down",
+        "put his hand together",
+        "put them back down"
+      ]
+    },
+    {
+      "verb": "hold",
+      "total": 1389,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "hold their right arm next to their head",
+        "hold up both arm",
+        "hold their arm to their face",
+        "hold something",
+        "hold on to the wall on each side"
+      ]
+    },
+    {
+      "verb": "pick",
+      "total": 1024,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "pick up something with both hand from his left hand side",
+        "pick something up",
+        "pick up a baggage",
+        "pick up an item",
+        "pick some sort of food"
+      ]
+    },
+    {
+      "verb": "stop",
+      "total": 988,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "stop",
+        "stop dramatically",
+        "stop adn go the other way",
+        "stop and get onto floor into a pushup position",
+        "stop catch their balance"
+      ]
+    },
+    {
+      "verb": "lift",
+      "total": 958,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "lift something on his left",
+        "lift his arm to shoulder height and hand above his head",
+        "lift his right arm above head",
+        "lift their hand up to their head",
+        "lift their right arm up"
+      ]
+    },
+    {
+      "verb": "jump",
+      "total": 928,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "fullbody sideways jump to his left",
+        "jump forward",
+        "jump from side to side",
+        "jump forward and swing his arm",
+        "jump in front of them"
+      ]
+    },
+    {
+      "verb": "bend",
+      "total": 855,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "bend forward at the waist",
+        "bend over",
+        "bend back into a bridge end with their hand on the ground as a part of being in the bridge position",
+        "bend down",
+        "bend over with their right hand go in an anti clock wise direction"
+      ]
+    },
+    {
+      "verb": "run",
+      "total": 814,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "run in a clockwise motion",
+        "run",
+        "run straight",
+        "run forward fast",
+        "run forward"
+      ]
+    },
+    {
+      "verb": "throw",
+      "total": 810,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "throw a few right jab",
+        "throw uppercut and jab with the left hand",
+        "throw a football the step left",
+        "throw something four time",
+        "throw something overhand with their left arm"
+      ]
+    },
+    {
+      "verb": "use",
+      "total": 779,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "use arm to",
+        "use both hand to",
+        "use left hand to",
+        "use it to",
+        "use his left hand to"
+      ]
+    },
+    {
+      "verb": "wave",
+      "total": 761,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "wave his right hand",
+        "wave with his right hand",
+        "wave their arm about to",
+        "wave with the left hand",
+        "wave his arm"
+      ]
+    },
+    {
+      "verb": "sit",
+      "total": 668,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "sit and get back up",
+        "sit down",
+        "sit back down",
+        "sit on the bench",
+        "sit on something"
+      ]
+    },
+    {
+      "verb": "reach",
+      "total": 649,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "reach for something above that they can not see",
+        "reach up with his right arm sideways",
+        "reach to one side with his left hand follow by the other side with his right hand",
+        "reach and grab something",
+        "reach over to"
+      ]
+    },
+    {
+      "verb": "lower",
+      "total": 645,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "lower hand",
+        "lower them",
+        "lower it",
+        "lower it back down to the side",
+        "lower their right arm"
+      ]
+    },
+    {
+      "verb": "bring",
+      "total": 634,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "bring hand together in front of him to",
+        "bring their hand up to their armpit",
+        "bring down to their hip and play around with he right hand",
+        "bring their hand to their mouth",
+        "bring his right leg quickly to the left also"
+      ]
+    },
+    {
+      "verb": "stretch",
+      "total": 622,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "stretch right arm up and over to the left",
+        "stretch his left leg",
+        "stretch his elbow in a back and forth motion",
+        "stretch",
+        "stretch their arm"
+      ]
+    },
+    {
+      "verb": "grab",
+      "total": 584,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "back grab the arm",
+        "grab an object with their right hand",
+        "grab something with their right hand",
+        "grab onto railing at both side",
+        "grab a sponge from a bucket to the left and walk over to a car to"
+      ]
+    },
+    {
+      "verb": "kick",
+      "total": 545,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "kick with their right leg",
+        "kick a ball",
+        "kick sideways with their right leg",
+        "kick something with both leg time",
+        "kick their leg foward"
+      ]
+    },
+    {
+      "verb": "lean",
+      "total": 545,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "lean forward slightly and move right hand in a wiping motion",
+        "lean down with their hand in front of their head try to",
+        "lean forward",
+        "lean down",
+        "lean down and appear to"
+      ]
+    },
+    {
+      "verb": "place",
+      "total": 539,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "place it down on his right",
+        "place both arm in front of chest",
+        "place them on the knee",
+        "place it to their right",
+        "place it onto something else"
+      ]
+    },
+    {
+      "verb": "take",
+      "total": 539,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "take a solid stance",
+        "take seven quick short step forward",
+        "left take",
+        "take a seat in a chair",
+        "take some wide sideway step forward swivel on his heel and take some step backward"
+      ]
+    },
+    {
+      "verb": "look",
+      "total": 535,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "look around behind him like",
+        "look at the ground",
+        "look around",
+        "look at their foot they take",
+        "look up"
+      ]
+    },
+    {
+      "verb": "push",
+      "total": 522,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "push",
+        "push to their right lose balance",
+        "push something",
+        "push themselves from behind",
+        "push forward to standstill"
+      ]
+    },
+    {
+      "verb": "dance",
+      "total": 498,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "dance",
+        "dance in a sort of salsa type of style",
+        "dance and sashay forward and backwards",
+        "dance by",
+        "dance like a ballerina"
+      ]
+    },
+    {
+      "verb": "jog",
+      "total": 478,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "jog forward",
+        "jog up a few pace",
+        "jog in place with their arm swinge",
+        "jog alternate right foot and left hand move forward",
+        "jog"
+      ]
+    },
+    {
+      "verb": "swing",
+      "total": 458,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "swing his right arm toward himself",
+        "swing their arm",
+        "swing their arm around",
+        "swing its arm as if it is swinge a tennis racquet",
+        "swing their right arm upwards"
+      ]
+    },
+    {
+      "verb": "extend",
+      "total": 405,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "extend their arm",
+        "extend its arm back and make a throwing gesture",
+        "extend from by their side to shoulder height",
+        "extend both hand up above their head",
+        "extend swinge his hip side to side"
+      ]
+    },
+    {
+      "verb": "stumble",
+      "total": 388,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "stumble to his right the motion seem surprised so he was probably",
+        "stumble",
+        "stumble slightly to his left hand side",
+        "stumble an continue with poor balance",
+        "stumble backwards"
+      ]
+    },
+    {
+      "verb": "touch",
+      "total": 387,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "touch the ground",
+        "touch their forehead with their right palm",
+        "touch the floor with their right hand as their left leg",
+        "touch his bsck",
+        "touch their hand together above their head"
+      ]
+    },
+    {
+      "verb": "shake",
+      "total": 335,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "shake right wrist",
+        "shake his body in",
+        "shake their right hand close to their head",
+        "shake them vigorously",
+        "shake their waist"
+      ]
+    },
+    {
+      "verb": "sway",
+      "total": 314,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "sway their arm with each step",
+        "sway gently right",
+        "sway from left to right",
+        "sway back and forth on their hip",
+        "sway their body do the motion of a bird flying"
+      ]
+    },
+    {
+      "verb": "drop",
+      "total": 310,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "drop them",
+        "drop arm back down",
+        "drop your hand",
+        "slowly drop to the ground assume a pushup position",
+        "drop them lifelessly"
+      ]
+    },
+    {
+      "verb": "hop",
+      "total": 305,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "hop over something",
+        "hop forward",
+        "hop three time until he reach the base of the object",
+        "hop forward lash out with the back of their right hand and step back",
+        "hop around"
+      ]
+    },
+    {
+      "verb": "squat",
+      "total": 282,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "squat",
+        "slightly squat and does a tpose",
+        "squat down",
+        "squat at the knee",
+        "squat down halfway two time"
+      ]
+    },
+    {
+      "verb": "balance",
+      "total": 256,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "balance on a tight rope",
+        "balance on something",
+        "balance on left leg",
+        "balance on one leg",
+        "balance theirself with their arm"
+      ]
+    },
+    {
+      "verb": "cross",
+      "total": 253,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "arm cross on their chest",
+        "cross both arm",
+        "cross its arm",
+        "cross their left leg over their right leg",
+        "right cross left foot in front of right and one step without"
+      ]
+    },
+    {
+      "verb": "pace",
+      "total": 249,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "pace the floor back and forth",
+        "pace in a circle path",
+        "pace back and forth",
+        "pace around",
+        "pace from left to right ending in the middle"
+      ]
+    },
+    {
+      "verb": "catch",
+      "total": 242,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "catch a ball",
+        "catch something",
+        "catch a ball down by his ankle",
+        "catch their balance as",
+        "catch it with both hand"
+      ]
+    },
+    {
+      "verb": "fall",
+      "total": 212,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "fall",
+        "fall step forward with their left foot",
+        "fall slightly to their right",
+        "fall forward",
+        "hand fall ti middle of body"
+      ]
+    },
+    {
+      "verb": "come",
+      "total": 208,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "come down to a walk",
+        "come back down them",
+        "come to a sudden halt",
+        "come back to where",
+        "come to a stop"
+      ]
+    },
+    {
+      "verb": "crouch",
+      "total": 204,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "crouch down",
+        "crouch forward",
+        "crouch forward slightly",
+        "crouch completely still",
+        "crouch under an object so they can"
+      ]
+    },
+    {
+      "verb": "pull",
+      "total": 204,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "pull something toward you",
+        "pull an item to their face",
+        "pull back up to a standing position",
+        "pull it backwards",
+        "pull it"
+      ]
+    },
+    {
+      "verb": "wipe",
+      "total": 197,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "wipe something down",
+        "wipe an item",
+        "wipe movement with their left hand",
+        "wipe something with its right hand",
+        "wipe down the window"
+      ]
+    },
+    {
+      "verb": "clap",
+      "total": 191,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "clap his hand five time",
+        "clap on the spot",
+        "clap",
+        "clap their hand together",
+        "clap his hand"
+      ]
+    },
+    {
+      "verb": "climb",
+      "total": 187,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "climb up and down step in a square",
+        "climb up something on the right hand side",
+        "climb up a couple of stair",
+        "climb something",
+        "climb up something"
+      ]
+    },
+    {
+      "verb": "hit",
+      "total": 184,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "hit their hand together",
+        "hit its head",
+        "hit a tennis ball with a double handed backhand twice",
+        "hit at something on the ground",
+        "hit down on something in front of them repeatedly"
+      ]
+    },
+    {
+      "verb": "rub",
+      "total": 169,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "rub something use the left hand at first",
+        "right hand rub neck",
+        "rub his hand quickly",
+        "rub their hand together to warm up",
+        "rub something with his hand"
+      ]
+    },
+    {
+      "verb": "twist",
+      "total": 168,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "twist their torso",
+        "twist hip left to right",
+        "twist from left to right",
+        "twist its torso",
+        "twist his foot in the process whilst go both way"
+      ]
+    },
+    {
+      "verb": "crawl",
+      "total": 160,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "crawl circular motion",
+        "crawl on the floor",
+        "crawl forward on the floor",
+        "crawl backwards on the floor from side to side",
+        "crawl"
+      ]
+    },
+    {
+      "verb": "spin",
+      "total": 151,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "spin",
+        "spin completely around in a circle an land",
+        "spin in a circle",
+        "spin around",
+        "spin heel kick with his right leg"
+      ]
+    },
+    {
+      "verb": "punch",
+      "total": 150,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "punch with their right hand",
+        "punch with their right arm whilst their left arm is stationary by their side",
+        "punch with his left arm",
+        "punch the ground with their right hand",
+        "punch their opponent in a boxing match"
+      ]
+    },
+    {
+      "verb": "wash",
+      "total": 149,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "wash something to his left side",
+        "wash something",
+        "wash the side of it",
+        "wash his hand",
+        "wash his right hand"
+      ]
+    },
+    {
+      "verb": "bounce",
+      "total": 137,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "bounce into",
+        "bounce on the ball of their foot and perform a couple of jab with",
+        "bounce an object with the left hand",
+        "bounce off one foot to the other dancing in a figure",
+        "bounce in place alternate foot"
+      ]
+    },
+    {
+      "verb": "open",
+      "total": 137,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "open his both arm",
+        "open a door",
+        "open a sliding door",
+        "open what seem to be a can",
+        "open something like a door"
+      ]
+    },
+    {
+      "verb": "shuffle",
+      "total": 133,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "shuffle their foot in a square pattern",
+        "shuffle back to the right",
+        "shuffle to the left",
+        "shuffle several step forward",
+        "shuffle backwards"
+      ]
+    },
+    {
+      "verb": "scratch",
+      "total": 130,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "scratch back of head with right hand",
+        "scratch their own left scholder",
+        "scratch",
+        "scratch his head",
+        "scratch his left shoulder"
+      ]
+    },
+    {
+      "verb": "spread",
+      "total": 126,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "spread their arm out",
+        "spread apart",
+        "arm spread out to",
+        "spread wide",
+        "spread out"
+      ]
+    },
+    {
+      "verb": "pour",
+      "total": 125,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "pour something into a bowl with both hand",
+        "pour it into his mouth",
+        "pour some of it out like soap or water",
+        "pour something into a container",
+        "pour out a bucket to the right"
+      ]
+    },
+    {
+      "verb": "clean",
+      "total": 124,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "clean something",
+        "clean up the house",
+        "clean or work on somrthing",
+        "clean the window",
+        "clean with it"
+      ]
+    },
+    {
+      "verb": "drink",
+      "total": 107,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "drink something from a cup that was in their right hand",
+        "drink or",
+        "drink a few gulps",
+        "drink it",
+        "drink something"
+      ]
+    },
+    {
+      "verb": "slide",
+      "total": 105,
+      "keep": true,
+      "reason": "count>=100",
+      "examples": [
+        "slide on a pack train",
+        "slide to",
+        "slide to the side to",
+        "slide two long step to its left",
+        "slide to the left"
+      ]
+    },
+    {
+      "verb": "bow",
+      "total": 90,
+      "keep": true,
+      "reason": "selected_50_100",
+      "examples": [
+        "bow again with arm at its side",
+        "bow take a step to the left",
+        "bow",
+        "bow down",
+        "bow and strut around with their hand clasp behind their back"
+      ]
+    },
+    {
+      "verb": "dodge",
+      "total": 90,
+      "keep": true,
+      "reason": "selected_50_100",
+      "examples": [
+        "dodge a punch",
+        "dodge something",
+        "dodge something someone with it",
+        "dodge something a person act like a dog",
+        "dodge right"
+      ]
+    },
+    {
+      "verb": "flap",
+      "total": 88,
+      "keep": true,
+      "reason": "selected_50_100",
+      "examples": [
+        "flap his arm like a chicken",
+        "flap their elbow up and down repeatedly",
+        "flap their arm like a bird",
+        "flap his arm like a bird",
+        "flap their hand in front of their face quickly"
+      ]
+    },
+    {
+      "verb": "swim",
+      "total": 88,
+      "keep": true,
+      "reason": "selected_50_100",
+      "examples": [
+        "swim and perform the breaststroke",
+        "swim in the water",
+        "swim",
+        "swim free style",
+        "swim around"
+      ]
+    },
+    {
+      "verb": "lay",
+      "total": 82,
+      "keep": true,
+      "reason": "selected_50_100",
+      "examples": [
+        "lay face down on the ground",
+        "lay down",
+        "lay down on their left side",
+        "lay down and start swimming",
+        "lay with their leg in the air"
+      ]
+    },
+    {
+      "verb": "point",
+      "total": 76,
+      "keep": true,
+      "reason": "selected_50_100",
+      "examples": [
+        "arm point up and their hand on their chest area they also were peck at something",
+        "point at something with his index finger",
+        "point slightly backwards and arm swinging",
+        "point in front of them with their left arm",
+        "point forwards with his right arm"
+      ]
+    },
+    {
+      "verb": "tap",
+      "total": 58,
+      "keep": true,
+      "reason": "selected_50_100",
+      "examples": [
+        "tap on their left wrist with their finger seem to give a timerelate message",
+        "tap something",
+        "tap",
+        "tap a phone button",
+        "tap right hand on left elbow twice"
+      ]
+    },
+    {
+      "verb": "tilt",
+      "total": 98,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "tilt their body to their right",
+        "tilt one side of it upwards",
+        "tilt it to the right",
+        "tilt it back",
+        "tilt it"
+      ]
+    },
+    {
+      "verb": "stay",
+      "total": 95,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stay in place",
+        "stay in position",
+        "stay still",
+        "stay in one spot",
+        "stay on"
+      ]
+    },
+    {
+      "verb": "roll",
+      "total": 93,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "roll his neck and finally rotate at his hip",
+        "roll on the floor",
+        "roll",
+        "roll forward at pace",
+        "roll backwards happily"
+      ]
+    },
+    {
+      "verb": "skip",
+      "total": 84,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "skip to his left",
+        "skip to his right",
+        "skip in the spot",
+        "skip forward to the left",
+        "skip forward"
+      ]
+    },
+    {
+      "verb": "rest",
+      "total": 82,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "rest",
+        "rest both arm",
+        "rest on thigh",
+        "rest to bring himself up out of the chair into a standing position",
+        "rest their weight on an object with their left hand"
+      ]
+    },
+    {
+      "verb": "gesture",
+      "total": 78,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "gesture them",
+        "gesture their right arm at their shoulder level as if try to communicate with",
+        "gesture with right hand to come here",
+        "gesture beneath their foot",
+        "gesture"
+      ]
+    },
+    {
+      "verb": "drag",
+      "total": 76,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "drag their left leg",
+        "drag",
+        "drag right leg back and complete a counter clockwise circular motion with the left foot",
+        "drag his left leg along with it",
+        "forwards drag one foot behind him"
+      ]
+    },
+    {
+      "verb": "toss",
+      "total": 76,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "toss it in front of them",
+        "toss it up in the air and quickly",
+        "toss a ball ball and forth",
+        "toss it",
+        "toss an object underhand with their right hand"
+      ]
+    },
+    {
+      "verb": "check",
+      "total": 75,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "check in his right knee",
+        "check his watch",
+        "check the watch on their left wrist",
+        "check his left wrist",
+        "check the side"
+      ]
+    },
+    {
+      "verb": "regain",
+      "total": 75,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "regain balance",
+        "regain composure and terminate velocity",
+        "regain his balance use leg strength",
+        "regain their balance",
+        "regain posture"
+      ]
+    },
+    {
+      "verb": "lead",
+      "total": 74,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "lead with it left foot with a fifth step not plant",
+        "lead with the left leg",
+        "lead with his left foot first",
+        "lead with the right foot",
+        "lead with his right leg"
+      ]
+    },
+    {
+      "verb": "carry",
+      "total": 73,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "carry something on his left shoulder",
+        "carry a heavy object in the right hand",
+        "carry something",
+        "carry it to other place",
+        "carry a heavy object"
+      ]
+    },
+    {
+      "verb": "show",
+      "total": 73,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "show their presence to an audience",
+        "show domination",
+        "show it",
+        "show their head",
+        "show they do want teh person to come forward"
+      ]
+    },
+    {
+      "verb": "pose",
+      "total": 72,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pose a position",
+        "pose on one leg",
+        "pose near to their head",
+        "pose with right arm up and left hand at waist",
+        "pose with hand on hip"
+      ]
+    },
+    {
+      "verb": "face",
+      "total": 70,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "face that direction",
+        "face the viewer and at the end we see their profile with their arm",
+        "left face the camera",
+        "face the opposite direction and take to step",
+        "face the other direction"
+      ]
+    },
+    {
+      "verb": "trip",
+      "total": 70,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "trip on something",
+        "trip to his left",
+        "trip over their self",
+        "trip over",
+        "trip to the left side"
+      ]
+    },
+    {
+      "verb": "exercise",
+      "total": 68,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "exercise his lower leg",
+        "exercise their arm first rotate the right",
+        "exercise",
+        "exercise his arm",
+        "exercise knee to elbow"
+      ]
+    },
+    {
+      "verb": "wind",
+      "total": 65,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "wind up",
+        "right hand wind up in a circle motion",
+        "wind back elbow and right shoulder swing arm forward",
+        "wind back to",
+        "wind his arm up"
+      ]
+    },
+    {
+      "verb": "hang",
+      "total": 64,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "left arm hang at their side",
+        "hang limply by his side as if he bore",
+        "hang up",
+        "hang from the top of it dangle for a short period",
+        "arm hang down his side"
+      ]
+    },
+    {
+      "verb": "pass",
+      "total": 60,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pass object from the left to the right initially heavy but",
+        "pass it to the left",
+        "pass it on",
+        "pass an object",
+        "pass an item back and forth with someone with their right hand"
+      ]
+    },
+    {
+      "verb": "recover",
+      "total": 60,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "recover their balance",
+        "recover",
+        "recover his balance",
+        "recover and continue their original path",
+        "recover with their left foot"
+      ]
+    },
+    {
+      "verb": "pause",
+      "total": 59,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pause",
+        "pause to",
+        "pause but",
+        "pause and start to",
+        "pause halfway"
+      ]
+    },
+    {
+      "verb": "stir",
+      "total": 57,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stir something",
+        "stir something with his right hand",
+        "stir and pat with their left hand too as if mix something in a bowl",
+        "stir something with their hand open",
+        "stir with his left hand"
+      ]
+    },
+    {
+      "verb": "fold",
+      "total": 56,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "fold their arm",
+        "fold their arm in front of them",
+        "quickly fold their arm",
+        "fold arm",
+        "fold them again"
+      ]
+    },
+    {
+      "verb": "leap",
+      "total": 56,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "leap in an irregular pattern",
+        "leap forward",
+        "leap forward with both foot at the same time",
+        "leap over something",
+        "leap with from it right foot to it left"
+      ]
+    },
+    {
+      "verb": "sprint",
+      "total": 56,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "sprint forwards",
+        "quickly sprint in a figureeight pattern",
+        "sprint forward left to right",
+        "sprint forward and to their left",
+        "sprint forward quickly"
+      ]
+    },
+    {
+      "verb": "brush",
+      "total": 55,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "brush something from the left side of their head and return their hand back to their leg",
+        "brush off his upward face left palm",
+        "brush something off right hand with left with vigour",
+        "brush",
+        "brush their hand out in front"
+      ]
+    },
+    {
+      "verb": "pivot",
+      "total": 55,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pivot their right foot in multiple direction rotate their body",
+        "pivot body to",
+        "pivot their left leg around the knee joint in each direction",
+        "pivot degree to the left",
+        "left foot pivot to their right"
+      ]
+    },
+    {
+      "verb": "swat",
+      "total": 55,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "swat it forward",
+        "swat their right hand",
+        "swat downward and foward",
+        "swat something fly near him away",
+        "slowly swat at something eye level with his left hand"
+      ]
+    },
+    {
+      "verb": "rock",
+      "total": 52,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "rock back and forth",
+        "rock back and forth stunningly and take a step forward",
+        "rock from side to side",
+        "rock back and forth to each side",
+        "rock side to side"
+      ]
+    },
+    {
+      "verb": "adjust",
+      "total": 51,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "adjust the cap on his head",
+        "adjust something",
+        "adjust their rearview mirror and continue drive",
+        "adjust their neck",
+        "adjust the button on headphone with right hand"
+      ]
+    },
+    {
+      "verb": "hand",
+      "total": 51,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "hand to their side",
+        "hand back and fourth and side to side",
+        "hand their right hand bent above their left hand",
+        "hand out in front of him in a pronated position",
+        "hand it or casually"
+      ]
+    },
+    {
+      "verb": "head",
+      "total": 50,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "head to the right",
+        "head",
+        "head to back to original spot",
+        "head to make a scratching motion on both side left arm finish scratching first",
+        "head back to"
+      ]
+    },
+    {
+      "verb": "wiggle",
+      "total": 50,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "wiggle his right leg back and forth",
+        "wiggle it and bring it back down",
+        "wiggle his upper body side to side",
+        "wiggle her hip",
+        "wiggle their arm"
+      ]
+    },
+    {
+      "verb": "land",
+      "total": 48,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "land",
+        "land on both foot at once",
+        "land on his right foot as if hop off of something",
+        "land on both foot",
+        "land slightly to their right consider their beginning position"
+      ]
+    },
+    {
+      "verb": "switch",
+      "total": 48,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "switch their stance",
+        "switch to the right hand with ease",
+        "switch their leg around and swinge their arm",
+        "switch to the right foot to complete the circle of",
+        "switch foot every half circle"
+      ]
+    },
+    {
+      "verb": "clockwise",
+      "total": 47,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "clockwise kick with their right foot",
+        "clockwise in a circle",
+        "clockwise",
+        "clockwise degree",
+        "clockwise make a semi sircle"
+      ]
+    },
+    {
+      "verb": "cover",
+      "total": 47,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "cover their mouth with their right hand",
+        "cover his mouth",
+        "cover his face",
+        "cover his eye from sun",
+        "cover his her face and reveal it again"
+      ]
+    },
+    {
+      "verb": "fight",
+      "total": 47,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "fight",
+        "fight by",
+        "fight gesture",
+        "fight or shadow boxing",
+        "fight like boxing"
+      ]
+    },
+    {
+      "verb": "press",
+      "total": 47,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "press some button in an order like a passcode",
+        "press finger to obstical",
+        "press against something with their right hand",
+        "press it down",
+        "press multiple thing in front of them"
+      ]
+    },
+    {
+      "verb": "slap",
+      "total": 47,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "slap something on the floor",
+        "slap their hand against their leg",
+        "slap it for two more time",
+        "slap their right arm with their left hand twice",
+        "slap it against something"
+      ]
+    },
+    {
+      "verb": "strike",
+      "total": 46,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "strike",
+        "strike out in front of them",
+        "strike a golf ball",
+        "strike motorcycle pose",
+        "strike a blocker pose"
+      ]
+    },
+    {
+      "verb": "dry",
+      "total": 44,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "dry something",
+        "dry their left arm",
+        "dry their right arm",
+        "dry something off",
+        "dry the front part of their lower leg with a towel"
+      ]
+    },
+    {
+      "verb": "hurt",
+      "total": 44,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "hurt",
+        "hurt arm",
+        "hurt his right leg",
+        "hurt his left knee and is try to",
+        "hurt their leg"
+      ]
+    },
+    {
+      "verb": "sneak",
+      "total": 44,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "sneak around",
+        "sneak up on",
+        "sneak around in a counterclockwise circle",
+        "sneak",
+        "sneak around and try to"
+      ]
+    },
+    {
+      "verb": "eat",
+      "total": 43,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "eat the food",
+        "eat something",
+        "eat whatever it",
+        "eat or",
+        "eat it"
+      ]
+    },
+    {
+      "verb": "lie",
+      "total": 43,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "lie down on the ground",
+        "lie face down in plank position get up with right knee on ground and left foot plant on the ground which is bent from the knee",
+        "lie down on the ground with arm outstretche in front of him",
+        "lie on ground with foot and hand",
+        "lie down"
+      ]
+    },
+    {
+      "verb": "shoot",
+      "total": 43,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "shoot the basketball",
+        "shoot a free throw",
+        "shoot a basketball",
+        "shoot it twice",
+        "shoot a basketball motion"
+      ]
+    },
+    {
+      "verb": "block",
+      "total": 42,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "block their face with their right hand",
+        "block position duck to his right",
+        "block use their right arm",
+        "block with their left leg",
+        "block"
+      ]
+    },
+    {
+      "verb": "help",
+      "total": 40,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "help keep balance",
+        "help him",
+        "help them",
+        "help",
+        "help him reposition himself"
+      ]
+    },
+    {
+      "verb": "thrust",
+      "total": 39,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "thrust it out away from his body a couple time",
+        "thrust their arm in the air",
+        "thrust",
+        "thrust their right foot out in",
+        "thrust a javelin forward with its right arm"
+      ]
+    },
+    {
+      "verb": "tie",
+      "total": 39,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "tie his shoe",
+        "both hand tie something",
+        "tie a shoe",
+        "tie shoe",
+        "tie their left shoe"
+      ]
+    },
+    {
+      "verb": "struggle",
+      "total": 38,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "struggle to",
+        "struggle to get out of a chair",
+        "struggle to turn a large item",
+        "struggle",
+        "struggle but end up get up"
+      ]
+    },
+    {
+      "verb": "march",
+      "total": 37,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "march down the screen",
+        "march forward lift up knee",
+        "march straight forward",
+        "march in place",
+        "march forward"
+      ]
+    },
+    {
+      "verb": "remain",
+      "total": 37,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "remain stationary with arm bent and swinge",
+        "remain seat",
+        "remain still",
+        "both arm remain mostly bent",
+        "remain relatively motionless"
+      ]
+    },
+    {
+      "verb": "steady",
+      "total": 37,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "steady himself with his right hand",
+        "steady themselves",
+        "steady herself",
+        "steady himself with a table",
+        "steady themselves agasint something behind them at waist height"
+      ]
+    },
+    {
+      "verb": "sweep",
+      "total": 37,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "sweep right leg",
+        "sweep his arm to the left",
+        "sweep the floor",
+        "sweep his foot sideways and back to the center",
+        "sweep"
+      ]
+    },
+    {
+      "verb": "box",
+      "total": 36,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "box they throw an upper cut",
+        "box",
+        "box with",
+        "box the air",
+        "box and throw"
+      ]
+    },
+    {
+      "verb": "maintain",
+      "total": 36,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "maintain their balance",
+        "maintain balance",
+        "maintain his balance",
+        "maintain the defensive pose",
+        "maintain balance by"
+      ]
+    },
+    {
+      "verb": "greet",
+      "total": 35,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "greet",
+        "greet surprise by a group of people and is excitedly",
+        "greet them",
+        "greet with a salute",
+        "greet other person by"
+      ]
+    },
+    {
+      "verb": "scrub",
+      "total": 35,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "scrub their face with their right hand",
+        "scrub something with his right hand",
+        "scrub something with their right hand",
+        "scrub something with their left arm",
+        "scrub his body and hair in the shower"
+      ]
+    },
+    {
+      "verb": "release",
+      "total": 34,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "release the pose",
+        "release",
+        "release the right arm again with a kick from the right",
+        "release them to their side",
+        "release it"
+      ]
+    },
+    {
+      "verb": "rise",
+      "total": 34,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "rise to their knee",
+        "rise up into a standing position",
+        "rise up",
+        "rise upright again",
+        "foot rise"
+      ]
+    },
+    {
+      "verb": "signal",
+      "total": 34,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "both hand signal no way",
+        "signal his position or gain someone attention",
+        "signal a vehicle in reverse to keep go",
+        "signal with arm movement",
+        "signal foul in the game of basketball travel and doubledribble"
+      ]
+    },
+    {
+      "verb": "stomp",
+      "total": 34,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stomp his left foot",
+        "stomp with their right foot",
+        "stomp his left leg",
+        "stomp on something with his left foot",
+        "stomp their left foot slowly"
+      ]
+    },
+    {
+      "verb": "strum",
+      "total": 33,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "strum with left hand",
+        "strum a guitar with their left hand",
+        "strum object with left hand",
+        "strum an object with his left hand",
+        "strum a guitar"
+      ]
+    },
+    {
+      "verb": "strut",
+      "total": 32,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "strut forward a few step",
+        "strut in a counterclockwise circle",
+        "strut around in a circle",
+        "strut a little",
+        "strut forward than"
+      ]
+    },
+    {
+      "verb": "duck",
+      "total": 30,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "duck under something",
+        "duck around",
+        "duck twice to the right",
+        "duck down",
+        "duck their entire body a few time"
+      ]
+    },
+    {
+      "verb": "flex",
+      "total": 30,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "flex their right arm in different position for several second",
+        "flex muscle",
+        "flex it at the knee and ankle",
+        "flex their muscle",
+        "flex it"
+      ]
+    },
+    {
+      "verb": "knock",
+      "total": 30,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "knock on a door",
+        "knock on soemthing",
+        "knock on something",
+        "knock",
+        "knock backwards"
+      ]
+    },
+    {
+      "verb": "change",
+      "total": 29,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "change into a walk",
+        "change position and does the same",
+        "quickly change direction",
+        "change direction",
+        "change direction to the right with their right foot time"
+      ]
+    },
+    {
+      "verb": "draw",
+      "total": 29,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "draw the right arm forward in a rotating motion and the right leg slide forward",
+        "draw a horizontal lefttoright line with your right hand",
+        "draw an imaginary circle with it",
+        "draw a circle in the air with right hand at chest level",
+        "draw it behind himself again with his left hand streche out in front"
+      ]
+    },
+    {
+      "verb": "dig",
+      "total": 28,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "dig motion",
+        "dig a hole into the ground with a shovel",
+        "dig directally",
+        "dig with a shovel",
+        "dig a hole"
+      ]
+    },
+    {
+      "verb": "pet",
+      "total": 28,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pet something on their lap",
+        "pet something",
+        "pet an animal on the left",
+        "pet a dog with both his left and right hand",
+        "pet it"
+      ]
+    },
+    {
+      "verb": "circle",
+      "total": 27,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "circle both hand forward",
+        "circle over to the right",
+        "circle around",
+        "circle his hand",
+        "circle one hand around another"
+      ]
+    },
+    {
+      "verb": "creep",
+      "total": 27,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "creep forward quietly for pace",
+        "creep sideways to the left",
+        "slowly creep forward stop",
+        "creep forward with their knee and arm slightly bent",
+        "creep with one foot in front of the other"
+      ]
+    },
+    {
+      "verb": "grasp",
+      "total": 27,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "grasp with their right hand and start to",
+        "grasp the wheel",
+        "grasp their leg",
+        "grasp their palm together",
+        "grasp their head in pain"
+      ]
+    },
+    {
+      "verb": "pitch",
+      "total": 27,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pitch an overhand",
+        "pitch",
+        "pitch a ball with their right hand",
+        "pitch a ball with right hand",
+        "pitch it"
+      ]
+    },
+    {
+      "verb": "mimic",
+      "total": 26,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "mimic",
+        "mimic fishing",
+        "mimic the walk like and egyptian dance",
+        "mimic the backstroke",
+        "mimic a teapot"
+      ]
+    },
+    {
+      "verb": "relax",
+      "total": 26,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "relax in a clockwise circle",
+        "relax beside them",
+        "relax",
+        "relax on both side",
+        "relax arm down to side of body"
+      ]
+    },
+    {
+      "verb": "motion",
+      "total": 24,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "motion the right hand in circle",
+        "motion with their right hand",
+        "motion as if to",
+        "motion the other back",
+        "motion its upper body"
+      ]
+    },
+    {
+      "verb": "jab",
+      "total": 23,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "jab outward as if boxing",
+        "jab with right arm",
+        "jab a punching bag",
+        "jab with their right arm",
+        "jab right arm like a boxer"
+      ]
+    },
+    {
+      "verb": "salute",
+      "total": 23,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "salute ahead",
+        "salute",
+        "salute two time",
+        "salute with his right hand",
+        "salute use their left arm"
+      ]
+    },
+    {
+      "verb": "close",
+      "total": 22,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "close fist",
+        "close together in front of his body",
+        "close their arm in a long time",
+        "close",
+        "foot close together he take two step forward and his arm and leg end in the same location"
+      ]
+    },
+    {
+      "verb": "row",
+      "total": 22,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "row a boat",
+        "row to each side",
+        "row on a boat",
+        "row",
+        "row to their left side"
+      ]
+    },
+    {
+      "verb": "stride",
+      "total": 21,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stride swiftly in a straight line",
+        "stride across the room",
+        "stride around something and up to the counter",
+        "stride quickly from one side to the other",
+        "stride forward and arm raise in front of them"
+      ]
+    },
+    {
+      "verb": "swipe",
+      "total": 21,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "swipe his left arm across its body as if",
+        "swipe with it",
+        "swipe their right arm hand over left palm multiple time",
+        "swipe with both hand and repeat the motion",
+        "right foot swipe with their left foot"
+      ]
+    },
+    {
+      "verb": "karate",
+      "total": 20,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "karate",
+        "karate kick",
+        "karate kick forward",
+        "backwards karate",
+        "karate move"
+      ]
+    },
+    {
+      "verb": "remove",
+      "total": 20,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "remove his hand from belly area",
+        "remove it",
+        "remove his hand from his head multiple time",
+        "remove his left hand from the support",
+        "remove their hand"
+      ]
+    },
+    {
+      "verb": "seat",
+      "total": 20,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "seat and does the wave motion with his right hand",
+        "seat",
+        "seat with his arm at his side",
+        "seat with both of his hand on his knee",
+        "seat themselves"
+      ]
+    },
+    {
+      "verb": "waltz",
+      "total": 20,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "waltz in a three step rhythm with their right arm",
+        "waltz around",
+        "waltz",
+        "waltz in an anticlockwise direction with their left arm outstretche and their right hand at the centre line of their torso",
+        "waltz backwards in a circle"
+      ]
+    },
+    {
+      "verb": "chop",
+      "total": 19,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "chop with their left hand",
+        "chop motion",
+        "chop for punch sound with his right arm at the same time",
+        "chop down on it with their right hand",
+        "chop motion with their right hand"
+      ]
+    },
+    {
+      "verb": "flip",
+      "total": 19,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "back flip",
+        "flip it degree",
+        "both hand flip back and forth",
+        "flip his right hand back and forth",
+        "flip to"
+      ]
+    },
+    {
+      "verb": "jerk",
+      "total": 19,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "jerk back a step just to go forward a few step again",
+        "jerk their hand to the right",
+        "quickly jerk to the left",
+        "jerk it forward",
+        "jerk step to the right"
+      ]
+    },
+    {
+      "verb": "brace",
+      "total": 18,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "brace with their right hand",
+        "brace themself against something possibly a wall",
+        "brace with their left hand on the floor",
+        "brace themselves with their hand",
+        "brace it with his left hand"
+      ]
+    },
+    {
+      "verb": "pump",
+      "total": 18,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pump their right arm",
+        "pump their arm up and down at varying speed",
+        "pump their arm",
+        "pump their fist like",
+        "pump their arm with their step"
+      ]
+    },
+    {
+      "verb": "cough",
+      "total": 17,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "cough",
+        "cough and has his right hand to his chest with left hand on his knee",
+        "cough an indication the person is sick",
+        "cough or choke",
+        "cough very badly"
+      ]
+    },
+    {
+      "verb": "cut",
+      "total": 17,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "cut their food",
+        "cut something",
+        "cut across and make his way back to the centre of the room",
+        "cut a banana",
+        "cut a sharp right"
+      ]
+    },
+    {
+      "verb": "descend",
+      "total": 17,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "descend a flight of step",
+        "descend down",
+        "descend an eleveated surface",
+        "descend stair tiredly use its left hand to balance on the bannister",
+        "descend"
+      ]
+    },
+    {
+      "verb": "stare",
+      "total": 17,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stare at their foot",
+        "stare point",
+        "stare at the floor",
+        "stare down back up anxiously as if",
+        "stare"
+      ]
+    },
+    {
+      "verb": "stroll",
+      "total": 17,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stroll forward and left a couple",
+        "stroll forward",
+        "stroll forward with minimal movement of his hand",
+        "stroll from the top right diagonally to the bottom left",
+        "stroll slowly step"
+      ]
+    },
+    {
+      "verb": "swivel",
+      "total": 17,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "swivel their right leg",
+        "swivel on one foot to",
+        "swivel them in circle",
+        "swivel their upper body around slowly",
+        "swivel hip"
+      ]
+    },
+    {
+      "verb": "cup",
+      "total": 15,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "cup their left hand to their mouth",
+        "cup their hand around their mouth in an effort to shout at",
+        "cup their hand to their mouth as if they are try to call out",
+        "cup both hand in front of him",
+        "cup hand together to"
+      ]
+    },
+    {
+      "verb": "elbow",
+      "total": 15,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "elbow outward",
+        "elbow and touching opposite hand to toe",
+        "elbow downward with a strong centre",
+        "both elbow up and wave with both hand",
+        "elbow time"
+      ]
+    },
+    {
+      "verb": "scoop",
+      "total": 15,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "right leg scoop something together on the ground",
+        "scoop thing in hand",
+        "scoop up something",
+        "scoop something with right hand",
+        "scoop something up several time"
+      ]
+    },
+    {
+      "verb": "slam",
+      "total": 15,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "slam the ball to the ground",
+        "slam down right hand",
+        "slam or",
+        "slam something onto the ground",
+        "slam his left hand down"
+      ]
+    },
+    {
+      "verb": "cast",
+      "total": 14,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "cast a fishing rod",
+        "cast something",
+        "cast motion over right shoulder",
+        "cast a fishing line reel it in",
+        "cast a fishing reel"
+      ]
+    },
+    {
+      "verb": "pray",
+      "total": 14,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pray with both hand and does the sign of the cross",
+        "pray stance",
+        "pray",
+        "pray with buddhism religion",
+        "pray in buddhism"
+      ]
+    },
+    {
+      "verb": "tuck",
+      "total": 14,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "tuck inside their armpit and elbow",
+        "tuck under their left leg",
+        "tuck his hand into his arm pit",
+        "both arm tuck to his side",
+        "tuck in"
+      ]
+    },
+    {
+      "verb": "write",
+      "total": 14,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "write across a wall",
+        "write",
+        "write on a board in front of them with right hand",
+        "write on the chalkboard",
+        "write a note on the chalkboard"
+      ]
+    },
+    {
+      "verb": "yawn",
+      "total": 14,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "yawn",
+        "yawn with their left hand",
+        "yawn or breathe through a mask",
+        "yawn in the morning"
+      ]
+    },
+    {
+      "verb": "bob",
+      "total": 13,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "bob back and forth",
+        "bob readily in a boxer stance",
+        "bob his head like a chicken",
+        "bob head and has right arm up and left hand to the side as if",
+        "bob"
+      ]
+    },
+    {
+      "verb": "clutch",
+      "total": 13,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "clutch her left thigh and limp for a moment",
+        "clutch the head as if daze",
+        "clutch both hand in front of their torso",
+        "clutch their left knee",
+        "clutch his head in pain"
+      ]
+    },
+    {
+      "verb": "curl",
+      "total": 13,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "curl their hand and finger close to shoulderlevel and make small dig motion",
+        "hand curl at jaw level step onto its right foot",
+        "curl its arm",
+        "curl back",
+        "curl his left arm up towards his arm pit"
+      ]
+    },
+    {
+      "verb": "grip",
+      "total": 13,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "grip an object in both hand and repeatedly",
+        "grip with both hand",
+        "grip a railing in their left hand",
+        "grip something with his hand as",
+        "grip something with both of his hand"
+      ]
+    },
+    {
+      "verb": "hug",
+      "total": 13,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "hug something",
+        "hug their arm together",
+        "hug themself",
+        "hug their arm",
+        "hug themselves to get warm"
+      ]
+    },
+    {
+      "verb": "smack",
+      "total": 13,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "smack it",
+        "smack something",
+        "smack something with their right hand with three quick stroke and two slower one",
+        "smack the air with their left hand",
+        "smack"
+      ]
+    },
+    {
+      "verb": "approach",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "approach the dancefloor and start to",
+        "approach an obstacle",
+        "approach an object",
+        "approach slowly",
+        "approach a table"
+      ]
+    },
+    {
+      "verb": "break",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "break into an enthusiastic",
+        "break dance in circular motion on the floor",
+        "break into a quick",
+        "break something with the thrown object",
+        "break dancing"
+      ]
+    },
+    {
+      "verb": "bump",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "bump it",
+        "bump into something with their left shoulder",
+        "bump their head",
+        "bump from behind",
+        "bump something with their left arm because the grab their left bicep area with their right hand"
+      ]
+    },
+    {
+      "verb": "counter",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "counter clockwise",
+        "counter clockwise motion across their chest",
+        "counter clockwise make a half circlethen",
+        "counter"
+      ]
+    },
+    {
+      "verb": "dip",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "dip down to the left with their right hand",
+        "dip their head into it",
+        "dip his head",
+        "dip hand into cleaner",
+        "dip his hand in two object"
+      ]
+    },
+    {
+      "verb": "guide",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "guide them",
+        "guide them as if on rail",
+        "guide them as they take a few step up the stair",
+        "guide his balance",
+        "guide him"
+      ]
+    },
+    {
+      "verb": "shield",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "shield his face",
+        "shield their face",
+        "shield their eye with their right hand",
+        "shield the sun",
+        "shield his face with both of his hand"
+      ]
+    },
+    {
+      "verb": "stroke",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stroke their chest",
+        "stroke from right to left",
+        "stroke it with their left hand",
+        "stroke something softly",
+        "stroke an object with their right hand"
+      ]
+    },
+    {
+      "verb": "zag",
+      "total": 12,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "zag type fashion",
+        "zag motion",
+        "zag motion from back to front",
+        "zag looking pattern"
+      ]
+    },
+    {
+      "verb": "cradle",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "cradle their hand as if it",
+        "cradle a baby",
+        "cradle it",
+        "cradle their face",
+        "cradle in front of them"
+      ]
+    },
+    {
+      "verb": "enter",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "enter the same standing position again",
+        "enter the ring and address the crowd lets get ready to rumble",
+        "forward enter a ballet pose",
+        "enter",
+        "enter the scene and start to travel in a zig zag pattern avoid certain terain"
+      ]
+    },
+    {
+      "verb": "inspect",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "inspect the bottom of their foot",
+        "inspect something",
+        "inspect his left foot as his right hand",
+        "inspect sole",
+        "inspect it"
+      ]
+    },
+    {
+      "verb": "lock",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "lock finger",
+        "lock above head with left food",
+        "elbow lock",
+        "lock their finger and straighten the arm forward",
+        "lock diagonally"
+      ]
+    },
+    {
+      "verb": "paddle",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "paddle motion like he swimming",
+        "paddle at the air in front of them",
+        "paddle a boat",
+        "paddle their foot",
+        "paddle on his left side stop and gain his balance"
+      ]
+    },
+    {
+      "verb": "serve",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "serve the beverage",
+        "serve a tennis ball",
+        "serve a ball with their right hand",
+        "serve something with both hand",
+        "serve something"
+      ]
+    },
+    {
+      "verb": "slump",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "slump over slightly",
+        "slump",
+        "slump over exhausted",
+        "slump forward",
+        "shoulder slump and is bent at the waist"
+      ]
+    },
+    {
+      "verb": "veer",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "veer to the left",
+        "veer right",
+        "veer slightly to their left",
+        "veer to the right",
+        "veer left"
+      ]
+    },
+    {
+      "verb": "watch",
+      "total": 11,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "watch him",
+        "watch the object",
+        "watch it",
+        "watch something with his right arm",
+        "watch on left wrist"
+      ]
+    },
+    {
+      "verb": "attack",
+      "total": 10,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "attack",
+        "attack forward",
+        "attack him"
+      ]
+    },
+    {
+      "verb": "bang",
+      "total": 10,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "bang on object",
+        "bang something",
+        "bang like a metal fan",
+        "bang on bongo drum or another type of drumlike instrument",
+        "bang on a high object"
+      ]
+    },
+    {
+      "verb": "level",
+      "total": 10,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "level off something",
+        "level the mound",
+        "level",
+        "level with their shoulder",
+        "level with its chin"
+      ]
+    },
+    {
+      "verb": "poke",
+      "total": 10,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "poke the floor with something in their right hand",
+        "right hand poke to the left side right side and the middle",
+        "poke motion with one arm",
+        "poke at thing with his right hand",
+        "poke some random button in front of them"
+      ]
+    },
+    {
+      "verb": "propel",
+      "total": 10,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "propel himself to spin over his right shoulder first",
+        "propel themselves with both hand and leg",
+        "propel him self in the air",
+        "propel themselves",
+        "propel himself slightly off the ground"
+      ]
+    },
+    {
+      "verb": "rake",
+      "total": 10,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "rake a few step",
+        "rake step in a curve shape to rhe right",
+        "rake the grass",
+        "rake leave"
+      ]
+    },
+    {
+      "verb": "applaud",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "applaud",
+        "applaud with two hand",
+        "applaud someone with happiness"
+      ]
+    },
+    {
+      "verb": "defend",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "defend and dodge",
+        "defend too",
+        "defend",
+        "defend from a confrontation",
+        "defend himself from something"
+      ]
+    },
+    {
+      "verb": "fling",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "fling the right hand to the side of the head",
+        "fling their arm and leg out and in",
+        "fling their arm",
+        "fling an object with their right hand",
+        "fling their arm up a few time"
+      ]
+    },
+    {
+      "verb": "gather",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "gather them in his arm",
+        "gather force to",
+        "gather something with both hand",
+        "gather to",
+        "gather"
+      ]
+    },
+    {
+      "verb": "reverse",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "reverse the process",
+        "reverse and repeat the same motion",
+        "reverse",
+        "reverse the action",
+        "reverse for one third circle always"
+      ]
+    },
+    {
+      "verb": "toe",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "toe",
+        "toe carefully one foot at a time look to",
+        "toe through an area",
+        "toe forward in a sneaky way",
+        "toe with chair to there right side"
+      ]
+    },
+    {
+      "verb": "unfold",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "unfold them",
+        "unfold",
+        "unfold his arm"
+      ]
+    },
+    {
+      "verb": "wander",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "wander to their left",
+        "wander backward",
+        "wander forward stop",
+        "wander around slowly",
+        "wander forward in a crooked line"
+      ]
+    },
+    {
+      "verb": "wrap",
+      "total": 9,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "wrap something with his hand",
+        "wrap around something",
+        "wrap hand around each other the lift",
+        "wrap something around their waist and fasten it",
+        "wrap something"
+      ]
+    },
+    {
+      "verb": "assist",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "assist by bar or wall",
+        "assist by use his hand",
+        "assist with",
+        "right arm assist with the walking",
+        "assist by hand rail"
+      ]
+    },
+    {
+      "verb": "collect",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "collect an item from its right",
+        "collect two item in",
+        "collect object get three they go from the bottom left to the top right of the screen",
+        "collect it down"
+      ]
+    },
+    {
+      "verb": "drift",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "drift slightly left take six",
+        "drift to the right direction",
+        "drift left",
+        "drift to their right",
+        "drift slightly to the right"
+      ]
+    },
+    {
+      "verb": "drum",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "drum",
+        "drum gesture with his hand",
+        "drum something infront of them",
+        "drum motion with his hand",
+        "drum movement with both hand"
+      ]
+    },
+    {
+      "verb": "glance",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "foot glance around his surrounding",
+        "glance over their left shoulder",
+        "glance frighteningly to his side",
+        "glance down at his foot occasionally",
+        "glance to the left"
+      ]
+    },
+    {
+      "verb": "launch",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "launch its arm backwards ready to",
+        "launch a ball with right hand",
+        "launch forward make a kick motion with their right foot twice",
+        "launch a kite",
+        "launch an attack back"
+      ]
+    },
+    {
+      "verb": "nod",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "nod his head forward three time",
+        "nod their head",
+        "nod their head forward twice turn and does the same",
+        "nod"
+      ]
+    },
+    {
+      "verb": "screw",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "screw it onto something in front of them with their right hand",
+        "screw something into place",
+        "screw a lid onto something with his right hand",
+        "screw the top off of something",
+        "screw it in"
+      ]
+    },
+    {
+      "verb": "squeeze",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "squeeze a spray bottle with left hand",
+        "squeeze it",
+        "squeeze something in both hand",
+        "squeeze an object"
+      ]
+    },
+    {
+      "verb": "tip",
+      "total": 8,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "tip it in",
+        "tip to the left and right keep balance",
+        "tip over",
+        "tip it over",
+        "tip hand to the side"
+      ]
+    },
+    {
+      "verb": "arch",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "arch their back twice",
+        "arch back",
+        "arch his back",
+        "arch the back",
+        "arch its back and lean back and forth"
+      ]
+    },
+    {
+      "verb": "bat",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "bat their arm forward",
+        "bat something away",
+        "bat something down with their right arm",
+        "bat them forward in a tired manner",
+        "bat away something with their right hand"
+      ]
+    },
+    {
+      "verb": "dash",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "dash to his right",
+        "dash forward",
+        "dash forwards",
+        "dash forward and to his left",
+        "dash across a room in defense"
+      ]
+    },
+    {
+      "verb": "deliver",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "deliver the pizza",
+        "deliver pizza to",
+        "deliver various roundhouse",
+        "deliver pizza receive money"
+      ]
+    },
+    {
+      "verb": "guard",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "guard his face",
+        "guard",
+        "guard someone in basketball",
+        "guard a home plate",
+        "guard oneself"
+      ]
+    },
+    {
+      "verb": "knee",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "knee slightly bent and hand on thigh",
+        "knee down with their right hand and get on both knee",
+        "knee down",
+        "knee slightly bent toe face out hand on hip and twist his torso and hand slightly as if he is steady or balance himself",
+        "leg knee slightly bent and they sway from side to side"
+      ]
+    },
+    {
+      "verb": "palm",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "palm their face dizzily",
+        "palm with his right hand",
+        "palm down at shoulder height",
+        "palm up at shoulder level",
+        "palm down and outstretche"
+      ]
+    },
+    {
+      "verb": "ride",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "ride a motorcycle",
+        "ride the bike",
+        "ride the motorcycle"
+      ]
+    },
+    {
+      "verb": "sew",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "sew something",
+        "sew with his right hand",
+        "sew something together"
+      ]
+    },
+    {
+      "verb": "smash",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "smash with his left arm at something on the ground",
+        "forward smash gesture with their right arm",
+        "smash a tennis ball",
+        "smash a tennis ball with his tennis racket"
+      ]
+    },
+    {
+      "verb": "stuff",
+      "total": 7,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stuff something inside of something",
+        "stuff something into an object",
+        "stuff over something",
+        "stuff a leave bag and close it shut by"
+      ]
+    },
+    {
+      "verb": "cook",
+      "total": 6,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "cook with them",
+        "cook add seasoning to dish",
+        "cook perhaps",
+        "cook and add item to a pot of water"
+      ]
+    },
+    {
+      "verb": "curve",
+      "total": 6,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "curve to the left",
+        "curve forward and to their left",
+        "curve to their left",
+        "curve at his side"
+      ]
+    },
+    {
+      "verb": "dial",
+      "total": 6,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "dial a number on a cellphone toss it up to their right ear and begin to talk",
+        "dial a number start talk",
+        "dial a number with their right",
+        "dial a phone number",
+        "dial something on their phone"
+      ]
+    },
+    {
+      "verb": "fill",
+      "total": 6,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "fill it on the other one glass",
+        "fill the glass with juice",
+        "fill a cup"
+      ]
+    },
+    {
+      "verb": "listen",
+      "total": 6,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "listen to it for a bit",
+        "listen to something",
+        "listen to a beat",
+        "listen to him as",
+        "listen to music and dancing at the same time"
+      ]
+    },
+    {
+      "verb": "pound",
+      "total": 6,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "pound his right hand into his left hand",
+        "pound motion four time",
+        "hand pound the ground chest and back down to the ground in a circle",
+        "pound something as to"
+      ]
+    },
+    {
+      "verb": "stack",
+      "total": 6,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "stack something on top of what is in their right hand",
+        "stack something",
+        "stack them on top of each other",
+        "stack the item from their left hand on top of the item their right hand"
+      ]
+    },
+    {
+      "verb": "uplift",
+      "total": 6,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "uplift his right hand",
+        "uplift his right arm",
+        "uplift his left leg"
+      ]
+    },
+    {
+      "verb": "cheer",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "cheer",
+        "cheer someone on",
+        "cheer for something or enjoy his time"
+      ]
+    },
+    {
+      "verb": "lounge",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "lounge chair",
+        "lounge his arm forward",
+        "lounge"
+      ]
+    },
+    {
+      "verb": "lumber",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "lumber forward",
+        "lumber",
+        "lumber up ready for a fight with a series of faux jabs"
+      ]
+    },
+    {
+      "verb": "mop",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "mop in a bent over position",
+        "mop a floor",
+        "mop or",
+        "mop",
+        "mop the floor"
+      ]
+    },
+    {
+      "verb": "paint",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "paint with their right hand",
+        "paint with their left",
+        "paint a wall"
+      ]
+    },
+    {
+      "verb": "ring",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "ring dorbell",
+        "ring the doorbell",
+        "ring a doorbell"
+      ]
+    },
+    {
+      "verb": "scan",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "scan the sky first left",
+        "scan the horizon and see something",
+        "scan the ground",
+        "scan down until they are about half way around"
+      ]
+    },
+    {
+      "verb": "smell",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "smell their underarm and do some more light exercise",
+        "smell their left armpit",
+        "smell their right armpit"
+      ]
+    },
+    {
+      "verb": "swirl",
+      "total": 5,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "swirl the top part of his body in a circle",
+        "swirl snakelike movement",
+        "swirl their arm in a circle",
+        "swirl both hand above his head in"
+      ]
+    },
+    {
+      "verb": "aim",
+      "total": 4,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "aim",
+        "aim a gun",
+        "aim with the right arm"
+      ]
+    },
+    {
+      "verb": "dust",
+      "total": 4,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "dust them off",
+        "dust something off the left side of the body",
+        "dust off their shoe on the ground",
+        "dust off hand"
+      ]
+    },
+    {
+      "verb": "fiddle",
+      "total": 4,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "fiddle with it in some way",
+        "forward fiddle with their hand",
+        "fiddle a violin with their right hand"
+      ]
+    },
+    {
+      "verb": "flick",
+      "total": 4,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "flick his leg kick",
+        "flick his left arm out",
+        "flick wrist"
+      ]
+    },
+    {
+      "verb": "hammer",
+      "total": 4,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "hammer a nail to the wall",
+        "hammer in a nail",
+        "hammer a nail"
+      ]
+    },
+    {
+      "verb": "itch",
+      "total": 4,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "head itch",
+        "itch its face",
+        "itch his side with his right hand"
+      ]
+    },
+    {
+      "verb": "rush",
+      "total": 4,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "rush to the left side punching with right hand and repeat",
+        "rush forward quickly",
+        "rush forward",
+        "rush forward build momentum"
+      ]
+    },
+    {
+      "verb": "splay",
+      "total": 4,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "splay out to the side of his body",
+        "splay out on the floor",
+        "leg splay out indifferently in all direction",
+        "splay and arm outstretche"
+      ]
+    },
+    {
+      "verb": "build",
+      "total": 3,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "build up speed",
+        "build man calmly"
+      ]
+    },
+    {
+      "verb": "dart",
+      "total": 3,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "dart it forward",
+        "dart forward rapidly",
+        "dart forward to the right"
+      ]
+    },
+    {
+      "verb": "leg",
+      "total": 3,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "leg up on something",
+        "leg slightly bent",
+        "leg slightly bent hand on knee"
+      ]
+    },
+    {
+      "verb": "prop",
+      "total": 3,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "prop",
+        "prop up imitating claws of an animal",
+        "prop himself with his knee"
+      ]
+    },
+    {
+      "verb": "sip",
+      "total": 3,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "sip something",
+        "sip wine out of the glass",
+        "sip a drink two time"
+      ]
+    },
+    {
+      "verb": "slice",
+      "total": 3,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "slice something use his hand",
+        "slice some of the zucchini",
+        "slice object"
+      ]
+    },
+    {
+      "verb": "saw",
+      "total": 2,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "saw motion in the air"
+      ]
+    },
+    {
+      "verb": "settle",
+      "total": 2,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "settle to"
+      ]
+    },
+    {
+      "verb": "shape",
+      "total": 2,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "shape",
+        "shape path with his hand on his hip"
+      ]
+    },
+    {
+      "verb": "steer",
+      "total": 1,
+      "keep": false,
+      "reason": "count<100",
+      "examples": [
+        "steer a large boat wheel"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,633 @@
+{
+  "summary": {
+    "n_demos": 20,
+    "n_matched": 20,
+    "failed": []
+  },
+  "params": {
+    "a_thr": 0.5,
+    "tol": 10
+  },
+  "results": [
+    {
+      "id": "01_walk_wave",
+      "upper_verb": "wave",
+      "upper_part": "rhand",
+      "lower_verb": "walk",
+      "n_upper_pool": 155,
+      "n_lower_pool": 8612,
+      "n_upper_ok": 55,
+      "matched": true,
+      "best": {
+        "sum": 1.9897,
+        "upper": {
+          "name": "M013536",
+          "seg": [
+            140,
+            241
+          ],
+          "A": 0.9934,
+          "length": 101
+        },
+        "lower": {
+          "name": "008426",
+          "seg": [
+            20,
+            123
+          ],
+          "A": 0.9963,
+          "length": 103
+        }
+      }
+    },
+    {
+      "id": "02_run_raise",
+      "upper_verb": "raise",
+      "upper_part": "both_hands",
+      "lower_verb": "run",
+      "n_upper_pool": 312,
+      "n_lower_pool": 1087,
+      "n_upper_ok": 39,
+      "matched": true,
+      "best": {
+        "sum": 1.818,
+        "upper": {
+          "name": "M001007",
+          "seg": [
+            11,
+            73
+          ],
+          "A": 0.8225,
+          "length": 62
+        },
+        "lower": {
+          "name": "M005114",
+          "seg": [
+            0,
+            59
+          ],
+          "A": 0.9955,
+          "length": 59
+        }
+      }
+    },
+    {
+      "id": "03_jog_swing",
+      "upper_verb": "swing",
+      "upper_part": "both_hands",
+      "lower_verb": "jog",
+      "n_upper_pool": 36,
+      "n_lower_pool": 696,
+      "n_upper_ok": 26,
+      "matched": true,
+      "best": {
+        "sum": 1.9252,
+        "upper": {
+          "name": "002091",
+          "seg": [
+            25,
+            60
+          ],
+          "A": 0.9302,
+          "length": 35
+        },
+        "lower": {
+          "name": "004432",
+          "seg": [
+            127,
+            170
+          ],
+          "A": 0.995,
+          "length": 43
+        }
+      }
+    },
+    {
+      "id": "04_walk_throw",
+      "upper_verb": "throw",
+      "upper_part": "rhand",
+      "lower_verb": "walk",
+      "n_upper_pool": 54,
+      "n_lower_pool": 8612,
+      "n_upper_ok": 43,
+      "matched": true,
+      "best": {
+        "sum": 1.9713,
+        "upper": {
+          "name": "011726",
+          "seg": [
+            265,
+            299
+          ],
+          "A": 0.974,
+          "length": 34
+        },
+        "lower": {
+          "name": "012971",
+          "seg": [
+            60,
+            97
+          ],
+          "A": 0.9973,
+          "length": 37
+        }
+      }
+    },
+    {
+      "id": "05_squat_raise",
+      "upper_verb": "raise",
+      "upper_part": "both_hands",
+      "lower_verb": "squat",
+      "n_upper_pool": 312,
+      "n_lower_pool": 301,
+      "n_upper_ok": 39,
+      "matched": true,
+      "best": {
+        "sum": 1.7803,
+        "upper": {
+          "name": "006869",
+          "seg": [
+            10,
+            73
+          ],
+          "A": 0.8171,
+          "length": 63
+        },
+        "lower": {
+          "name": "M012079",
+          "seg": [
+            26,
+            97
+          ],
+          "A": 0.9632,
+          "length": 71
+        }
+      }
+    },
+    {
+      "id": "06_kick_raise",
+      "upper_verb": "raise",
+      "upper_part": "lhand",
+      "lower_verb": "kick",
+      "n_upper_pool": 251,
+      "n_lower_pool": 478,
+      "n_upper_ok": 45,
+      "matched": true,
+      "best": {
+        "sum": 1.7754,
+        "upper": {
+          "name": "M002982",
+          "seg": [
+            0,
+            95
+          ],
+          "A": 0.8146,
+          "length": 95
+        },
+        "lower": {
+          "name": "M006897",
+          "seg": [
+            26,
+            128
+          ],
+          "A": 0.9608,
+          "length": 102
+        }
+      }
+    },
+    {
+      "id": "07_walk_clap",
+      "upper_verb": "clap",
+      "upper_part": "both_hands",
+      "lower_verb": "walk",
+      "n_upper_pool": 12,
+      "n_lower_pool": 8612,
+      "n_upper_ok": 11,
+      "matched": true,
+      "best": {
+        "sum": 1.9484,
+        "upper": {
+          "name": "011980",
+          "seg": [
+            23,
+            109
+          ],
+          "A": 0.9495,
+          "length": 86
+        },
+        "lower": {
+          "name": "007842",
+          "seg": [
+            0,
+            94
+          ],
+          "A": 0.9989,
+          "length": 94
+        }
+      }
+    },
+    {
+      "id": "08_walk_punch",
+      "upper_verb": "punch",
+      "upper_part": "rhand",
+      "lower_verb": "walk",
+      "n_upper_pool": 19,
+      "n_lower_pool": 8612,
+      "n_upper_ok": 18,
+      "matched": true,
+      "best": {
+        "sum": 1.9715,
+        "upper": {
+          "name": "008044",
+          "seg": [
+            16,
+            66
+          ],
+          "A": 0.9745,
+          "length": 50
+        },
+        "lower": {
+          "name": "003351",
+          "seg": [
+            2,
+            57
+          ],
+          "A": 0.997,
+          "length": 55
+        }
+      }
+    },
+    {
+      "id": "09_stand_wave",
+      "upper_verb": "wave",
+      "upper_part": "rhand",
+      "lower_verb": "stand",
+      "n_upper_pool": 155,
+      "n_lower_pool": 3040,
+      "n_upper_ok": 51,
+      "matched": true,
+      "best": {
+        "sum": 1.8767,
+        "upper": {
+          "name": "006597",
+          "seg": [
+            84,
+            260
+          ],
+          "A": 0.9746,
+          "length": 176
+        },
+        "lower": {
+          "name": "M011693",
+          "seg": [
+            0,
+            172
+          ],
+          "A": 0.9021,
+          "length": 172
+        }
+      }
+    },
+    {
+      "id": "10_walk_lift",
+      "upper_verb": "lift",
+      "upper_part": "rhand",
+      "lower_verb": "walk",
+      "n_upper_pool": 120,
+      "n_lower_pool": 8612,
+      "n_upper_ok": 42,
+      "matched": true,
+      "best": {
+        "sum": 1.7255,
+        "upper": {
+          "name": "013993",
+          "seg": [
+            199,
+            285
+          ],
+          "A": 0.7273,
+          "length": 86
+        },
+        "lower": {
+          "name": "M013205",
+          "seg": [
+            2,
+            97
+          ],
+          "A": 0.9982,
+          "length": 95
+        }
+      }
+    },
+    {
+      "id": "11_hop_wave",
+      "upper_verb": "wave",
+      "upper_part": "rhand",
+      "lower_verb": "hop",
+      "n_upper_pool": 155,
+      "n_lower_pool": 277,
+      "n_upper_ok": 53,
+      "matched": true,
+      "best": {
+        "sum": 1.9488,
+        "upper": {
+          "name": "012456",
+          "seg": [
+            18,
+            94
+          ],
+          "A": 0.9621,
+          "length": 76
+        },
+        "lower": {
+          "name": "010286",
+          "seg": [
+            14,
+            85
+          ],
+          "A": 0.9867,
+          "length": 71
+        }
+      }
+    },
+    {
+      "id": "12_walk_reach",
+      "upper_verb": "reach",
+      "upper_part": "rhand",
+      "lower_verb": "walk",
+      "n_upper_pool": 105,
+      "n_lower_pool": 8612,
+      "n_upper_ok": 53,
+      "matched": true,
+      "best": {
+        "sum": 1.9377,
+        "upper": {
+          "name": "006395",
+          "seg": [
+            19,
+            82
+          ],
+          "A": 0.9387,
+          "length": 63
+        },
+        "lower": {
+          "name": "004339",
+          "seg": [
+            0,
+            60
+          ],
+          "A": 0.999,
+          "length": 60
+        }
+      }
+    },
+    {
+      "id": "13_stand_point",
+      "upper_verb": "point",
+      "upper_part": "rhand",
+      "lower_verb": "stand",
+      "n_upper_pool": 21,
+      "n_lower_pool": 3040,
+      "n_upper_ok": 13,
+      "matched": true,
+      "best": {
+        "sum": 1.8515,
+        "upper": {
+          "name": "013353",
+          "seg": [
+            86,
+            193
+          ],
+          "A": 0.9798,
+          "length": 107
+        },
+        "lower": {
+          "name": "M003883",
+          "seg": [
+            70,
+            173
+          ],
+          "A": 0.8717,
+          "length": 103
+        }
+      }
+    },
+    {
+      "id": "14_shuffle_raise",
+      "upper_verb": "raise",
+      "upper_part": "rhand",
+      "lower_verb": "shuffle",
+      "n_upper_pool": 283,
+      "n_lower_pool": 117,
+      "n_upper_ok": 45,
+      "matched": true,
+      "best": {
+        "sum": 1.7554,
+        "upper": {
+          "name": "001621",
+          "seg": [
+            19,
+            58
+          ],
+          "A": 0.8336,
+          "length": 39
+        },
+        "lower": {
+          "name": "M001480",
+          "seg": [
+            16,
+            56
+          ],
+          "A": 0.9218,
+          "length": 40
+        }
+      }
+    },
+    {
+      "id": "15_squat_reach",
+      "upper_verb": "reach",
+      "upper_part": "both_hands",
+      "lower_verb": "squat",
+      "n_upper_pool": 40,
+      "n_lower_pool": 301,
+      "n_upper_ok": 37,
+      "matched": true,
+      "best": {
+        "sum": 1.9256,
+        "upper": {
+          "name": "002214",
+          "seg": [
+            174,
+            269
+          ],
+          "A": 0.9561,
+          "length": 95
+        },
+        "lower": {
+          "name": "000047",
+          "seg": [
+            66,
+            155
+          ],
+          "A": 0.9695,
+          "length": 89
+        }
+      }
+    },
+    {
+      "id": "16_walk_stretch",
+      "upper_verb": "stretch",
+      "upper_part": "lhand",
+      "lower_verb": "walk",
+      "n_upper_pool": 20,
+      "n_lower_pool": 8612,
+      "n_upper_ok": 12,
+      "matched": true,
+      "best": {
+        "sum": 1.8923,
+        "upper": {
+          "name": "001684",
+          "seg": [
+            21,
+            109
+          ],
+          "A": 0.8931,
+          "length": 88
+        },
+        "lower": {
+          "name": "004828",
+          "seg": [
+            7,
+            104
+          ],
+          "A": 0.9992,
+          "length": 97
+        }
+      }
+    },
+    {
+      "id": "17_step_wave",
+      "upper_verb": "wave",
+      "upper_part": "lhand",
+      "lower_verb": "step",
+      "n_upper_pool": 158,
+      "n_lower_pool": 1246,
+      "n_upper_ok": 48,
+      "matched": true,
+      "best": {
+        "sum": 1.8142,
+        "upper": {
+          "name": "010350",
+          "seg": [
+            207,
+            276
+          ],
+          "A": 0.9818,
+          "length": 69
+        },
+        "lower": {
+          "name": "004787",
+          "seg": [
+            149,
+            212
+          ],
+          "A": 0.8324,
+          "length": 63
+        }
+      }
+    },
+    {
+      "id": "18_crouch_reach",
+      "upper_verb": "reach",
+      "upper_part": "rhand",
+      "lower_verb": "crouch",
+      "n_upper_pool": 105,
+      "n_lower_pool": 191,
+      "n_upper_ok": 55,
+      "matched": true,
+      "best": {
+        "sum": 1.9037,
+        "upper": {
+          "name": "007869",
+          "seg": [
+            10,
+            105
+          ],
+          "A": 0.9443,
+          "length": 95
+        },
+        "lower": {
+          "name": "M008575",
+          "seg": [
+            19,
+            111
+          ],
+          "A": 0.9594,
+          "length": 92
+        }
+      }
+    },
+    {
+      "id": "19_run_wave",
+      "upper_verb": "wave",
+      "upper_part": "rhand",
+      "lower_verb": "run",
+      "n_upper_pool": 155,
+      "n_lower_pool": 1087,
+      "n_upper_ok": 56,
+      "matched": true,
+      "best": {
+        "sum": 1.9856,
+        "upper": {
+          "name": "002563",
+          "seg": [
+            4,
+            98
+          ],
+          "A": 0.9896,
+          "length": 94
+        },
+        "lower": {
+          "name": "M002632",
+          "seg": [
+            29,
+            125
+          ],
+          "A": 0.996,
+          "length": 96
+        }
+      }
+    },
+    {
+      "id": "20_stand_grab",
+      "upper_verb": "grab",
+      "upper_part": "rhand",
+      "lower_verb": "stand",
+      "n_upper_pool": 57,
+      "n_lower_pool": 3040,
+      "n_upper_ok": 35,
+      "matched": true,
+      "best": {
+        "sum": 1.8052,
+        "upper": {
+          "name": "001918",
+          "seg": [
+            119,
+            277
+          ],
+          "A": 0.9134,
+          "length": 158
+        },
+        "lower": {
+          "name": "M006727",
+          "seg": [
+            70,
+            224
+          ],
+          "A": 0.8918,
+          "length": 154
+        }
+      }
+    }
+  ]
+}

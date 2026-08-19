@@ -1,0 +1,147 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Model weights and large binary assets. These are distributed separately; see the
+# download instructions in README.md and the manifest in CHECKPOINTS.md.
+*.ckpt
+*.pth
+*.pt
+SMPLX_NEUTRAL.npz
+SMPL*.npz
+SMPL*.pkl
+
+# Datasets and generated results, too large to carry in the repository.
+*.npy
+!motionlab/norm_stats/**/*.npy
+!datasets/HumanML3D/**/*.npy
+!datasets/custom138/**/*.npy
+/HumanML3D/
+# Experiment output written at runtime by train.py / the inference entry points
+# (checkpoints, exports, logs, tensorboard).
+# The leading slash matters: a bare `experiments/` pattern would also match
+# docs/experiments/, which is documentation that must be published.
+/motionlab/experiments/
+/motionlab/vis/
+
+# Large feature caches and official text under datasets/. Only local symlink
+# placeholders live here; see datasets/README.md.
+datasets/HumanML3D/single_motion
+datasets/HumanML3D/single_motionnew
+datasets/HumanML3D/texts
+# These annotation dictionaries may embed verbatim HumanML3D text, whose
+# redistribution terms are not confirmed, so only placeholders are kept.
+datasets/HumanML3D/actdisdata.pkl
+datasets/HumanML3D/action_dic.pkl
+datasets/HumanML3D/traindis5_dic.pkl
+datasets/HumanML3D/traindis_dic.pkl
+# Large event-cache files (json and CLIP text-encoding banks); placeholders only.
+datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_train.json
+datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_val.json
+datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_test.json
+datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_train_sempart.json
+datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_val_sempart.json
+datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_test_sempart.json
+datasets/animation/newproj/motion_event_cache_raw30_v3/local_text_clip_bank_vitl14_336.pt
+datasets/animation/newproj/motion_event_cache_raw30_v3/modifier_text_clip_bank_vitl14_336.pt
+
+# Local development symlinks. They point at absolute cluster paths and are
+# meaningless to anyone cloning this repository.
+# mardm/upstream/checkpoints/ is the exception: it holds only documentation.
+datasets/event138_eval_pkg/checkpoints/*
+!datasets/event138_eval_pkg/checkpoints/README.md
+!datasets/event138_eval_pkg/checkpoints/README_zh.md
+datasets/eval138_bundle/checkpoints/*
+!datasets/eval138_bundle/checkpoints/README.md
+!datasets/eval138_bundle/checkpoints/README_zh.md
+molingo/upstream/mogen/checkpoints
+# Symlinks restoring the original datasets/configs and datasets/checkpoints/actdis
+# paths. They resolve to the same files that are committed under common/configs and
+# common/judge_model/checkpoints, and exist so that scripts still written against
+# paths like DATASETS_ROOT/"configs/dis.yaml" keep working.
+datasets/configs/dis.yaml
+# datasets/checkpoints/ holds the root predictor and leg-laterality judge heads as
+# local symlink placeholders; see datasets/README.md.
+datasets/checkpoints/
+# datasets/thesis/ is a working directory of intermediate artifacts. It is not
+# external data to be downloaded into place, so it is not published at all.
+datasets/thesis
+
+# SLURM submission scripts are tied to the authors' cluster (partition names,
+# accounts, conda paths) and would not run anywhere else. Users write their own
+# against the documented python entry points, which are what this repository
+# guarantees.
+motionlab/job_scripts/
+molingo/upstream/job_scripts/
+
+# Temporary artifacts from local run-verification passes.
+motionlab/_wavecheck_patched/
+**/*_wavecheck*
+
+# Local bookkeeping file tracking per-script verification status.
+/VERIFICATION_STATUS.md
+
+# Logs and caches
+*.log
+.ipynb_checkpoints/
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+/PAPER_TO_CODE_TRACEABILITY.md
+
+# Training code is not published; only the application and inference side is.
+# The root predictor and duration predictors are released as trained weights with
+# their inference paths verified; the judge's two-stage training data and pipeline
+# are not local and will be provided separately; the two leg-laterality head
+# trainers belong to the user-study scope excluded below.
+common/event_processing/trainfile/train/train_root_predictor.py
+common/event_processing/trainfile/train/train_text_total_dura_predictor.py
+common/event_processing/trainfile/train/trainact_fullbody_stage2_modifier_boundary_jointv1.py
+common/event_processing/trainfile/tools/train_leg_laterality_regression_head.py
+common/event_processing/trainfile/tools/train_leg_laterality_head.py
+
+# The human user-study (block A/B/C) tooling is not published.
+# Note the two exceptions deliberately absent from this list:
+# build_judge_user_study_blockBC_candidate_scores.py and
+# build_judge_user_study_blockBC_source_events_v2.py are shared utility modules that
+# core evaluation scripts such as eval_event_level_judge_partmatch_current.py import.
+# Their names contain "user_study" but they are not user-study-specific and must stay.
+common/event_processing/trainfile/tools/analyze_judge_user_study_blockA_results.py
+common/event_processing/trainfile/tools/analyze_judge_user_study_blockBC_results.py
+common/event_processing/trainfile/tools/analyze_user_study_abc_results.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockA_index.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockA_manifest.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockA_static_bundle.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockBC_bundle.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockBC_static_bundle.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockBC_trial_manifest.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockC_candidates.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockBC_event_candidates.py
+common/event_processing/trainfile/tools/build_judge_user_study_blockBC_score_review_bundle.py
+
+# Further local symlinks pointing at real cluster paths.
+datasets/animation/newproj/motion_event_cache_semantic_v1
+motionlab/tmp_scratch
+
+# Local anonymization-audit record.
+/ANONYMIZATION_AUDIT.md
+
+# Internal working files: the release standard, agent working notes, design drafts
+# and the pre-publication processing tool.
+# These lines must live here rather than in .git/info/exclude: flattening the git
+# history before upload deletes info/exclude along with it, and the next `git add -A`
+# would then commit these files into the public repository.
+/RELEASE_STANDARD.md
+/AGENTS.md
+/SUBAGENT_HANDOFF.md
+/SUBAGENT_SCOPES.md
+/PROJECT_CONTEXT.md
+/TOOLKIT_DESIGN.md
+/sanitize_checkpoints_for_release.py
+/release_check.sh
+/sanitize_log_internal.txt
+/sanitize_hashes_internal.txt

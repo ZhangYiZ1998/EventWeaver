@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: >-
+  If you use this code, please cite the accompanying paper. This repository accompanies a
+  paper currently under double-blind review, so the author list below is intentionally
+  anonymous. It will be replaced with the real author list, and the preferred citation with
+  the published venue and DOI, once the review process concludes.
+title: >-
+  EventWeaver: Event-Structured Condition and Verification for Composable Text-to-Motion
+  Generation — Code Release
+abstract: >-
+  Code release for EventWeaver. It contains the event-level decomposed generation method
+  proposed in the paper and its whole-sequence single-shot control, the comparison-experiment
+  code against two third-party methods, the part-aware judge used for event-level
+  verification, and the shared motion representation, event extraction and evaluation
+  infrastructure.
+type: software
+authors:
+  - name: The EventWeaver Authors
+    # Anonymous for double-blind review. Replace with the individual authors on acceptance.
+# Licensing is per-path rather than uniform: MIT covers the first-party code, but
+# `motionlab/rfmotion/` is a vendored third-party snapshot carrying its own upstream terms,
+# some of them proprietary. A single `license:` field here would misrepresent that, so the
+# LICENSE file and `motionlab/rfmotion/PROVENANCE.md` are authoritative instead.
+keywords:
+  - text-to-motion generation
+  - human motion synthesis
+  - compositional generation
+  - motion editing
+  - evaluation
+preferred-citation:
+  type: unpublished
+  title: >-
+    EventWeaver: Event-Structured Condition and Verification for Composable Text-to-Motion
+    Generation
+  authors:
+    - name: The EventWeaver Authors
+  year: 2026
+  notes: Under double-blind review; venue and DOI to be filled in on acceptance.

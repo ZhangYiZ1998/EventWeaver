@@ -1,0 +1,102 @@
+{
+  "cache_dir": "<repo_root>/datasets/animation/newproj/motion_event_cache_raw30_v3",
+  "target_verbs": [
+    "balance",
+    "bounce",
+    "cross",
+    "fall",
+    "spread",
+    "twist"
+  ],
+  "source_target_items_removed": {
+    "train": 1835,
+    "val": 115,
+    "test": 115
+  },
+  "non_target_items_kept": {
+    "train": 69191,
+    "val": 4346,
+    "test": 4346
+  },
+  "target_base_candidates": 1359,
+  "target_base_items_kept": 1063,
+  "target_base_stats": {
+    "samples_considered": 829,
+    "samples_with_text": 829,
+    "missing_text": 0,
+    "no_match": 65,
+    "kept": 1063,
+    "expanded_segments": 343
+  },
+  "target_split_counts_before_mirror": {
+    "train": 851,
+    "val": 106,
+    "test": 106
+  },
+  "mirror_candidates": 1220,
+  "mirror_extracted": 992,
+  "mirror_added_train": 992,
+  "target_split_counts_after_mirror": {
+    "train": 1843,
+    "val": 106,
+    "test": 106
+  },
+  "total_weight": 20.0,
+  "verb_weight": 1.0,
+  "improve_passes": 5,
+  "objective": 0.00010757399090855803,
+  "target_total": {
+    "train": 850.4000000000001,
+    "val": 106.30000000000001,
+    "test": 106.30000000000001
+  },
+  "actual_total": {
+    "train": 851,
+    "val": 106,
+    "test": 106
+  },
+  "verb_totals": {
+    "balance": 263,
+    "bounce": 93,
+    "cross": 232,
+    "fall": 186,
+    "spread": 119,
+    "twist": 170
+  },
+  "counts_verb": {
+    "train": {
+      "balance": 210,
+      "bounce": 75,
+      "cross": 186,
+      "fall": 149,
+      "spread": 95,
+      "twist": 136
+    },
+    "val": {
+      "balance": 27,
+      "bounce": 9,
+      "cross": 23,
+      "fall": 18,
+      "spread": 12,
+      "twist": 17
+    },
+    "test": {
+      "balance": 26,
+      "bounce": 9,
+      "cross": 23,
+      "fall": 19,
+      "spread": 12,
+      "twist": 17
+    }
+  },
+  "final_split_sizes": {
+    "train": 71034,
+    "val": 4452,
+    "test": 4452
+  },
+  "mirror_stats": {
+    "mirror_missing_text": 0,
+    "mirror_no_match": 45,
+    "mirror_expanded_segments": 326
+  }
+}

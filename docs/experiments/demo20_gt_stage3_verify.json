@@ -1,0 +1,428 @@
+{
+  "summary": {
+    "n": 20,
+    "n_ok": 20
+  },
+  "verify": [
+    {
+      "id": "01_walk_wave",
+      "T": 101,
+      "lower_seg": [
+        0,
+        101
+      ],
+      "upper_seg": [
+        0,
+        101
+      ],
+      "inter": [
+        0,
+        101
+      ],
+      "A_lower": 0.9966,
+      "A_upper": 0.9925,
+      "A_parallel": 0.9945,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "02_run_raise",
+      "T": 59,
+      "lower_seg": [
+        0,
+        59
+      ],
+      "upper_seg": [
+        0,
+        59
+      ],
+      "inter": [
+        0,
+        59
+      ],
+      "A_lower": 0.9955,
+      "A_upper": 0.824,
+      "A_parallel": 0.9098,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "03_jog_swing",
+      "T": 35,
+      "lower_seg": [
+        0,
+        35
+      ],
+      "upper_seg": [
+        0,
+        35
+      ],
+      "inter": [
+        0,
+        35
+      ],
+      "A_lower": 0.9855,
+      "A_upper": 0.9302,
+      "A_parallel": 0.9579,
+      "P_upper": 0,
+      "ok": true
+    },
+    {
+      "id": "04_walk_throw",
+      "T": 34,
+      "lower_seg": [
+        0,
+        34
+      ],
+      "upper_seg": [
+        0,
+        34
+      ],
+      "inter": [
+        0,
+        34
+      ],
+      "A_lower": 0.9973,
+      "A_upper": 0.9271,
+      "A_parallel": 0.9622,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "05_squat_raise",
+      "T": 63,
+      "lower_seg": [
+        0,
+        63
+      ],
+      "upper_seg": [
+        0,
+        63
+      ],
+      "inter": [
+        0,
+        63
+      ],
+      "A_lower": 0.9727,
+      "A_upper": 0.8171,
+      "A_parallel": 0.8949,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "06_kick_raise",
+      "T": 95,
+      "lower_seg": [
+        0,
+        89
+      ],
+      "upper_seg": [
+        0,
+        95
+      ],
+      "inter": [
+        0,
+        89
+      ],
+      "A_lower": 0.9376,
+      "A_upper": 0.8158,
+      "A_parallel": 0.8767,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "07_walk_clap",
+      "T": 86,
+      "lower_seg": [
+        0,
+        86
+      ],
+      "upper_seg": [
+        0,
+        86
+      ],
+      "inter": [
+        0,
+        86
+      ],
+      "A_lower": 0.9986,
+      "A_upper": 0.9495,
+      "A_parallel": 0.9741,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "08_walk_punch",
+      "T": 50,
+      "lower_seg": [
+        0,
+        50
+      ],
+      "upper_seg": [
+        0,
+        50
+      ],
+      "inter": [
+        0,
+        50
+      ],
+      "A_lower": 0.9965,
+      "A_upper": 0.9731,
+      "A_parallel": 0.9848,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "09_stand_wave",
+      "T": 172,
+      "lower_seg": [
+        0,
+        172
+      ],
+      "upper_seg": [
+        0,
+        172
+      ],
+      "inter": [
+        0,
+        172
+      ],
+      "A_lower": 0.9021,
+      "A_upper": 0.976,
+      "A_parallel": 0.9391,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "10_walk_lift",
+      "T": 86,
+      "lower_seg": [
+        0,
+        86
+      ],
+      "upper_seg": [
+        0,
+        86
+      ],
+      "inter": [
+        0,
+        86
+      ],
+      "A_lower": 0.9975,
+      "A_upper": 0.7273,
+      "A_parallel": 0.8624,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "11_hop_wave",
+      "T": 71,
+      "lower_seg": [
+        2,
+        57
+      ],
+      "upper_seg": [
+        0,
+        71
+      ],
+      "inter": [
+        2,
+        57
+      ],
+      "A_lower": 0.9892,
+      "A_upper": 0.954,
+      "A_parallel": 0.9716,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "12_walk_reach",
+      "T": 60,
+      "lower_seg": [
+        0,
+        60
+      ],
+      "upper_seg": [
+        0,
+        60
+      ],
+      "inter": [
+        0,
+        60
+      ],
+      "A_lower": 0.999,
+      "A_upper": 0.9402,
+      "A_parallel": 0.9696,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "13_stand_point",
+      "T": 103,
+      "lower_seg": [
+        0,
+        103
+      ],
+      "upper_seg": [
+        0,
+        103
+      ],
+      "inter": [
+        0,
+        103
+      ],
+      "A_lower": 0.8717,
+      "A_upper": 0.9807,
+      "A_parallel": 0.9262,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "14_shuffle_raise",
+      "T": 39,
+      "lower_seg": [
+        0,
+        39
+      ],
+      "upper_seg": [
+        0,
+        39
+      ],
+      "inter": [
+        0,
+        39
+      ],
+      "A_lower": 0.9241,
+      "A_upper": 0.8336,
+      "A_parallel": 0.8789,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "15_squat_reach",
+      "T": 89,
+      "lower_seg": [
+        0,
+        89
+      ],
+      "upper_seg": [
+        0,
+        89
+      ],
+      "inter": [
+        0,
+        89
+      ],
+      "A_lower": 0.9695,
+      "A_upper": 0.9565,
+      "A_parallel": 0.963,
+      "P_upper": 0,
+      "ok": true
+    },
+    {
+      "id": "16_walk_stretch",
+      "T": 88,
+      "lower_seg": [
+        0,
+        88
+      ],
+      "upper_seg": [
+        0,
+        88
+      ],
+      "inter": [
+        0,
+        88
+      ],
+      "A_lower": 0.9989,
+      "A_upper": 0.8931,
+      "A_parallel": 0.946,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "17_step_wave",
+      "T": 63,
+      "lower_seg": [
+        0,
+        48
+      ],
+      "upper_seg": [
+        0,
+        35
+      ],
+      "inter": [
+        0,
+        35
+      ],
+      "A_lower": 0.8532,
+      "A_upper": 0.9631,
+      "A_parallel": 0.9081,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "18_crouch_reach",
+      "T": 92,
+      "lower_seg": [
+        0,
+        92
+      ],
+      "upper_seg": [
+        0,
+        92
+      ],
+      "inter": [
+        0,
+        92
+      ],
+      "A_lower": 0.9594,
+      "A_upper": 0.9449,
+      "A_parallel": 0.9522,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "19_run_wave",
+      "T": 94,
+      "lower_seg": [
+        0,
+        94
+      ],
+      "upper_seg": [
+        0,
+        94
+      ],
+      "inter": [
+        0,
+        94
+      ],
+      "A_lower": 0.9957,
+      "A_upper": 0.99,
+      "A_parallel": 0.9929,
+      "P_upper": 1,
+      "ok": true
+    },
+    {
+      "id": "20_stand_grab",
+      "T": 154,
+      "lower_seg": [
+        0,
+        140
+      ],
+      "upper_seg": [
+        0,
+        154
+      ],
+      "inter": [
+        0,
+        140
+      ],
+      "A_lower": 0.8918,
+      "A_upper": 0.9134,
+      "A_parallel": 0.9026,
+      "P_upper": 1,
+      "ok": true
+    }
+  ]
+}

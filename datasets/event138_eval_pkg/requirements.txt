@@ -1,0 +1,23 @@
+# Direct dependencies of this evaluation package.
+#
+# This package is meant to be usable on its own: given the model weights and an `.npz` of
+# generated motion, it reproduces the paper's evaluation numbers without the rest of the
+# repository. The list below is therefore the *direct* import set of the scripts in this
+# package, not a full transitive closure. Versions are the ones that produced the numbers
+# reported in the paper.
+#
+# If you want the exact, fully pinned closure of the environment those numbers came from
+# (including the CUDA runtime wheels), use `motionlab/requirements.txt` instead; it is a
+# superset of this file.
+#
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121
+#
+# Note on CLIP: this is OpenAI's CLIP installed from source. The PyPI package literally
+# named `clip` is an unrelated project, so a plain `clip==1.0` line would silently install
+# the wrong thing. CLIP additionally requires torchvision, ftfy, regex and tqdm, which pip
+# resolves on its own.
+clip @ git+https://github.com/openai/CLIP.git
+numpy==2.1.2
+scipy==1.14.1
+torch==2.3.0+cu121
+transformers==4.55.2

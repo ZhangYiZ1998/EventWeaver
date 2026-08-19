@@ -1,0 +1,20 @@
+CHECKPOINT: #checkpoints/honly/last.ckpt
+DIFFUSION_STEPS: 2000
+BETA_SCHEDULER: cosine
+SAMPLER: uniform
+FINETUNE: False
+STRATEGY: ddim50
+CFG_WEIGHT: 3.5
+mask_rate: 0.2
+
+TRAIN:
+  BATCH_SIZE: 160
+  EPOCHS: 1000
+  LR: 0.001
+  LOG_DIR: './checkpoints/singlemode/x0pred'
+  NUM_WORKERS: 4
+  SAVE_INTERVAL: 10
+  EARLY_STOPPING_PATIENCE: 50
+  RESUME: 
+  ONLYWEIGHTS: False
+  WEIGHT_DECAY: 0.00001

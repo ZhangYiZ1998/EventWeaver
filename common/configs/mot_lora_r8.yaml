@@ -1,0 +1,28 @@
+text_dim: 768
+motion_dim: 64
+traj_dim: 256
+d_model: 128
+n_heads: 4
+rotcal: True # 'out': replace the output; 'loss': add an auxiliary loss; False: disabled
+dropout: 0.1 
+P: 7 # Number of part groups: 6 body parts + 1
+rotary_frac: 0.5 # Fraction of each head dimension that gets rotary position encoding
+d_ff: 4
+r: 8
+lora_dropout: 0.1
+attn_dropout: 0.1
+alpha: 4
+winsize: 4
+n_layers: 8 
+
+normkind: rms #rms #ln  normalization used by the ada-norm
+normscale: 0.1 # Strength of the ada modulation
+
+maskrate: 0.1 # Fraction of history frames masked out in 2p mode
+
+trajcond_mode: exgroup #none #rootfuse #exgroup  trajectory conditioning mode
+norm: rms #rms #ln  normalization kind
+# How the grouped FFN in temporal attention treats the groups: FiLM-modulate each group, or ignore the grouping
+ffn_mode: per_group # share #film #per_group 
+ff_type: swiglu #swiglu #none  FFN type
+

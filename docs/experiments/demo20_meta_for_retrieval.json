@@ -1,0 +1,84 @@
+{
+  "pairs": [
+    {
+      "motion_id": "01_walk_wave",
+      "parallel_local_text": "a person walks forward while waving their right hand"
+    },
+    {
+      "motion_id": "02_run_raise",
+      "parallel_local_text": "a person runs forward while raising both arms"
+    },
+    {
+      "motion_id": "03_jog_swing",
+      "parallel_local_text": "a person jogs while swinging their arms"
+    },
+    {
+      "motion_id": "04_walk_throw",
+      "parallel_local_text": "a person walks forward while throwing something with their right hand"
+    },
+    {
+      "motion_id": "05_squat_raise",
+      "parallel_local_text": "a person squats down while raising both hands above their head"
+    },
+    {
+      "motion_id": "06_kick_raise",
+      "parallel_local_text": "a person kicks with their right leg while raising their left arm"
+    },
+    {
+      "motion_id": "07_walk_clap",
+      "parallel_local_text": "a person walks forward while clapping their hands"
+    },
+    {
+      "motion_id": "08_walk_punch",
+      "parallel_local_text": "a person walks forward while punching with their right hand"
+    },
+    {
+      "motion_id": "09_stand_wave",
+      "parallel_local_text": "a person stands while waving their right arm"
+    },
+    {
+      "motion_id": "10_walk_lift",
+      "parallel_local_text": "a person walks forward while lifting their right arm"
+    },
+    {
+      "motion_id": "11_hop_wave",
+      "parallel_local_text": "a person hops while waving their right hand"
+    },
+    {
+      "motion_id": "12_walk_reach",
+      "parallel_local_text": "a person walks forward while reaching forward with their right hand"
+    },
+    {
+      "motion_id": "13_stand_point",
+      "parallel_local_text": "a person stands still while pointing with their right hand"
+    },
+    {
+      "motion_id": "14_shuffle_raise",
+      "parallel_local_text": "a person shuffles forward while raising their right arm"
+    },
+    {
+      "motion_id": "15_squat_reach",
+      "parallel_local_text": "a person squats down while reaching out with both hands"
+    },
+    {
+      "motion_id": "16_walk_stretch",
+      "parallel_local_text": "a person walks forward while stretching their left arm"
+    },
+    {
+      "motion_id": "17_step_wave",
+      "parallel_local_text": "a person steps forward while waving their left hand"
+    },
+    {
+      "motion_id": "18_crouch_reach",
+      "parallel_local_text": "a person crouches down while reaching out with their right hand"
+    },
+    {
+      "motion_id": "19_run_wave",
+      "parallel_local_text": "a person runs forward while waving their right arm"
+    },
+    {
+      "motion_id": "20_stand_grab",
+      "parallel_local_text": "a person stands while grabbing something with their right hand"
+    }
+  ]
+}

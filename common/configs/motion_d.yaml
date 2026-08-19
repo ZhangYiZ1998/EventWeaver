@@ -1,0 +1,9 @@
+num_joints: 22
+in_channels: 18
+base_channels: 128
+n_blocks: 6
+dilations: [1, 2, 4, 8]
+scales: [1, 2, 4]
+num_heads: 6
+drop_path: 0.1
+temporal_mode: full

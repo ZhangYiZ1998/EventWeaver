@@ -1,0 +1,24 @@
+NAME: InterCLIP
+NUM_LAYERS: 8
+NUM_HEADS: 8
+DROPOUT: 0.1
+INPUT_DIM: 270 #3+3+22*12
+LATENT_DIM: 1024
+FF_SIZE: 2048
+ACTIVATION: gelu
+
+MOTION_REP: global
+FINETUNE: False
+CKPT: 'checkpoints/singleclip/singleclipv3-epoch=229.ckpt' #'checkpoints/singleclip/singleclipv2-epoch=139.ckpt' #'./checkpoints/singleclip/singleclip.ckpt'
+TRAIN:
+  BATCH_SIZE: 96
+  EPOCHS: 1000
+  LR: 0.0001
+  LOG_DIR: './checkpoints/singleclip'
+  NUM_WORKERS: 2
+  
+  SAVE_INTERVAL: 10
+  EARLY_STOPPING_PATIENCE: 50
+  RESUME: 
+  ONLYWEIGHTS: False
+  WEIGHT_DECAY: 0.00001

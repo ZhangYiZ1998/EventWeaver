@@ -1,0 +1,36 @@
+Normalize: false # Normalize samples when reading them from the dataset
+dataset_interx: false # Use the InterX dataset
+dataset_interhuman: false # Use the InterHuman dataset
+dataset_human3d: true # Use the HumanML3D dataset
+hand: false # Include hand data
+USE_VAL: true # Use the validation split
+datarate: 1.0 # Fraction of the data to load; drop to 0.05 for a fast-loading debug run
+cache: false
+text: false # Load text annotations
+trajm: false # Load trajectory data
+device: 'cpu'
+interx_path: # Path configuration
+  root: './interx'
+  text: './interx/processed/texts_processed'
+  split: './interx/splits'
+  mean: './interx/mean.npy'
+  std: './interx/std.npy'
+  12d: './interx_12d'
+  traj: './interx/traj'
+interhuman_path:
+  root: './interhuman'
+  text: './interhuman/annots'
+  split: './interhuman/split'
+  mean: './interhuman/mean.npy'
+  std: './interhuman/std.npy'
+  12d: './interhuman_12d'
+  traj: './interhuman/traj'
+human3d_path:
+  root: './HumanML3D'
+  text: './HumanML3D/texts'
+  split: './HumanML3D/split'
+  mean: './HumanML3D/mean_new.npy'
+  std: './HumanML3D/std_new.npy'
+  12d: './HumanML3D/single_motionnew'
+  traj: './HumanML3D/traj'
+  

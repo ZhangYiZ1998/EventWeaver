@@ -1,0 +1,18 @@
+{
+  "backups": [
+    "<repo_root>/datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_train.before_mirror_20260502_182524.json"
+  ],
+  "kept_verbs": 74,
+  "mirror_candidates": 45799,
+  "mirror_events_added": 35357,
+  "mirror_events_extracted": 35357,
+  "mirror_expanded_segments": 10340,
+  "mirror_missing_text": 0,
+  "mirror_no_match": 7,
+  "mirror_samples_considered": 8762,
+  "output_train_cache": "<repo_root>/datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_train.json",
+  "post_items": 71026,
+  "pre_items": 35669,
+  "train_base_ids": 8766,
+  "train_cache": "<repo_root>/datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_train.json"
+}
