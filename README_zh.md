@@ -181,8 +181,12 @@ MMDist/R@ 走 event138_eval_pkg/eval138_bundle，保证跨模型可比。
   `generate_molingo.py`），`motionlab_adapters/` 内为本文用于产出可比较结果格式（rotroot135 NPZ）
   的适配脚本。
 - **评测**：见上方步骤 7。
-- **看动作（而非给动作打分）**：[`docs/qualitative_tools.md`](docs/qualitative_tools.md)
-  索引了本仓库附带的查看器、mesh 渲染器、对比 bundle 构建器与片段拼接脚本。
+- **看动作（而非给动作打分）**：[`tools/README_zh.md`](tools/README_zh.md) 记录了批处理定性工具集
+  ——动作渲染、mesh 对比 bundle、片段拼接与论文图脚本——它们共享同一套命令行契约
+  （`--bank NAME=PATH`、唯一的 `--out-dir`、`--dry-run`、`--json`、成文退出码），
+  [`tools/TOOLS.json`](tools/TOOLS.json) 是其机器可读索引。
+  [`docs/qualitative_tools_zh.md`](docs/qualitative_tools_zh.md) 另外索引了交互式浏览器查看器，
+  它们仍与产出它们的代码放在一起。
 - **EXP2 链式生成流程图解**：[`motionlab/docs/freetext_chain_generation.md`](motionlab/docs/freetext_chain_generation.md)
   详细说明长文本 → event 规划 → 逐 chunk 链式生成 → 拼接的完整数据流。
 - **为什么是 CUSTOM138 而不是 MotionLab 原版特征**：[`motionlab/CUSTOM138_RATIONALE.md`](motionlab/CUSTOM138_RATIONALE.md)

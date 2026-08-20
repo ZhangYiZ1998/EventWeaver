@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "description": "Fixed constants behind the paper's framework-figure clips. These used to be module-level constants copied across five scripts; they are read from here at run time so that reproducing the published figure and composing your own clips take the same code path. Every path is relative to the repository root.",
+  "fps": 30,
+  "experiment_dir": "motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu",
+  "checkpoint": "motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/checkpoints/event_epoch=194.ckpt",
+  "clips_dir": "motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/custom_single_event_demo",
+  "judge": {
+    "config": "datasets/configs/dis.yaml",
+    "checkpoint": "datasets/checkpoints/actdis/stage2_joint/stage2_consolidated.ckpt",
+    "asset_cwd": "datasets"
+  },
+  "single_event": {
+    "n_candidates": 20,
+    "smooth_window": 9,
+    "smooth_passes": 1,
+    "seed_stride": 1000,
+    "instances": [
+      {
+        "id": "01_walk_forward",
+        "verb": "walk",
+        "text": "A person walks forward.",
+        "duration_sec": 1.2,
+        "part6_target": null
+      },
+      {
+        "id": "02_raise_rhand",
+        "verb": "raise",
+        "text": "A person raises their right hand.",
+        "duration_sec": 1.0,
+        "part6_target": "rhand"
+      },
+      {
+        "id": "03_turn_left",
+        "verb": "turn",
+        "text": "A person turns left.",
+        "duration_sec": 1.6,
+        "part6_target": null
+      },
+      {
+        "id": "04_sit_down",
+        "verb": "sit",
+        "text": "A person sits down.",
+        "duration_sec": 1.6,
+        "part6_target": null
+      }
+    ]
+  },
+  "compose": {
+    "concat": {
+      "id": "raise_then_sit_chain",
+      "first": "02_raise_rhand",
+      "second": "04_sit_down",
+      "boundary_frames": 12,
+      "title": "[CHAIN] raise-rhand -> sit-down (tail-aligned)"
+    },
+    "blend_parallel": {
+      "id": "sit_raise_parallel",
+      "base": {
+        "clip": "04_sit_down",
+        "verb": "sit",
+        "text": "A person sits down.",
+        "parts": ["lower", "root"]
+      },
+      "overlay": {
+        "clip": "02_raise_rhand",
+        "verb": "raise",
+        "text": "A person raises their right hand.",
+        "parts": ["lhand", "rhand"]
+      },
+      "title": "[PARALLEL] sit(lower) + raise-rhand(upper)"
+    },
+    "blend_timed": {
+      "id": "sit_raise_timed_rhand",
+      "base": {
+        "clip": "04_sit_down",
+        "verb": "sit",
+        "text": "A person sits down."
+      },
+      "overlay": {
+        "clip": "02_raise_rhand",
+        "verb": "raise",
+        "text": "A person raises their right hand.",
+        "part": "rhand"
+      },
+      "window_sec": [0.6, 1.6],
+      "title": "[TIMED] sit + raise-rhand@[0.6-1.6s]"
+    }
+  },
+  "semantic_merged_events": {
+    "experiment_dir": "motionlab/experiments/rfmotion_seperate/debug--custom138_text_stage1_retrain_semantic_2gpu",
+    "checkpoint": "motionlab/experiments/rfmotion_seperate/debug--custom138_text_stage1_retrain_semantic_2gpu/checkpoints/epoch=289.ckpt",
+    "motion_root": "datasets/HumanML3D/single_motionnew",
+    "mean": "datasets/custom138/Mean.npy",
+    "std": "datasets/custom138/Std.npy",
+    "seed": 42,
+    "events": [
+      {
+        "name": "004985",
+        "verb": "take",
+        "seg": [20, 299],
+        "caption": "a standing man takes a seated position with both hands rested on his knees.",
+        "members": ["take", "rest"]
+      },
+      {
+        "name": "014610",
+        "verb": "walk",
+        "seg": [10, 299],
+        "caption": "a person hurts their right ankle while walking and grabs it.",
+        "members": ["walk", "hurt"]
+      },
+      {
+        "name": "012593",
+        "verb": "sway",
+        "seg": [3, 299],
+        "caption": "a individual is covering their face swaying back and forth before resting their arms at their sides.",
+        "members": ["sway", "cover", "rest"]
+      },
+      {
+        "name": "007082",
+        "verb": "crouch",
+        "seg": [10, 210],
+        "caption": "a person is exercising by crouching down and up.",
+        "members": ["crouch", "exercise"]
+      },
+      {
+        "name": "003143",
+        "verb": "turn",
+        "seg": [0, 288],
+        "caption": "the person starts to walk to the right then turns left in a zig zag motion",
+        "members": ["turn", "zag"]
+      },
+      {
+        "name": "005874",
+        "verb": "move",
+        "seg": [0, 295],
+        "caption": "this person holds both arms extended to his side and moves them as if to exercise.",
+        "members": ["move", "exercise"]
+      }
+    ]
+  }
+}

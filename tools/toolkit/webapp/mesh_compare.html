@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>EXP1 Mesh Compare</title>
+<style>
+:root{--bg:#efebe3;--panel:#fbf6eb;--ink:#17201c;--muted:#6d6b62;--line:#d6c8ad;--gold:#d99a16;--teal:#04a88a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(120deg,#f6f1e8,#e9e1d2);color:var(--ink);font-family:Georgia,"Times New Roman",serif;height:100vh;display:grid;grid-template-columns:330px 1fr;overflow:hidden}
+aside{border-right:1px solid var(--line);background:rgba(251,246,235,.82);display:flex;flex-direction:column;min-width:0}
+.head{padding:18px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:28px;letter-spacing:-.04em}.sub{font-family:Arial,sans-serif;font-size:12px;color:var(--muted);line-height:1.45;margin-top:8px}
+.list{overflow:auto;padding:10px;display:grid;gap:8px}.item{border:1px solid var(--line);background:rgba(255,255,255,.52);border-radius:15px;padding:10px;cursor:pointer}
+.item.active{border-color:#ac7514;box-shadow:inset 0 0 0 1px #ac7514;background:#fff3d8}.key{font-family:"Courier New",monospace;font-weight:800;color:#9d5e00;overflow-wrap:anywhere}.verb{font-family:Arial,sans-serif;color:#0f7f68;font-weight:800}.txt{font-family:Arial,sans-serif;font-size:13px;line-height:1.35;margin-top:5px;color:#2d302c}
+main{display:grid;grid-template-rows:auto 1fr;min-width:0}.top{padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(251,246,235,.64);display:grid;gap:8px}
+h2{margin:0;font-size:25px}.meta{font-family:Arial,sans-serif;color:var(--muted);font-size:13px;line-height:1.45}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:Arial,sans-serif}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:12px;padding:7px 10px;background:rgba(255,255,255,.72);color:var(--ink)}button{cursor:pointer}.primary{background:#18221e;color:#fff5dc}
+#frame{width:min(520px,42vw)}#stageWrap{position:relative;min-height:0}#stage{position:absolute;inset:0}canvas{width:100%;height:100%;display:block}.labelRow{position:absolute;left:18px;right:18px;bottom:14px;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+.badge{font-family:Arial,sans-serif;background:rgba(251,246,235,.83);border:1px solid var(--line);border-radius:16px;padding:8px 12px;font-weight:800}.badge.event{color:#a06600}.badge.full{color:#00826e}.hint{position:absolute;right:18px;top:14px;font-family:Arial,sans-serif;color:#6d6b62;background:rgba(251,246,235,.72);border:1px solid var(--line);border-radius:14px;padding:8px 10px;font-size:12px}
+.loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:Arial,sans-serif;background:rgba(251,246,235,.92);border:1px solid var(--line);padding:14px 18px;border-radius:18px;color:var(--muted)}
+</style>
+</head>
+<body>
+<aside><div class="head"><h1>EXP1 Mesh Compare</h1><div class="sub" id="summary">loading manifest...</div></div><div class="list" id="list"></div></aside>
+<main>
+  <div class="top">
+    <h2 id="title">Select a motion</h2>
+    <div class="meta" id="details"></div>
+    <div class="controls">
+      <button class="primary" id="playBtn">Play</button>
+      <button id="prevBtn">Prev</button><button id="nextBtn">Next</button>
+      <label>Frame <input id="frame" type="range" min="0" max="0" value="0"/></label>
+      <label>FPS <select id="fps"><option>12</option><option selected>20</option><option>30</option></select></label>
+      <label>Event color <input id="eventColor" type="color" value="#d99a16"/></label>
+      <label>FullSeq color <input id="fullColor" type="color" value="#04a88a"/></label>
+    </div>
+  </div>
+  <div id="stageWrap"><div id="stage"></div><div class="hint">drag rotate · wheel zoom · right drag pan · space play</div><div class="labelRow"><div class="badge event">EventBaseline</div><div class="badge full">FullSeq</div></div><div class="loading" id="loading">loading mesh...</div></div>
+</main>
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
+
+const $=id=>document.getElementById(id);
+let manifest, faces, item=null, frame=0, playing=false, last=0, accum=0;
+let scene,camera,renderer,controls,meshes={}, modelData={};
+const DISPLAY_MIRROR_X=true;
+const banks=['event_baseline','fullseq'];
+
+async function fetchJson(p){const r=await fetch(p); if(!r.ok) throw new Error(await r.text()); return await r.json();}
+async function fetchArray(p, Type){const r=await fetch(p); if(!r.ok) throw new Error(await r.text()); return new Type(await r.arrayBuffer());}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hexColor(hex){return new THREE.Color(hex)}
+
+async function init(){
+  manifest=await fetchJson('manifest.json');
+  faces=await fetchArray('assets/faces.bin', Uint32Array);
+  $('summary').textContent=`${manifest.items.length} selected motions · ${manifest.banks.map(b=>b.label).join(' vs ')}`;
+  buildList();
+  initThree();
+  await loadItem(manifest.items[0].key);
+  requestAnimationFrame(loop);
+}
+function buildList(){
+  const list=$('list'); list.innerHTML='';
+  manifest.items.forEach(it=>{
+    const d=document.createElement('div'); d.className='item'; d.dataset.key=it.key;
+    d.innerHTML=`<div><span class="key">${esc(it.key)}</span></div><div><span class="verb">${esc(it.verb)}</span></div><div class="txt"><strong>${esc(it.local_text||'')}</strong></div><div class="txt">${esc(it.caption||'')}</div>`;
+    d.onclick=()=>loadItem(it.key); list.appendChild(d);
+  });
+}
+function initThree(){
+  const wrap=$('stageWrap');
+  scene=new THREE.Scene(); scene.background=new THREE.Color(0xefebe3);
+  camera=new THREE.PerspectiveCamera(38, wrap.clientWidth/wrap.clientHeight, .01, 100);
+  camera.position.set(0,1.8,5.2);
+  renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)); renderer.setSize(wrap.clientWidth,wrap.clientHeight);
+  renderer.shadowMap.enabled=true; $('stage').appendChild(renderer.domElement);
+  controls=new OrbitControls(camera, renderer.domElement); controls.target.set(0,.85,0); controls.enableDamping=true; controls.update();
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8c8678,1.45));
+  const key=new THREE.DirectionalLight(0xffffff,2.7); key.position.set(-3,5,4); key.castShadow=true; scene.add(key);
+  const floorGeom=new THREE.PlaneGeometry(7.5,3.8,1,1);
+  const floorMat=new THREE.MeshStandardMaterial({color:0xb9b7af,roughness:.72,metalness:0,transparent:true,opacity:.7});
+  const floor=new THREE.Mesh(floorGeom,floorMat); floor.rotation.x=-Math.PI/2; floor.position.y=-.02; floor.receiveShadow=true; scene.add(floor);
+  const grid=new THREE.GridHelper(7.5,10,0x8b8b84,0xcac6bc); grid.material.opacity=.55; grid.material.transparent=true; scene.add(grid);
+  window.addEventListener('resize',resize);
+}
+function resize(){const wrap=$('stageWrap'); camera.aspect=wrap.clientWidth/wrap.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(wrap.clientWidth,wrap.clientHeight);}
+async function loadItem(key){
+  $('loading').style.display='block';
+  item=manifest.items.find(x=>x.key===key); frame=0; playing=false; $('playBtn').textContent='Play';
+  document.querySelectorAll('.item').forEach(n=>n.classList.toggle('active',n.dataset.key===key));
+  $('title').textContent=`${item.verb} · ${item.name}`;
+  $('details').innerHTML=`<strong>local text:</strong> ${esc(item.local_text||'')}<br/><strong>caption:</strong> ${esc(item.caption||'')}<br/><strong>key:</strong> ${esc(item.key)} · <strong>segment:</strong> ${item.start}-${item.end}`;
+  for(const m of Object.values(meshes)){scene.remove(m); m.geometry.dispose(); m.material.dispose();}
+  meshes={}; modelData={};
+  for(const bank of banks){
+    const meta=item.models[bank]; if(!meta) continue;
+    const verts=await fetchArray(meta.vertices, Float32Array);
+    modelData[bank]={meta,verts,V:meta.vertex_count,T:meta.frames};
+  }
+  const maxFrames=Math.max(...Object.values(modelData).map(d=>d.T));
+  $('frame').max=Math.max(0,maxFrames-1); $('frame').value=0;
+  const spacing=computeSpacing();
+  createMesh('event_baseline', -spacing/2, $('eventColor').value);
+  createMesh('fullseq', spacing/2, $('fullColor').value);
+  resetCamera();
+  updateFrame();
+  $('loading').style.display='none';
+}
+function computeSpacing(){
+  let maxX=1.2;
+  for(const bank of banks){const d=modelData[bank]; if(d){maxX=Math.max(maxX, d.meta.bounds.extent[0]);}}
+  return maxX+1.15;
+}
+function createMesh(bank,xoff,color){
+  const d=modelData[bank]; if(!d) return;
+  const geom=new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(d.V*3),3));
+  geom.setIndex(new THREE.BufferAttribute(faces,1));
+  const mat=new THREE.MeshStandardMaterial({color:hexColor(color),roughness:.54,metalness:.03,side:THREE.DoubleSide});
+  const mesh=new THREE.Mesh(geom,mat); mesh.castShadow=true; mesh.userData.xoff=xoff; meshes[bank]=mesh; scene.add(mesh);
+}
+function resetCamera(){
+  camera.position.set(0,1.7,5.2); controls.target.set(0,.86,0); controls.update();
+}
+function updateFrame(){
+  if(!item) return;
+  const fGlobal=Math.max(0,Math.min(parseInt($('frame').value||0), parseInt($('frame').max||0)));
+  frame=fGlobal;
+  for(const bank of banks){
+    const d=modelData[bank], mesh=meshes[bank]; if(!d||!mesh) continue;
+    const f=Math.min(frame,d.T-1), src=d.verts.subarray(f*d.V*3,(f+1)*d.V*3), dst=mesh.geometry.attributes.position.array;
+    const center=d.meta.bounds.center, minY=d.meta.bounds.min[1];
+    for(let i=0;i<d.V;i++){const x=src[i*3]-center[0]; dst[i*3]=(DISPLAY_MIRROR_X?-x:x)+mesh.userData.xoff; dst[i*3+1]=src[i*3+1]-minY; dst[i*3+2]=src[i*3+2]-center[2];}
+    mesh.geometry.attributes.position.needsUpdate=true; mesh.geometry.computeVertexNormals();
+  }
+}
+function loop(ts){
+  if(playing && item){
+    const fps=parseFloat($('fps').value||20); if(last){accum+=(ts-last)/1000;}
+    while(accum>1/fps){accum-=1/fps; frame=(frame+1)%(parseInt($('frame').max)+1); $('frame').value=frame; updateFrame();}
+  }
+  last=ts; controls.update(); renderer.render(scene,camera); requestAnimationFrame(loop);
+}
+function next(delta){const i=manifest.items.findIndex(x=>x.key===item.key); const j=(i+delta+manifest.items.length)%manifest.items.length; loadItem(manifest.items[j].key);}
+$('playBtn').onclick=()=>{playing=!playing; $('playBtn').textContent=playing?'Pause':'Play'; accum=0; last=0;};
+$('prevBtn').onclick=()=>next(-1); $('nextBtn').onclick=()=>next(1); $('frame').oninput=updateFrame;
+$('eventColor').oninput=()=>{if(meshes.event_baseline) meshes.event_baseline.material.color=hexColor($('eventColor').value)};
+$('fullColor').oninput=()=>{if(meshes.fullseq) meshes.fullseq.material.color=hexColor($('fullColor').value)};
+window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();$('playBtn').click();} if(e.key==='ArrowRight')next(1); if(e.key==='ArrowLeft')next(-1);});
+init().catch(e=>{$('loading').textContent=e.stack||String(e); console.error(e);});
+</script>
+</body>
+</html>

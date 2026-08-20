@@ -15,6 +15,12 @@
 - 渲染 SMPL mesh 的工具需要 SMPL body model，本仓库**不**再分发，见
   [`../motionlab/rfmotion/PROVENANCE.md`](../motionlab/rfmotion/PROVENANCE.md) 的许可说明。
 
+> **凡是非交互的用途，请从这里开始。** 批处理工具现已在 [`../tools/`](../tools/README_zh.md) 下
+> 有统一入口，共享同一套命令行契约：kebab-case 参数、`--bank NAME=PATH`、唯一的 `--out-dir`、
+> `--dry-run`、`--json`（stdout 只输出一个 JSON 对象），以及成文的退出码。
+> [`../tools/TOOLS.json`](../tools/TOOLS.json) 是机器可读索引。下文列出的原脚本仍可正常运行，
+> 未被移动也未被删除，但优先使用 `tools/` 入口。
+
 ## 浏览生成结果
 
 | 工具 | 输入 | 输出 |
@@ -40,43 +46,61 @@
 | 工具 | 输入 | 输出 | 交互式 |
 |---|---|---|---|
 | [`common/event_processing/trainfile/tools/serve_smpl_mesh_viewer.py`](../common/event_processing/trainfile/tools/serve_smpl_mesh_viewer.py) | rotroot135 `.npz` + SMPL 模型 | 浏览器 mesh 查看器；帧从页面上直接保存，保存的文件名会记录帧区间 | 是 |
+| [`../tools/render_motion.py`](../tools/render_motion.py) | 一个或多个 `--bank NAME=PATH` rotroot135 bank + SMPL 模型 | 每个样本一个 mp4，可选 PNG 关键帧、顶点 `.npz`、叠影 timelapse 单图 | 否 |
 | [`common/event_processing/trainfile/tools/render_smpl_mesh_sequence.py`](../common/event_processing/trainfile/tools/render_smpl_mesh_sequence.py) | rotroot135 `.npz` + `--key` + SMPL 模型 | mp4，或 PNG 关键帧（`--save-keyframes`）、骨架叠加、顶点 `.npz` | 否 |
 
-`render_smpl_mesh_sequence.py` 是批处理版本，需要 `pyrender`、`trimesh`、`smplx`。
+批处理渲染请用 `tools/render_motion.py`；它另有 `--backend skeleton`，渲染 matplotlib 骨架动画，
+不需要 SMPL body model。它的 `--export-timelapse` 把上面那个查看器原本只能靠人点击合成按钮才能得到
+的叠影单图变成了一条命令——合成规则与文件名约定完全相同，但着色并非逐像素一致。
+
+`render_smpl_mesh_sequence.py` 是原来的单文件实现，因 `serve_smpl_mesh_viewer.py` 从中 import
+而原地保留。两者都需要 `pyrender`、`trimesh`、`smplx`。
 
 ## 构建可分享的对比 bundle
 
 | 工具 | 输入 | 输出 |
 |---|---|---|
-| [`common/event_processing/trainfile/tools/export_exp1_mesh_compare_bundle.py`](../common/event_processing/trainfile/tools/export_exp1_mesh_compare_bundle.py) | 一个 rotroot135 bank + key 列表 + event cache | 自包含 bundle 目录：`manifest.json`、`assets/`、`index.html`，以及一个小的本地服务脚本 |
-| [`common/event_processing/trainfile/tools/make_static_mesh_demo_bundle.py`](../common/event_processing/trainfile/tools/make_static_mesh_demo_bundle.py) | 上一个工具产出的 bundle 目录 | 单个独立 HTML，全部素材内联，可直接邮件发送或作为附件 |
+| [`../tools/build_mesh_bundle.py`](../tools/build_mesh_bundle.py) | 两个或更多 rotroot135 bank + key 列表 + event cache | `--emit served`：bundle 目录，含 `manifest.json`、`assets/`、`index.html` 与一个小的本地服务脚本。`--emit static`：单个独立 HTML，全部素材内联，可直接邮件发送或作为附件。`--emit both`：两者都出 |
 
-论文 EXP1 的定性对比图正是基于第一个工具产出的 bundle 制作的。
+论文 EXP1 的定性对比图正是基于它产出的 bundle 制作的。它的默认 `--out-dir` 与 `manifest.json`
+schema 是已发布的论文图契约，不可随意改动——把 manifest 变成论文面板的生成器不在本仓库内。
+
+原来的两个脚本 `export_exp1_mesh_compare_bundle.py` 与 `make_static_mesh_demo_bundle.py` 仍留在
+`common/event_processing/trainfile/tools/` 下，且仍可运行。
 
 ## 拼接与重渲染已存片段
 
 以下工具只对磁盘上已有的结果操作，**都不跑模型**。
 
-| 工具 | 作用 |
-|---|---|
-| [`motionlab/chain_concat_raise_sit.py`](../motionlab/chain_concat_raise_sit.py) | 把两段已存片段串联成 chain，对齐根平移并在接缝处做 12 帧平滑 |
-| [`motionlab/blend_raise_sit_parallel.py`](../motionlab/blend_raise_sit_parallel.py) | 把两段已存片段按身体部位融合成一段并行动作（覆写双手通道） |
-| [`motionlab/blend_raise_sit_timed.py`](../motionlab/blend_raise_sit_timed.py) | 同上，但上肢通道只在指定帧窗口内覆写 |
-| [`motionlab/rerender_from_saved_rotroot135.py`](../motionlab/rerender_from_saved_rotroot135.py) | 把已存 `.npz` 重新渲染成视频，不重新生成（纯 CPU） |
+入口是 [`../tools/compose_saved_clips.py`](../tools/compose_saved_clips.py)，每种操作一个子命令：
 
-三个拼接脚本正是论文框架图素材的制作方式；它们也可以当作"在完整管线之外做链式拼接与部位融合"
-的可运行范例。
+| 子命令 | 作用 | 原脚本 |
+|---|---|---|
+| `concat` | 把两段已存片段串联成 chain，对齐根平移并在接缝处做 12 帧平滑 | [`motionlab/chain_concat_raise_sit.py`](../motionlab/chain_concat_raise_sit.py) |
+| `blend-parallel` | 把两段已存片段按身体部位融合成一段并行动作（覆写双手通道） | [`motionlab/blend_raise_sit_parallel.py`](../motionlab/blend_raise_sit_parallel.py) |
+| `blend-timed` | 同上，但上肢通道只在指定帧窗口内覆写 | [`motionlab/blend_raise_sit_timed.py`](../motionlab/blend_raise_sit_timed.py) |
+| `rerender` | 把已存 `.npz` 重新渲染成视频，不重新生成（纯 CPU） | [`motionlab/rerender_from_saved_rotroot135.py`](../motionlab/rerender_from_saved_rotroot135.py) |
+| `regen-verify` | 按已保存的获胜 seed 重新生成并校验能复现原结果 | [`motionlab/rerender_custom_single_event_best.py`](../motionlab/rerender_custom_single_event_best.py) |
+
+只有 `regen-verify` 会加载生成器；`blend-parallel` 与 `blend-timed` 只加载 judge，加 `--no-eval`
+即可跳过。
+
+它们正是论文框架图素材的制作方式，也可以当作"在完整管线之外做链式拼接与部位融合"的可运行范例。
+用哪几段片段、以及全部固定常量（12 帧接缝、覆写窗口、每段占据哪些部位）都来自
+[`../tools/figures/framework_figure_spec.json`](../tools/figures/framework_figure_spec.json)，
+因此复现已发表的图与合成你自己的片段走同一条代码路径。原脚本仍留在 `motionlab/` 下且仍可运行。
 
 ## 会真正跑模型的工具
 
-| 工具 | 作用 |
-|---|---|
-| [`motionlab/gen_custom_single_event_demo.py`](../motionlab/gen_custom_single_event_demo.py) | 用 Event Baseline 生成一组固定的单 event demo，用 judge 给候选打分，每个实例保留最优 seed |
-| [`motionlab/rerender_custom_single_event_best.py`](../motionlab/rerender_custom_single_event_best.py) | 用已保存的获胜 seed 重新生成，先校验能复现出原结果再覆写 |
-| [`motionlab/vis_semantic_merged_events.py`](../motionlab/vis_semantic_merged_events.py) | 对一组固定 event 规格并排渲染 GT 与生成结果 |
+| 工具 | 作用 | 原脚本 |
+|---|---|---|
+| [`../tools/figures/gen_single_event_clips.py`](../tools/figures/gen_single_event_clips.py) | 用 Event Baseline 生成一组固定的单 event demo，用 judge 给候选打分，每个实例保留最优 seed | [`motionlab/gen_custom_single_event_demo.py`](../motionlab/gen_custom_single_event_demo.py) |
+| [`../tools/compose_saved_clips.py regen-verify`](../tools/compose_saved_clips.py) | 用已保存的获胜 seed 重新生成并校验能复现原结果 | [`motionlab/rerender_custom_single_event_best.py`](../motionlab/rerender_custom_single_event_best.py) |
+| [`../tools/figures/vis_semantic_merged_events.py`](../tools/figures/vis_semantic_merged_events.py) | 对一组固定 event 规格并排渲染 GT 与生成结果 | [`motionlab/vis_semantic_merged_events.py`](../motionlab/vis_semantic_merged_events.py) |
 
-前两个需要 Event Baseline 的 checkpoint（见 [`../CHECKPOINTS.md`](../CHECKPOINTS.md)）；上一节的
-拼接脚本消费的就是它们的产物。
+它们需要 Event Baseline 的 checkpoint（见 [`../CHECKPOINTS_zh.md`](../CHECKPOINTS_zh.md)）；上一节的
+拼接子命令消费的就是它们的产物。`tools/` 下的入口都不复制模型代码——生成、打分与重建全部来自
+`motionlab/` 下对应的模块，那里仍是唯一实现，也仍可直接运行。
 
 ## 查看 judge 自身的表示
 

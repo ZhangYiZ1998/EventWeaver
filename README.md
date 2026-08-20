@@ -234,9 +234,12 @@ arguments are documented in the corresponding experiment doc.
   (e.g. `train_MARDM.py`, `generate_molingo.py`); `motionlab_adapters/` holds the adapter
   scripts written for this paper to produce a comparable result format (rotroot135 NPZ).
 - **Evaluation**: see Step 7 above.
-- **Looking at motion rather than scoring it**:
-  [`docs/qualitative_tools.md`](docs/qualitative_tools.md) indexes the viewers, mesh renderers,
-  comparison-bundle builders, and clip-composition scripts shipped with this repository.
+- **Looking at motion rather than scoring it**: [`tools/README.md`](tools/README.md) documents the
+  batch qualitative toolkit — motion rendering, mesh comparison bundles, clip composition and the
+  figure scripts — behind one command-line contract (`--bank NAME=PATH`, a single `--out-dir`,
+  `--dry-run`, `--json`, documented exit codes), with [`tools/TOOLS.json`](tools/TOOLS.json) as its
+  machine-readable index. [`docs/qualitative_tools.md`](docs/qualitative_tools.md) additionally
+  indexes the interactive browser viewers, which stay next to the code that produced them.
 - **EXP2 chain-generation pipeline walkthrough**:
   [`motionlab/docs/freetext_chain_generation.md`](motionlab/docs/freetext_chain_generation.md)
   explains the full data flow from long text → event planning → per-chunk chain generation →

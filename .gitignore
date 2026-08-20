@@ -132,6 +132,10 @@ common/event_processing/trainfile/tools/build_judge_user_study_blockBC_score_rev
 datasets/animation/newproj/motion_event_cache_semantic_v1
 motionlab/tmp_scratch
 
+# Default output root of the tools/ qualitative toolkit. Everything under it is a
+# rendered artifact of a specific local run, reproducible from the committed code.
+/outputs/
+
 # Local anonymization-audit record.
 /ANONYMIZATION_AUDIT.md
 

@@ -1,0 +1,809 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/build_tools_manifest.py",
+  "note": "Generated file. Do not hand-edit; run the generator instead.",
+  "exit_codes": {
+    "0": "success",
+    "1": "any other failure",
+    "2": "usage error (bad or missing flags, unknown subcommand)",
+    "3": "a required input is missing or unreadable"
+  },
+  "conventions": {
+    "flag_style": "kebab-case",
+    "machine_output": "Every tool accepts --json and then prints exactly one JSON object to stdout; all logging goes to stderr, so json.loads(stdout) never needs filtering. This holds for successes, failures and usage errors alike.",
+    "dry_run": "Every tool accepts --dry-run, which reports the files it would write and writes none of them.",
+    "relative_paths": "Relative path arguments resolve against the repository root, not the working directory.",
+    "run_meta": "Every run that writes anything also writes run_meta.json next to its outputs, recording created_by, argv, git_rev and timestamp.",
+    "output_root": "Default output directories are outputs/qualitative/<tool>/<run-id>. The single exception is build_mesh_bundle, whose default is the published EXP1 figure contract path."
+  },
+  "see_also": {
+    "interactive_viewers": "The interactive browser viewers are not part of this manifest and are not invocable without a human at a browser. They are indexed in docs/qualitative_tools.md.",
+    "figure_spec": "tools/figures/framework_figure_spec.json holds the fixed constants behind the paper's framework figure; point --spec at a copy of it to run the same code on your own clips.",
+    "readme": "tools/README.md (English) and tools/README_zh.md (Chinese)."
+  },
+  "tools": [
+    {
+      "name": "render_motion",
+      "entry": "tools/render_motion.py",
+      "summary": "Renders motion samples to MP4, PNG keyframes, a vertex NPZ, or a composite timelapse still.",
+      "when_to_use": "Reach for this when you have a results bank on disk and want to look at what is in it without starting a browser. It is also the reproducible way to produce the timelapse stills that the interactive mesh viewer exports by hand.",
+      "requires_model": false,
+      "interactive": false,
+      "args": [
+        {
+          "flag": "--bank",
+          "type": "str",
+          "repeatable": true,
+          "required": true,
+          "help": "Input motion bank as NAME=PATH; NAME= may be omitted for a single bank. Repeatable.",
+          "default": null
+        },
+        {
+          "flag": "--keys",
+          "type": "str",
+          "repeatable": true,
+          "required": false,
+          "help": "Sample key to process. Repeatable.",
+          "default": null
+        },
+        {
+          "flag": "--keys-file",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Text file with one sample key per line.",
+          "default": ""
+        },
+        {
+          "flag": "--out-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Root directory for every artifact this tool writes. Default: outputs/qualitative/render_motion/<run-id>",
+          "default": "outputs/qualitative/render_motion/<run-id>"
+        },
+        {
+          "flag": "--backend",
+          "type": "choice",
+          "repeatable": false,
+          "required": false,
+          "help": "mesh renders SMPL-X geometry with pyrender; skeleton renders the project matplotlib animation.",
+          "default": "mesh",
+          "choices": [
+            "mesh",
+            "skeleton"
+          ]
+        },
+        {
+          "flag": "--smpl-model",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Neutral SMPL-X model NPZ.",
+          "default": "datasets/models/SMPLX_NEUTRAL.npz"
+        },
+        {
+          "flag": "--device",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "auto|cpu|cuda:0",
+          "default": "auto"
+        },
+        {
+          "flag": "--fps",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Output playback rate.",
+          "default": 30
+        },
+        {
+          "flag": "--width",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "",
+          "default": 960
+        },
+        {
+          "flag": "--height",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "",
+          "default": 720
+        },
+        {
+          "flag": "--frame-stride",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Render every N-th frame.",
+          "default": 1
+        },
+        {
+          "flag": "--max-frames",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Cap after striding; 0 keeps all frames.",
+          "default": 0
+        },
+        {
+          "flag": "--batch-size",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "SMPL-X forward batch size.",
+          "default": 128
+        },
+        {
+          "flag": "--color",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Body RGB in [0,1], comma separated.",
+          "default": "0.95,0.18,0.22"
+        },
+        {
+          "flag": "--alpha",
+          "type": "float",
+          "repeatable": false,
+          "required": false,
+          "help": "Body opacity in [0,1].",
+          "default": 1.0
+        },
+        {
+          "flag": "--view",
+          "type": "choice",
+          "repeatable": false,
+          "required": false,
+          "help": "Camera view. threequarter is usually clearest for qualitative checks.",
+          "default": "threequarter",
+          "choices": [
+            "threequarter",
+            "front",
+            "back",
+            "left",
+            "right"
+          ]
+        },
+        {
+          "flag": "--no-floor",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Render without the checkerboard floor.",
+          "default": false
+        },
+        {
+          "flag": "--title",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Title drawn on the frames. Defaults to the sample text or key.",
+          "default": ""
+        },
+        {
+          "flag": "--save-keyframes",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Also write PNG keyframes per sample.",
+          "default": false
+        },
+        {
+          "flag": "--num-keyframes",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "How many keyframes to sample.",
+          "default": 6
+        },
+        {
+          "flag": "--save-vertices",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Also write an NPZ of vertices, faces and pose.",
+          "default": false
+        },
+        {
+          "flag": "--no-video",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Skip the MP4; useful with --export-timelapse.",
+          "default": false
+        },
+        {
+          "flag": "--export-timelapse",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Write the composite timelapse PNG that the interactive viewer exports by hand.",
+          "default": false
+        },
+        {
+          "flag": "--timelapse-count",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Frames in the timelapse when none are listed.",
+          "default": 5
+        },
+        {
+          "flag": "--timelapse-frames",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Explicit zero-based frame indices for the timelapse, comma separated.",
+          "default": ""
+        },
+        {
+          "flag": "--timelapse-gap",
+          "type": "float",
+          "repeatable": false,
+          "required": false,
+          "help": "Metres between consecutive timelapse poses; 0 stacks them in place.",
+          "default": 0.42
+        },
+        {
+          "flag": "--timelapse-axis",
+          "type": "choice",
+          "repeatable": false,
+          "required": false,
+          "help": "Axis the timelapse poses are spread along.",
+          "default": "x",
+          "choices": [
+            "x",
+            "z"
+          ]
+        },
+        {
+          "flag": "--dry-run",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Report the files that would be written and write none of them.",
+          "default": false
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Print exactly one JSON result object to stdout; logs go to stderr.",
+          "default": false
+        }
+      ],
+      "inputs": "NPZ or NPY motion banks holding float32 [T,135] rotroot135 samples, [T,22,6] rotation-only arrays, or top-level root_pos plus full_rot6d/rot6d. A sibling <key>::text entry is used as the frame title. The mesh backend additionally needs an SMPL-X model NPZ, which is not redistributed with this repository.",
+      "outputs": "Under --out-dir: <bank>/<key>.mp4 (or <key>_skeleton.mp4), optional <key>_keyframes/frame_NNNN.png, optional <key>_vertices.npz, optional <key>_timelapse_<frames>.png, and run_meta.json carrying created_by, argv, git_rev and timestamp.",
+      "example": "python tools/render_motion.py --bank raise=motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/custom_single_event_demo/02_raise_rhand_BEST.npz --out-dir outputs/qualitative/render_motion/raise --json"
+    },
+    {
+      "name": "build_mesh_bundle",
+      "entry": "tools/build_mesh_bundle.py",
+      "summary": "Builds the EXP1 side-by-side mesh comparison bundle, and optionally its self-contained static variant.",
+      "when_to_use": "Use this to rebuild the source of the paper's EXP1 qualitative comparison, or to build the same kind of two-bank mesh comparison for a different pair of models. Use --emit static to turn an existing bundle into one HTML file that opens by double-click and can be attached to an email.",
+      "requires_model": false,
+      "interactive": false,
+      "args": [
+        {
+          "flag": "--out-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Served bundle directory. The default is the published EXP1 figure contract path and should only be changed for an unrelated comparison.",
+          "default": "datasets/thesis/qualitative_mesh_bundles/exp1_selected_mesh_compare"
+        },
+        {
+          "flag": "--static-out-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Directory for the direct-open static bundle.",
+          "default": "datasets/thesis/qualitative_mesh_bundles/exp1_selected_mesh_compare_static"
+        },
+        {
+          "flag": "--emit",
+          "type": "choice",
+          "repeatable": false,
+          "required": false,
+          "help": "served exports the bundle; static rebuilds the inlined page from an existing bundle.",
+          "default": "served",
+          "choices": [
+            "served",
+            "static",
+            "both"
+          ]
+        },
+        {
+          "flag": "--bank",
+          "type": "str",
+          "repeatable": true,
+          "required": false,
+          "help": "Comparison bank as NAME=PATH or NAME:LABEL=PATH; the legacy NAME,LABEL,PATH form is also accepted. Repeatable. Defaults to the two EXP1 banks.",
+          "default": null
+        },
+        {
+          "flag": "--keys",
+          "type": "str",
+          "repeatable": true,
+          "required": false,
+          "help": "Sample key to process. Repeatable.",
+          "default": null
+        },
+        {
+          "flag": "--keys-file",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Text file with one sample key per line.",
+          "default": ""
+        },
+        {
+          "flag": "--event-cache",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Event cache JSON. Auto-discovered when omitted.",
+          "default": ""
+        },
+        {
+          "flag": "--smpl-model",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Neutral SMPL-X model NPZ.",
+          "default": "datasets/models/SMPLX_NEUTRAL.npz"
+        },
+        {
+          "flag": "--device",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "auto|cpu|cuda:0",
+          "default": "auto"
+        },
+        {
+          "flag": "--batch-size",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "SMPL-X forward batch size.",
+          "default": 96
+        },
+        {
+          "flag": "--frame-stride",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Keep every N-th frame.",
+          "default": 1
+        },
+        {
+          "flag": "--max-frames",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Cap after striding; 0 keeps all frames.",
+          "default": 0
+        },
+        {
+          "flag": "--clean",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Remove the output directory before writing.",
+          "default": false
+        },
+        {
+          "flag": "--dry-run",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Report the files that would be written and write none of them.",
+          "default": false
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Print exactly one JSON result object to stdout; logs go to stderr.",
+          "default": false
+        }
+      ],
+      "inputs": "Two or more NPZ banks whose entries are float32 [T,135] rotroot135 and contain every selected key, a key list (--keys / --keys-file, defaulting to the ten published EXP1 keys), an event cache JSON for display metadata (auto-discovered), an SMPL-X model NPZ, and the vendored browser dependencies, which are located automatically in an existing bundle when the original web_vendor directory is absent.",
+      "outputs": "Served bundle under --out-dir: manifest.json (schema is a published figure contract), selected_keys.txt, index.html, start_local_server.py, vendor/, assets/faces.bin as uint32, and per key and bank float32 vertices.bin / joints.bin with meta.json. Static bundle under --static-out-dir: index.html, README.md, vendor/three.min.js and assets_js/<slug>.js. Both get a run_meta.json carrying created_by, argv, git_rev and timestamp.",
+      "example": "python tools/build_mesh_bundle.py --emit both --json"
+    },
+    {
+      "name": "compose_saved_clips",
+      "entry": "tools/compose_saved_clips.py",
+      "summary": "Chains, blends and re-renders rotroot135 clips that already exist on disk.",
+      "when_to_use": "Reach for this when you want to see how two generated events combine, in sequence or simultaneously, without paying for another generation pass. It is how the paper's framework figure material was assembled and it doubles as a worked example of chaining and body-part blending outside the full pipeline. Only regen-verify needs a checkpoint; the other four subcommands run on CPU, and --no-eval keeps the two blend subcommands free of the judge too.",
+      "requires_model": true,
+      "interactive": false,
+      "subcommands": [
+        {
+          "name": "concat",
+          "summary": "Tail-align and concatenate two stored clips into one chain.",
+          "requires_model": false
+        },
+        {
+          "name": "blend-parallel",
+          "summary": "Body-part blend of two stored clips into one parallel motion.",
+          "requires_model": false
+        },
+        {
+          "name": "blend-timed",
+          "summary": "Body-part blend confined to a frame window of the base clip.",
+          "requires_model": false
+        },
+        {
+          "name": "rerender",
+          "summary": "Rebuild SMPL FK joints and previews for stored clips.",
+          "requires_model": false
+        },
+        {
+          "name": "regen-verify",
+          "summary": "Regenerate a stored winner from its recorded seed and verify it reproduces.",
+          "requires_model": true
+        }
+      ],
+      "args": [
+        {
+          "flag": "--spec",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Figure specification JSON. Defaults to tools/figures/framework_figure_spec.json.",
+          "default": ""
+        },
+        {
+          "flag": "--clips-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Directory of stored clips. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--out-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Root directory for every artifact this tool writes. Default: outputs/qualitative/compose_saved_clips/<run-id>",
+          "default": "outputs/qualitative/compose_saved_clips/<run-id>"
+        },
+        {
+          "flag": "--smpl-model",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "SMPL model for forward kinematics. Auto-resolved from the experiment config when omitted.",
+          "default": ""
+        },
+        {
+          "flag": "--fps",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Playback rate for rendered previews. Defaults to the value in --spec.",
+          "default": 0
+        },
+        {
+          "flag": "--device",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "auto|cpu|cuda:0",
+          "default": "auto"
+        },
+        {
+          "flag": "--no-render",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Write the composed NPZ but skip the MP4 preview.",
+          "default": false
+        },
+        {
+          "flag": "--no-eval",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Skip the judge scoring pass, so no checkpoint is loaded.",
+          "default": false
+        },
+        {
+          "flag": "--in-place",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "rerender and regen-verify only: overwrite the source clips instead of writing copies.",
+          "default": false
+        },
+        {
+          "flag": "--boundary-frames",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "concat only: seam smoothing length. Negative uses the value in --spec.",
+          "default": -1
+        },
+        {
+          "flag": "--window",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "blend-timed only: overlay window as START:END in seconds. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "SUBCOMMAND",
+          "type": "choice",
+          "repeatable": false,
+          "required": true,
+          "help": "One of: concat, blend-parallel, blend-timed, rerender, regen-verify",
+          "default": null,
+          "choices": [
+            "concat",
+            "blend-parallel",
+            "blend-timed",
+            "rerender",
+            "regen-verify"
+          ]
+        },
+        {
+          "flag": "--dry-run",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Report the files that would be written and write none of them.",
+          "default": false
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Print exactly one JSON result object to stdout; logs go to stderr.",
+          "default": false
+        }
+      ],
+      "inputs": "<clips-dir>/<id>_BEST.npz files holding float32 rotroot135[T,135], normally produced by tools/figures/gen_single_event_clips.py, plus tools/figures/framework_figure_spec.json for which clips to use and every fixed constant. The judge scoring pass additionally needs the judge config and checkpoint; regen-verify additionally needs report.json and the generator checkpoint.",
+      "outputs": "Under --out-dir: <id>.npz with rotroot135 and FK joints[T,22,3] plus subcommand-specific provenance fields, a matching MP4 unless --no-render, an optional <id>_eval.json, and run_meta.json. rerender and regen-verify write copies by default and overwrite the source clips only with --in-place.",
+      "example": "python tools/compose_saved_clips.py concat --out-dir outputs/qualitative/compose_saved_clips/chain --json"
+    },
+    {
+      "name": "gen_single_event_clips",
+      "entry": "tools/figures/gen_single_event_clips.py",
+      "summary": "Generates, judge-ranks and renders the fixed single-event clips the framework figure is built from.",
+      "when_to_use": "Run this first when the stored *_BEST.npz clips do not exist yet, or when you want the same generate-and-rank procedure for your own prompts by pointing --spec at an edited copy of the figure specification. Everything else in tools/ consumes its output. It needs the event-baseline checkpoint and the judge checkpoint.",
+      "requires_model": true,
+      "interactive": false,
+      "args": [
+        {
+          "flag": "--spec",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Figure specification JSON. Defaults to tools/figures/framework_figure_spec.json.",
+          "default": ""
+        },
+        {
+          "flag": "--out-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Where the clips are written. Defaults to the clips_dir in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--exp-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Experiment directory. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--checkpoint",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Generator checkpoint. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--smpl-model",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "SMPL model. Auto-resolved from the experiment config when omitted.",
+          "default": ""
+        },
+        {
+          "flag": "--instances",
+          "type": "str",
+          "repeatable": true,
+          "required": false,
+          "help": "Restrict generation to these instance ids. Repeatable.",
+          "default": null
+        },
+        {
+          "flag": "--n-candidates",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Candidates per instance. Defaults to the value in --spec.",
+          "default": 0
+        },
+        {
+          "flag": "--fps",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Preview playback rate. Defaults to the value in --spec.",
+          "default": 0
+        },
+        {
+          "flag": "--device",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "auto|cpu|cuda:0",
+          "default": "auto"
+        },
+        {
+          "flag": "--no-render",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Write the NPZ artifacts but skip the MP4 previews.",
+          "default": false
+        },
+        {
+          "flag": "--dry-run",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Report the files that would be written and write none of them.",
+          "default": false
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Print exactly one JSON result object to stdout; logs go to stderr.",
+          "default": false
+        }
+      ],
+      "inputs": "The event-baseline experiment directory and checkpoint, CUSTOM138 normalization statistics, SMPL and root-predictor assets, the action/part judge config and checkpoint, and the instance table in tools/figures/framework_figure_spec.json.",
+      "outputs": "Under --out-dir (default: the clips_dir in the specification): <id>/run_NN.npz per candidate with rotroot135, joints, seed and run_id; <id>_BEST.npz and <id>_BEST.mp4 for each winner; report.json with every candidate score; and run_meta.json.",
+      "example": "python tools/figures/gen_single_event_clips.py --instances 02_raise_rhand --n-candidates 4 --json"
+    },
+    {
+      "name": "vis_semantic_merged_events",
+      "entry": "tools/figures/vis_semantic_merged_events.py",
+      "summary": "Renders ground truth and generation side by side for the fixed merged semantic events.",
+      "when_to_use": "Use this to reproduce the merged-semantic-event comparison videos, or to run the same comparison over your own event list via --spec. It loads the semantic-stage checkpoint, so it is the slowest tool here and the only one besides gen_single_event_clips that needs a generator.",
+      "requires_model": true,
+      "interactive": false,
+      "args": [
+        {
+          "flag": "--spec",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Figure specification JSON. Defaults to tools/figures/framework_figure_spec.json.",
+          "default": ""
+        },
+        {
+          "flag": "--out-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Root directory for every artifact this tool writes. Default: outputs/qualitative/vis_semantic_merged_events/<run-id>",
+          "default": "outputs/qualitative/vis_semantic_merged_events/<run-id>"
+        },
+        {
+          "flag": "--exp-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Experiment directory. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--checkpoint",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Stage checkpoint. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--motion-root",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Raw motion16 directory. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--mean",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "CUSTOM138 mean .npy. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--std",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "CUSTOM138 std .npy. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--events",
+          "type": "str",
+          "repeatable": true,
+          "required": false,
+          "help": "Restrict rendering to these motion ids. Repeatable.",
+          "default": null
+        },
+        {
+          "flag": "--fps",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Playback rate. Defaults to the value in --spec.",
+          "default": 0
+        },
+        {
+          "flag": "--seed",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Torch seed. Negative uses the value in --spec.",
+          "default": -1
+        },
+        {
+          "flag": "--device",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "auto|cpu|cuda:0",
+          "default": "auto"
+        },
+        {
+          "flag": "--dry-run",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Report the files that would be written and write none of them.",
+          "default": false
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Print exactly one JSON result object to stdout; logs go to stderr.",
+          "default": false
+        }
+      ],
+      "inputs": "The semantic-stage experiment directory and checkpoint, raw motion16 files [T,J,>=12] under --motion-root, CUSTOM138 mean and std [138], an SMPL-X neutral model, and the event table in tools/figures/framework_figure_spec.json.",
+      "outputs": "Under --out-dir: one <motion-id>_<members>.mp4 per event that could be processed, plus run_meta.json. Events that fail are recorded under extra.failed_events in the JSON result and do not abort the run.",
+      "example": "python tools/figures/vis_semantic_merged_events.py --events 004985 --json"
+    }
+  ]
+}
