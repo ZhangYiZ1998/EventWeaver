@@ -23,7 +23,6 @@ tools/
 ├── TOOLS.json                    machine-readable manifest (generated)
 ├── build_tools_manifest.py       regenerates TOOLS.json
 ├── view_motion.py                the interactive viewer: many banks, skeleton or mesh, edit pairs
-├── view_motion_bank.py           browse a single bank: skeleton playback per sample
 ├── render_motion.py              render a bank to video, keyframes or a timelapse still
 ├── build_mesh_bundle.py          build the EXP1 mesh comparison bundle
 ├── compose_saved_clips.py        chain, blend and re-render stored clips
@@ -98,7 +97,7 @@ It brings together what five separate pages used to do:
 
 | It takes over from | What that page contributed |
 |---|---|
-| `view_motion_bank.py` | the sample sidebar — verb, frame count, conditioning text — and playback |
+| `motionlab/viz_npz.py` | the sample sidebar — verb, frame count, conditioning text — and playback |
 | `serve_smpl_mesh_viewer.py` | the SMPL-X mesh stage, colour picker, floor, and the shot composer |
 | `serve_rotroot135_compare.py` | several banks on one stage, one visibility checkbox each |
 | `serve_qualitative_npz_picker.py` | the cross-bank key intersection and event-cache metadata |
@@ -116,9 +115,12 @@ than overlooked:
   None of that is here — porting it would make this viewer load a checkpoint, which is the one
   property that lets it open a large bank instantly with no model. Use the original when you need
   those.
-* `viz_edit_results.py` also draws a timeline strip marking where the edit sits, offers a
-  *follow root* camera, highlights the replaced phrase inside the caption, and lays the methods out
-  in a 2×2 grid. The spliced motion itself is byte-identical here; only that presentation is absent.
+* `viz_edit_results.py` also offers a *follow root* camera, highlights the replaced phrase inside
+  the caption, and lays the methods out in a 2×2 grid. None of those are here. Its timeline strip
+  marking where the edit sits **is**: each track's toggle carries one, and because every strip is
+  drawn on the shared time axis, a generated segment that came out shorter than the ground-truth
+  event reads as a shorter shaded span rather than being rescaled to the same width. The spliced
+  motion itself is byte-identical.
 
 ```bash
 python tools/view_motion.py \
@@ -175,7 +177,7 @@ prints the matching `ssh -L` line for remote work.
 
 #### `--joint-backend`
 
-`approx` (default) is the model-free reconstruction that `view_motion_bank.py` and the edit viewers
+`approx` (default) is the model-free reconstruction that `motionlab/viz_npz.py` and the edit viewers
 have always used. `smpl_fk` runs real SMPL forward kinematics and needs `--smpl-model`. Both place
 the pelvis at the stored root translation, so they agree up to genuine FK differences.
 `serve_qualitative_npz_picker.py` and `serve_rotroot135_compare.py` instead leave the SMPL pelvis
@@ -189,7 +191,7 @@ the pose itself is unaffected.
 Each capability was checked against the page it came from, on real repository data, same sample and
 same input file:
 
-* `view_motion_bank.py` — `/api/sample` skeleton joints are **byte-identical**.
+* `motionlab/viz_npz.py` — `/api/sample` skeleton joints are **byte-identical**.
 * `serve_smpl_mesh_viewer.py` — `/vertices.bin`, `/joints.bin` and `/faces.bin` are
   **byte-identical**, as is the bounds metadata.
 * `viz_edit_results.py` — over the full 97-pair set, with both generated directories loaded, the
@@ -202,25 +204,6 @@ same input file:
   height.
 
 Keeping the originals is what makes those diffs repeatable.
-
-### `view_motion_bank.py`
-
-Serves a browser viewer for one bank. The sidebar lists every sample -- verb or name, frame count,
-and conditioning text when the bank carries one -- and selecting a sample animates its 22-joint
-skeleton in the main pane. This is the fastest way to see what a run produced; nothing is written
-to disk and no SMPL body model is needed.
-
-`--port 0` picks any free port, and the tool prints the matching `ssh -L` line for remote work.
-With `--json` it emits the URL and sample count on stdout before serving, so a caller can find the
-server it just started.
-
-```bash
-python tools/view_motion_bank.py \
-  --bank motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/eval_npz/run_00.npz \
-  --port 0 --json
-```
-
-Banks whose keys carry no `::text` entry can be captioned from a JSONL side file via `--text-map`.
 
 ### `render_motion.py`
 

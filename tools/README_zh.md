@@ -22,7 +22,6 @@ tools/
 ├── TOOLS.json                    机器可读清单（自动生成）
 ├── build_tools_manifest.py       重新生成 TOOLS.json
 ├── view_motion.py                交互式查看器：多 bank 并排、骨架或 mesh、编辑对
-├── view_motion_bank.py           在浏览器里逐个查看单个 bank：骨架回放 + 文本
 ├── render_motion.py              把 bank 渲染成视频、关键帧或 timelapse 单图
 ├── build_mesh_bundle.py          构建 EXP1 mesh 对比 bundle
 ├── compose_saved_clips.py        对已存片段做拼接、混合与重渲染
@@ -96,7 +95,7 @@ tools/
 
 | 它接手了谁的活 | 该页面贡献了什么 |
 |---|---|
-| `view_motion_bank.py` | 样本侧边栏——动词、帧长、条件文本——以及回放 |
+| `motionlab/viz_npz.py` | 样本侧边栏——动词、帧长、条件文本——以及回放 |
 | `serve_smpl_mesh_viewer.py` | SMPL-X mesh 舞台、取色器、地板，以及快照合成器 |
 | `serve_rotroot135_compare.py` | 多个 bank 同台，每个 bank 一个可见性勾选框 |
 | `serve_qualitative_npz_picker.py` | 跨 bank 的 key 交集与 event cache 元数据 |
@@ -111,8 +110,10 @@ tools/
   `--default_run`，页面上还有 run 选择器），并能从原始动作加 event cache 合成 GT，而不要求 GT 已经
   导出成 bank。这些这里都没有——把它们搬过来就意味着本查看器要加载 checkpoint，而"不需要模型、
   大 bank 秒开"恰恰是它最有价值的性质。需要这些功能时请用原脚本。
-* `viz_edit_results.py` 还会画一条标出编辑位置的时间轴条、提供 *follow root* 相机、在字幕里高亮被
-  替换的短语，并把各方法排成 2×2 网格。拼接出来的动作本身在这里是逐字节相同的，缺的只是这部分呈现。
+* `viz_edit_results.py` 还提供 *follow root* 相机、在字幕里高亮被替换的短语、并把各方法排成 2×2
+  网格，这几项这里都没有。但那条标出编辑位置的时间轴条**已经补上**：每条 track 的开关上各带一条；
+  因为所有条带都画在同一根时间轴上，生成结果比 GT 事件短时，呈现出来就是更短的一段着色，而不会被
+  重新缩放成同宽。拼接出来的动作本身逐字节相同。
 
 ```bash
 python tools/view_motion.py \
@@ -161,7 +162,7 @@ python tools/view_motion.py \
 
 #### `--joint-backend`
 
-`approx`（默认）是 `view_motion_bank.py` 与两个编辑查看器一直在用的免模型重建。`smpl_fk` 走真正的
+`approx`（默认）是 `motionlab/viz_npz.py` 与两个编辑查看器一直在用的免模型重建。`smpl_fk` 走真正的
 SMPL 前向运动学，需要 `--smpl-model`。两者都把 pelvis 放在存储的根平移处，因此除真实的 FK 差异外
 互相一致。`serve_qualitative_npz_picker.py` 与 `serve_rotroot135_compare.py` 则都保留了 SMPL 的
 pelvis rest 偏移，它们的关节比这里恒定偏移 `(0.003, -0.351, 0.012)` m——在它们各自自适应缩放的画布里
@@ -172,7 +173,7 @@ pelvis rest 偏移，它们的关节比这里恒定偏移 `(0.003, -0.351, 0.012
 
 每一项能力都在真实仓库数据上、用同一样本同一输入文件，与它出处的那个页面对拍过：
 
-* `view_motion_bank.py` —— `/api/sample` 的骨架关节**逐字节相同**。
+* `motionlab/viz_npz.py` —— `/api/sample` 的骨架关节**逐字节相同**。
 * `serve_smpl_mesh_viewer.py` —— `/vertices.bin`、`/joints.bin`、`/faces.bin` **逐字节相同**，
   bounds 元数据也一致。
 * `viz_edit_results.py` —— 在全部 97 个编辑对、两个生成目录都载入的情况下，拼接后的关节、改写后的
@@ -184,23 +185,6 @@ pelvis rest 偏移，它们的关节比这里恒定偏移 `(0.003, -0.351, 0.012
 
 保留原始脚本，正是为了让这些对拍随时可以重做。
 
-
-### `view_motion_bank.py`
-
-为单个 bank 起一个浏览器查看器。侧边栏列出全部样本——动词或名称、帧长、以及 bank 自带的条件文本；
-选中某个样本后，主视栏以 22 关节骨架动画回放它。这是查看一次生成结果最快的方式：不落盘任何文件，
-也不需要 SMPL 人体模型。
-
-`--port 0` 会自动选一个空闲端口，并打印远程使用所需的 `ssh -L` 命令。加 `--json` 时会在开始服务前
-把 URL 与样本数输出到 stdout，方便调用方找到刚启动的服务。
-
-```bash
-python tools/view_motion_bank.py \
-  --bank motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/eval_npz/run_00.npz \
-  --port 0 --json
-```
-
-若 bank 的 key 不带 `::text` 条目，可用 `--text-map` 从 JSONL side file 补充文本。
 
 ### `render_motion.py`
 

@@ -387,7 +387,7 @@ def build_parser() -> argparse.ArgumentParser:
                              "runs without it. Defaults to the repository path when present.")
     parser.add_argument("--joint-backend", default="approx", choices=["approx", "smpl_fk"],
                         help="Skeleton reconstruction: 'approx' is the model-free rest-skeleton "
-                             "forward kinematics view_motion_bank and the edit viewers use, and it "
+                             "forward kinematics motionlab/viz_npz.py and the edit viewers use, and it "
                              "is what makes a large bank open instantly; 'smpl_fk' runs real SMPL "
                              "forward kinematics and needs --smpl-model. Both place the pelvis at "
                              "the stored root translation, so the two agree up to FK differences. "

@@ -8,7 +8,7 @@
   The single interactive page of the qualitative toolkit, served by
   tools/view_motion.py. It absorbs five earlier viewers:
 
-    tools/view_motion_bank.py                    sidebar, sample metadata, playback
+    motionlab/viz_npz.py                         sidebar, sample metadata, playback
     .../tools/serve_smpl_mesh_viewer.py          mesh stage, shot composer, spread
     .../tools/serve_rotroot135_compare.py        several banks, one checkbox each
     .../tools/serve_qualitative_npz_picker.py    key intersection, event metadata
@@ -85,6 +85,12 @@ input[type=color]{width:34px;height:30px;border-radius:999px;background:var(--pa
 .trackRow{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:var(--paper);font-size:12px}
 .trackRow input[type=checkbox]{width:auto;margin:0}
 .trackRow.absent{opacity:.42}
+/* Edit-region strip, carried over from viz_edit_results.py's drawRegionBar: the
+   shaded span is where the replacement event sits on that track's own timeline,
+   so a shorter generated segment is visible as a shorter shaded span. */
+.regionbar{position:relative;display:inline-block;width:74px;height:5px;border-radius:3px;
+  overflow:hidden;background:rgba(24,33,31,.10)}
+.regionbar .playhead{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.72}
 @media(max-width:1150px){.middle{grid-template-columns:minmax(0,1fr) 210px}}
 </style>
 </head>
@@ -286,12 +292,46 @@ async function loadSample(key){
   el('loading').style.display = 'none';
 }
 
+function hasRegion(track){
+  return track.present && Number.isFinite(track.a_start) && Number.isFinite(track.a_end)
+         && track.a_end > track.a_start && track.T > 0;
+}
+
+// Every bar shares one time axis -- state.maxFrames -- so that a generated
+// segment that came out shorter than the ground-truth event reads as a shorter
+// shaded span rather than being rescaled back to the same width. The colours and
+// the gradient are viz_edit_results.py's, unchanged.
+function drawRegionBars(){
+  for(const track of state.tracks){
+    const bar = document.querySelector(`[data-regionbar="${cssEscape(track.name)}"]`);
+    if(!bar || !hasRegion(track)) continue;
+    const span = Math.max(1, state.maxFrames);
+    const pct = f => (Math.max(0, Math.min(f, span)) / span * 100).toFixed(2) + '%';
+    bar.style.background = `linear-gradient(to right,
+      rgba(24,33,31,.10) 0%, rgba(24,33,31,.10) ${pct(track.a_start)},
+      rgba(212,81,19,.40) ${pct(track.a_start)}, rgba(212,81,19,.40) ${pct(track.a_end)},
+      rgba(24,33,31,.10) ${pct(track.a_end)}, rgba(24,33,31,.10) ${pct(track.T)},
+      transparent ${pct(track.T)}, transparent 100%)`;
+  }
+}
+
+function updateRegionPlayheads(){
+  const span = Math.max(1, state.maxFrames);
+  const left = (Math.min(state.frame, span) / span * 100).toFixed(2) + '%';
+  document.querySelectorAll('.regionbar .playhead').forEach(el => { el.style.left = left; });
+}
+
+function cssEscape(value){
+  return (window.CSS && CSS.escape) ? CSS.escape(value) : String(value).replace(/["\\]/g, '\\$&');
+}
+
 function buildTrackToggles(){
   el('bankToggles').innerHTML = state.tracks.map(t => `
     <label class="trackRow ${t.present ? '' : 'absent'}" title="${esc(t.label)}">
       <input type="checkbox" data-track="${esc(t.name)}" ${t.visible ? 'checked' : ''} ${t.present ? '' : 'disabled'}/>
       <input type="color" data-trackcolor="${esc(t.name)}" value="${t.color}"/>
       <span>${esc(t.label)}${t.present ? '' : ' (absent)'}</span>
+      ${hasRegion(t) ? `<span class="regionbar" data-regionbar="${esc(t.name)}" title="edit region ${t.a_start}-${t.a_end} of ${t.T}"><span class="playhead"></span></span>` : ''}
     </label>`).join('');
   el('bankToggles').querySelectorAll('input[data-track]').forEach(cb => {
     cb.onchange = async () => {
@@ -304,6 +344,8 @@ function buildTrackToggles(){
       scheduleCompositePreview();
     };
   });
+  drawRegionBars();
+  updateRegionPlayheads();
   el('bankToggles').querySelectorAll('input[data-trackcolor]').forEach(picker => {
     picker.oninput = () => {
       const track = state.tracks.find(t => t.name === picker.dataset.trackcolor);
@@ -520,6 +562,7 @@ function updateFrame(){
   }
   el('frame').value = state.frame;
   el('frameText').textContent = `${state.frame+1}/${state.maxFrames}`;
+  updateRegionPlayheads();
 }
 
 function loop(ts){
