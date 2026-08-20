@@ -1,8 +1,8 @@
 """Map configuration dataset names to MotionLab-derived DataModules.
 
 The factory retains inherited HumanML/MotionFix registrations and adds the
-CUSTOM138, CUSTOM242, and multi-event paths used by this project. Custom batch
-motions are zero-padded float32 tensors ``[B,T,D]`` where D is 138 or 242; the
+CUSTOM138 and multi-event paths used by this project. Custom batch
+motions are zero-padded float32 tensors ``[B,T,138]``; the
 factory updates ``cfg.DATASET.NFEATS`` and ``NJOINTS`` before model creation.
 """
 
@@ -12,7 +12,6 @@ import numpy as np
 from .humanml.utils.word_vectorizer import WordVectorizer
 from .HumanML3D import HumanML3DDataModule
 from .Custom138 import Custom138DataModule
-from .Custom242 import Custom242DataModule
 from .Custom138MultiEvent import Custom138MultiEventDataModule, custom138_multievent_collate
 from .utils import *
 
@@ -30,7 +29,7 @@ def get_mean_std(phase, cfg, dataset_name):
         ``(mean, std)`` NumPy arrays loaded from ``.npy`` files.
 
     Notes:
-        CUSTOM138/242 DataModules load their configured statistics internally;
+        The CUSTOM138 DataModule loads its configured statistics internally;
         their factory branches do not call this helper.
     """
     if phase in ["val"]:
@@ -76,7 +75,7 @@ def get_collate_fn(name, phase="train"):
         phase: Retained for factory compatibility; current dispatch ignores it.
 
     Returns:
-        Collate callable, including CUSTOM138/242 or multi-event collators, or
+        Collate callable, including the CUSTOM138 or multi-event collators, or
         ``None`` when no branch matches.
     """
     if name.lower() in ["humanml3d", "kit"]:
@@ -85,8 +84,6 @@ def get_collate_fn(name, phase="train"):
         return custom138_collate
     elif name.lower() in ["custom138_multi_event"]:
         return custom138_multievent_collate
-    elif name.lower() in ["custom242"]:
-        return custom242_collate
     elif name.lower() in ["humanact12", 'uestc']:
         return a2m_collate
     elif name.lower() in ["motionfix_retarget"]:
@@ -104,7 +101,6 @@ dataset_module_map = {
     "motionfix_retarget": HumanML3DDataModule,
     "custom138": Custom138DataModule,
     "custom138_multi_event": Custom138MultiEventDataModule,
-    "custom242": Custom242DataModule,
     "all":HumanML3DDataModule,
 }
 motion_subdir = {"humanml3d": "new_joint_vecs", "motionfix_retarget": "new_joint_vecs", "humanml3d_100style": "new_joint_vecs", "all": "new_joint_vecs"}
@@ -123,7 +119,7 @@ def get_datasets(cfg, logger=None, phase="train"):
     Returns:
         Ordered list of DataModules. CUSTOM138 batches contain ``text``, padded
         float32 ``motion[B,T,138]``, lengths, keys, verbs, and optional boundary
-        tensors. CUSTOM242 substitutes D=242. Multi-event batches expose lists
+        tensors. Multi-event batches expose lists
         per event position plus ``seg_starts[B,N]`` and ``n_events[B]``.
 
     Raises:
@@ -298,7 +294,7 @@ def get_datasets(cfg, logger=None, phase="train"):
             cfg.DATASET.NFEATS = datasets[0].nfeats
             cfg.DATASET.NJOINTS = datasets[0].njoints
 
-        elif dataset_name.lower() in ["custom138", "custom242"]:
+        elif dataset_name.lower() in ["custom138"]:
             collate_fn = get_collate_fn(dataset_name, phase)
 
             if phase == "demo":

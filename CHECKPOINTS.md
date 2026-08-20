@@ -28,6 +28,7 @@ have the exact version used in this paper's experiments, then place it at the co
 | `duration_predictor/total_best.ckpt` | `datasets/checkpoints/newproj/text_total_dura_predictor_raw30/total_best.ckpt` |
 | `duration_predictor/event_best.ckpt` | `datasets/checkpoints/newproj/event_dura_v2_predictor_raw30/event_best.ckpt` |
 | `Single-leg_regression/single_leg_head.pt` | `datasets/checkpoints/actdis/leg_laterality_regression_head_v1_group_eventkey/single_leg_head.pt` |
+| `Single-leg_binary/leg_laterality_heads.pt` | `datasets/checkpoints/actdis/leg_laterality_head_v1/leg_laterality_heads.pt` |
 | `Legacy_metric_evaluator/longpair_eval.ckpt` | `datasets/eval138_bundle/checkpoints/longpair138_norm/longpair_eval.ckpt` **and** `datasets/event138_eval_pkg/checkpoints/longpair138_norm/longpair_eval.ckpt` |
 | `Legacy_metric_evaluator/eventpair_eval.ckpt` | `datasets/eval138_bundle/checkpoints/event138_singleevent/eventpair_eval.ckpt` **and** `datasets/event138_eval_pkg/checkpoints/event138_singleevent/eventpair_eval.ckpt` |
 

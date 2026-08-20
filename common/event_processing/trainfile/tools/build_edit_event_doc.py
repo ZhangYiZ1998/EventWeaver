@@ -37,7 +37,7 @@ import numpy as np
 
 # Fixed legacy paths.
 _THIS = Path(__file__).resolve()
-_DATASETS = _THIS.parents[4]   # .../datasets
+_DATASETS = _THIS.parents[4] / "datasets"   # <repo>/datasets
 
 SEMANTIC_V1_TEST = _DATASETS / "animation/newproj/motion_event_cache_semantic_v1/motion_event_cache_test.json"
 MOTION_DIR       = _DATASETS / "HumanML3D/single_motion"

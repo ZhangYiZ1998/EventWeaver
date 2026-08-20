@@ -770,7 +770,7 @@ class RFMOTION_SEPERATE(BaseModel):
             batch: Dataset-specific mapping.  MotionFix supplies decomposed
                 feature keys and ``length_source``/``length_target``;
                 MotionFix-retarget supplies ``source_motion`` and
-                ``target_motion``; CUSTOM138/CUSTOM242 supplies
+                ``target_motion``; CUSTOM138 supplies
                 ``source_motion`` and ``motion``.
 
         Returns:
@@ -803,7 +803,7 @@ class RFMOTION_SEPERATE(BaseModel):
             source_lengths = batch['length_source']
             target_lengths = batch['length_target']
 
-        elif self.datamodule.name in ["custom138", "custom242"]:
+        elif self.datamodule.name in ["custom138"]:
             source_motion = batch["source_motion"].to(self.device)
             target_motion = batch["motion"].to(self.device)
 
@@ -823,7 +823,7 @@ class RFMOTION_SEPERATE(BaseModel):
 
         Args:
             batch: Dataset-specific mapping accepted by the configured
-                datamodule.  CUSTOM138/CUSTOM242 use ``source_motion``,
+                datamodule.  CUSTOM138 uses ``source_motion``,
                 ``motion``, ``length_source``, and ``length``.
 
         Returns:
@@ -845,7 +845,7 @@ class RFMOTION_SEPERATE(BaseModel):
             source_motion = batch["source_motion"].to(self.device)
             target_motion = batch["target_motion"].to(self.device)  
 
-        elif self.datamodule.name in ["custom138", "custom242"]:
+        elif self.datamodule.name in ["custom138"]:
             source_motion = batch["source_motion"].to(self.device)
             target_motion = batch["motion"].to(self.device)
 
@@ -853,7 +853,7 @@ class RFMOTION_SEPERATE(BaseModel):
         max_source_lengths = source_motion.shape[1]
         source_lengths = [i if i < max_source_lengths else max_source_lengths for i in source_lengths]
 
-        if self.datamodule.name in ["custom138", "custom242"]:
+        if self.datamodule.name in ["custom138"]:
             target_lengths = batch['length']
         else:
             target_lengths = batch['length_target']

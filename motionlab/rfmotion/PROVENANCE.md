@@ -13,7 +13,7 @@ Because this directory is vendored third-party code, the MIT license in the repo
 |---|---|
 | Upstream project | MotionLab |
 | Upstream repository | `https://github.com/MotionLab-Anonymous/MotionLab` |
-| Snapshot scope | 188 tracked files under `motionlab/rfmotion/` (189 counting this `PROVENANCE.md`, which is not itself part of the snapshot) |
+| Snapshot scope | 187 tracked files under `motionlab/rfmotion/` (188 counting this `PROVENANCE.md`, which is not itself part of the snapshot) |
 | Upstream commit | Not recorded. The snapshot was taken around 2026-03-13, judging by the file timestamps; the working copy it came from no longer carries git metadata. |
 | Upstream license | See `LICENSE` in the upstream repository and honour its terms. |
 
@@ -22,8 +22,9 @@ Because this directory is vendored third-party code, the MIT license in the repo
 The snapshot is not verbatim. The substantive changes are:
 
 - Added the CUSTOM138 (138-dim) feature track alongside the original representations, including
-  the `Custom138`/`Custom242` dataset classes and their collate/sampler paths under
-  `rfmotion/data/`.
+  the `Custom138` dataset class and its collate/sampler paths under `rfmotion/data/`.
+  (A parallel 242-dim track was explored during development and has been removed from this
+  release; nothing in the paper depends on it.)
 - Added this paper's model variants under `rfmotion/models/modeltype/` (the Event Baseline ① and
   FullSeq Baseline ③ configurations of `rfmotion_seperate`) and the associated denoiser
   architectures under `rfmotion/models/architectures/`.

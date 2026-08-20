@@ -31,13 +31,8 @@ Examples:
 - `leg_laterality_regression_model.py`
 - `eval_event_level_judge_partmatch_current.py`
 
-### `oneoff/`
-Historical scripts kept only for reproducibility (currently empty after removing an unrelated,
-pre-paper abandoned research project's code that had been swept into this directory).
-
 ## Rule of thumb
 
 - New training entrypoints go under `train/`
 - New chain or user-facing inference entrypoints go under `infer/`
 - Reusable analysis/build/vis helpers go under `tools/`
-- Historical scripts that are not part of the current mainline go under `oneoff/`

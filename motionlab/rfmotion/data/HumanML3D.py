@@ -3,8 +3,8 @@
 The wrappers select an existing dataset implementation by configured name, expose
 lazy Lightning loaders through :class:`BASEDataModule`, and translate between the
 normalized HumanML feature representation and 22-joint positions. They are retained
-for compatibility with the broader derived stack and are separate from Custom138/
-Custom242 event-cache training.
+for compatibility with the broader derived stack and are separate from Custom138
+event-cache training.
 """
 
 import numpy as np

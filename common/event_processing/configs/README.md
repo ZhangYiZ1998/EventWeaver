@@ -12,7 +12,5 @@ This directory keeps only actively used configs at the top level.
 ### Shared
 - `root_predictor.yaml`
 
-(An unrelated, pre-paper abandoned research project's config families — "Family A"/"Family B"
-fullbody-stage1/2 modifier-boundary and st-rope-joint variants — that had been swept into this
-directory and into `legacy/`/`archive_20260506/` have been removed; those subdirectories now
-only hold the duration/planner configs listed above.)
+The `legacy/` and `archive_20260506/` subdirectories hold only the duration and planner configs
+listed above.

@@ -18,6 +18,11 @@ SMPL*.pkl
 !motionlab/norm_stats/**/*.npy
 !datasets/HumanML3D/**/*.npy
 !datasets/custom138/**/*.npy
+# Small upstream data files that the vendored code loads at runtime; the blanket
+# *.npy rule above would otherwise drop them and break those code paths on a clone.
+!mardm/upstream/utils/eval_mean_std/**/*.npy
+!molingo/upstream/mogen/utils/*.npy
+!molingo/upstream/mogen/utils/eval_mean_std_mardm/*.npy
 /HumanML3D/
 # Experiment output written at runtime by train.py / the inference entry points
 # (checkpoints, exports, logs, tensorboard).

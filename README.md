@@ -117,15 +117,22 @@ the motionlab environment) should run without error.
 
 This paper re-extracted HumanML3D into a 138-dim per-event feature representation (22-joint
 local 6D rotation + root channels), and built an event-boundary annotation bank over 74
-supported verbs with a fixed split. These are required inputs for training/reproduction —
-**we do not recommend re-extracting them from raw motion yourself** (the extraction pipeline
-involves multiple stages of scripts and manual verification rules; using the fixed version
-released with this paper is the only way to guarantee a matching reproduction protocol).
+supported verbs with a fixed split. These are required inputs for training/reproduction, and
+they split into two groups with different licensing:
 
-1. Following the table in [`datasets/README.md`](datasets/README.md), download the CUSTOM138
-   feature cache, the event cache (`motion_event_cache_{train,val,test}.json`, etc.), and the
-   CLIP text-encoding bank, and place them at the locations currently occupied by placeholder
-   symlinks. (Download link: [TODO: to be added once uploaded to HuggingFace/Zenodo].)
+- The **annotations this paper authored** — the event cache, the CLIP text bank, and the
+  action/event dictionaries — are released alongside the checkpoints and should be downloaded,
+  not rebuilt.
+- The **motion feature caches** are AMASS-derived and cannot be redistributed by anyone, us
+  included, so they have to be regenerated locally. Use the fixed annotation bank above with
+  them: the reproduction protocol depends on that bank, not on re-deriving the segmentation.
+
+1. Following the table in [`datasets/README.md`](datasets/README.md), download the event cache
+   (`motion_event_cache_{train,val,test}.json`, etc.), the CLIP text-encoding bank and the
+   annotation dictionaries, and place them at the locations currently occupied by placeholder
+   symlinks. (Download folder:
+   https://drive.google.com/drive/folders/1aVhZebkrBSvnBjtNAsA0XRSBziC2CMJx) Then regenerate the
+   motion caches per "Regenerating the motion caches" in the same file.
 2. Download the official checkpoints (① ③ generators, judge, root predictor, the two legacy
    evaluators, the single-leg laterality head) and place them at the corresponding
    "repository-relative path" listed in [`CHECKPOINTS.md`](CHECKPOINTS.md).
@@ -177,8 +184,11 @@ see the corresponding document below; training commands are also listed in
 `mardm/upstream/` and `molingo/upstream/` are core-code snapshots of the corresponding original
 repositories. Obtain their checkpoints from the original repositories
 ([MARDM](https://github.com/neu-vi/MARDM), CVPR 2025 /
-[MoLingo](https://github.com/hynann/molingo), CVPR 2026), or use
-[TODO: download link for the versions retrained/fine-tuned for this paper]. The scripts under
+[MoLingo](https://github.com/hynann/molingo), CVPR 2026). The versions this paper retrained on
+CUSTOM138 are **not** part of this release: the paper's current main text does not list MARDM or
+MoLingo as empirically-evaluated comparison baselines, so no official checkpoint is frozen for
+them — see the "Coverage note" in [`CHECKPOINTS.md`](CHECKPOINTS.md). Running Step 6 therefore
+means retraining them yourself with the configs under `motionlab/configs/`. The scripts under
 `motionlab_adapters/` (e.g. `export_mardm_testset_eval_npz.py`,
 `infer_mardm_freetext_chain_batch.py`) convert each model's generated output into the same
 rotroot135 NPZ format, after which everything goes through the same evaluation entry points as
@@ -232,9 +242,10 @@ arguments are documented in the corresponding experiment doc.
   explains the full data flow from long text → event planning → per-chunk chain generation →
   stitching.
 - **Why CUSTOM138 instead of MotionLab's original features**:
-  [`motionlab/CUSTOM138_MIGRATION.md`](motionlab/CUSTOM138_MIGRATION.md) explains why this paper
-  does not use MotionLab's original data pipeline and evaluation stack, and the trade-offs
-  between the 138D/242D feature tracks.
+  [`motionlab/CUSTOM138_RATIONALE.md`](motionlab/CUSTOM138_RATIONALE.md) gives the exact 138D
+  per-frame layout and where it is derived, explains why this paper does not use MotionLab's
+  original data pipeline or evaluation stack, and describes what is actually trained end to end
+  (text encoder, denoiser, flow scheduler and loss) plus the dataloader's batch contract.
 
 ## Experiment results
 
@@ -243,10 +254,14 @@ The complete two-model × five-experiment methods, pipelines, and result numbers
 
 ## Known limitations
 
-- The checkpoints are available (see [`CHECKPOINTS.md`](CHECKPOINTS.md)), but the download link
-  for the data assets -- the CUSTOM138 feature cache, the event cache and the CLIP text bank --
-  is still pending; see the `[TODO]` markers in [`datasets/README.md`](datasets/README.md).
-  Until it is added, Steps 3-6 require you to supply equivalent data yourself to run end to end.
+- The motion feature caches (`single_motion/`, `single_motionnew/`, ~122GB together) are not
+  distributed with this release and cannot be: they are SMPL motion derived from AMASS, whose
+  distribution policy is also why HumanML3D itself ships no motion data. They have to be
+  regenerated locally, and only the second of the two conversion stages ships as a runnable
+  script -- the first depends on the AMASS download and on SMPL model files we cannot
+  redistribute. See "Regenerating the motion caches" in
+  [`datasets/README.md`](datasets/README.md). Everything else Steps 3-6 need -- checkpoints,
+  event cache, CLIP text bank, annotation dictionaries -- is downloadable.
 - The judge model's two-stage training code is not in this repository (the authors will provide
   it separately later) — only its official checkpoint and application-side inference code are
   included here. Likewise, RootMotionPredictorV3, the duration allocator, the two legacy

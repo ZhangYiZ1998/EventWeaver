@@ -102,19 +102,20 @@ class MoLingoTrainer:
         param_groups = misc.add_weight_decay(model_without_ddp, 0.02)
         self.optimizer = torch.optim.AdamW(param_groups, lr=base_lr, betas=(0.9, 0.95))
 
-        # 2026-07-24第二版修复：weight_decay=0.02对seqTransDecoder的LayerNorm gain
-        # 这个具体的失控增长来说力度差了一个数量级(实测4个epoch里衰减只能拉回
-        # ~1.3%,而无约束时同样4个epoch能涨~24%)，光靠decay压不住。改成硬性clamp
-        # 作为保底：每个accepted step之后，把这48个参数直接夹到[-2,2]区间——是
-        # 历史健康范围(ep105-115实测min~0.34/max~1.17)的接近2倍，足够宽松不影响
-        # 正常学习，但能确保它不可能真正跑飞。
+        # weight_decay=0.02 is an order of magnitude too weak to contain the
+        # runaway growth of the seqTransDecoder LayerNorm gains: over four epochs
+        # decay pulls them back only ~1.3%, while unconstrained they grow ~24% over
+        # the same span. These 48 parameters are therefore hard-clamped to [-2, 2]
+        # after every accepted step -- close to twice their healthy observed range
+        # (min ~0.34 / max ~1.17), loose enough not to disturb normal learning but
+        # tight enough that they cannot diverge.
         NORM_GAIN_CLAMP = (-2.0, 2.0)
         norm_gain_params = [
             p for name, p in model_without_ddp.named_parameters()
             if name.startswith('seqTransDecoder.layers.') and '.norm' in name and name.endswith('.weight')
         ]
-        print(f"[norm-gain-clamp] 已锁定{len(norm_gain_params)}个seqTransDecoder LayerNorm gain参数，"
-              f"每步accepted之后clamp到{NORM_GAIN_CLAMP}")
+        print(f"[norm-gain-clamp] tracking {len(norm_gain_params)} seqTransDecoder LayerNorm gain "
+              f"parameters, clamped to {NORM_GAIN_CLAMP} after every accepted step")
 
         epoch = 0
         it = 0
@@ -143,10 +144,11 @@ class MoLingoTrainer:
                 print(f"Restored loss_scaler state from checkpoint")
             epoch = int(checkpoint.get('epoch', -1)) + 1  # resume from next epoch
             print(f"Resume checkpoint {resume_path}, resuming from epoch {epoch}")
-            # best_val 必须随 checkpoint 恢复，否则每次续训都会重置为 inf，
-            # 导致续训后第一次 eval（哪怕比历史最优差很多）也会被当作"新的最优"
-            # 无条件覆盖 best.pth（4244791 ep140 val=1.499 就这样覆盖掉了
-            # ep120 val=1.047 的真实最优模型，且不可恢复）。
+            # best_val has to be restored from the checkpoint. Otherwise every
+            # resume resets it to inf, so the first eval after resuming counts as a
+            # "new best" no matter how much worse it is and unconditionally
+            # overwrites best.pth -- a val of 1.499 at epoch 140 replaced the true
+            # best of 1.047 at epoch 120 this way, irrecoverably.
             resumed_best_val = checkpoint.get('best_val')
             self.best_val = float(resumed_best_val) if resumed_best_val is not None else float('inf')
             print(f"Resumed best_val = {self.best_val}")
@@ -162,78 +164,94 @@ class MoLingoTrainer:
         print(f'Total Epochs: {self.opt.max_epoch}, Total Iters: {total_iters}')
         print('Iters Per Epoch, Training: %04d, Validation: %03d' % (len(train_loader), len(eval_val_loader)))
 
-        # Loss-spike guard: 除了 non-finite，还要拦截"未爆炸但已明显异常"的 loss，
-        # 防止其反传把优化器推入无法恢复的区域。历史上多次崩溃都表现为：某个
-        # epoch 内 loss 先跳升 2-3x 且不回落，持续 1-2 个 epoch 后才最终 NaN
-        # （4202785 ep90→92, 4239640/4244791 ep122/126附近），若能在跳升的
-        # 第一个 batch 就跳过反传，就不会把模型推向那个不可逆区域。
-        LOSS_SPIKE_WINDOW = 100     # 滚动窗口大小（近期正常 loss 的基线）
-        LOSS_SPIKE_MULT = 1.5      # 超过基线中位数的这个倍数即判定异常
-        # 阈值选择依据(单测复刻两次真实崩溃): 4202785 ep90 spike 2.66x 基线,
-        # 4239640 ep122 spike 1.51x 基线(epoch聚合值,单步真实spike可能更高)。
-        # 1.5x 能覆盖两者且对 ±15% 量级的正常batch噪声无误触发；但由于没有
-        # 逐batch粒度的历史数据,无法证明对所有渐进式spike都能在"第一个坏batch"
-        # 就拦下——已知的两次崩溃都是spike后持续1-2个epoch才到NaN,即使漏过
-        # 最早的1-2个batch,后续更严重的batch大概率会被拦截。
-        LOSS_SPIKE_WARMUP = 50     # 窗口积累到这么多个正常样本前不做异常判定
+        # Loss-spike guard: besides non-finite values, catch losses that have not
+        # blown up yet but are already clearly abnormal, so their backward pass
+        # cannot push the optimizer somewhere it cannot recover from. The observed
+        # failure mode is a loss that jumps 2-3x within an epoch and stays there,
+        # reaching NaN only one or two epochs later; skipping the backward pass on
+        # the first spiking batch avoids entering that irreversible region at all.
+        LOSS_SPIKE_WINDOW = 100     # rolling window size (baseline of recent healthy loss)
+        LOSS_SPIKE_MULT = 1.5      # a loss above this multiple of the window median is abnormal
+        # Threshold rationale, from replaying two real divergences in a unit test:
+        # one spiked to 2.66x the baseline, the other to 1.51x (an epoch-aggregated
+        # figure, so the true per-step spike was likely higher). 1.5x covers both
+        # without firing on the +-15% noise of normal batches. It is not provable
+        # that this catches every gradual spike at its first bad batch -- no
+        # per-batch history exists -- but both known divergences took one to two
+        # epochs to reach NaN, so even if the earliest batches slip through, the
+        # more severe ones that follow are very likely to be caught.
+        LOSS_SPIKE_WARMUP = 50     # no spike judgement until the window holds this many healthy samples
         loss_history = deque(maxlen=LOSS_SPIKE_WINDOW)
 
-        # Grad-norm guard：loss值检测只能拦截"前向就已经看得出异常"的batch，但
-        # latest.pth(ep120)的optimizer state显示443个参数的exp_avg/exp_avg_sq
-        # 全部NaN——说明存在"前向loss看起来正常、但反传梯度已经异常"的漏网batch，
-        # 被正常应用的update污染了AdamW的动量，此后不可逆扩散到全部参数。
-        # clip_grad_norm_ 裁剪前的原始范数是更早、更直接的信号：在 optimizer.step()
-        # 之前拦截，此前的loss-guard只能在下一步的forward才发现"已经晚了"。
-        # DDP下 backward() 内部完成梯度all_reduce，返回后各rank梯度已同步，
-        # 故此处的norm在各rank间天然一致，不需要额外all_reduce同步skip决策。
+        # Grad-norm guard: the loss check only catches batches whose forward pass
+        # already looks wrong. A recovered optimizer state showed exp_avg and
+        # exp_avg_sq NaN across 443 parameters, meaning batches with a
+        # normal-looking forward loss but an already-abnormal backward gradient had
+        # slipped through, and their applied updates poisoned AdamW's momentum,
+        # after which the corruption spread irreversibly to every parameter.
+        # The raw pre-clip norm from clip_grad_norm_ is an earlier and more direct
+        # signal: it intercepts before optimizer.step(), whereas the loss guard can
+        # only notice on the next forward pass, by which point it is too late.
+        # Under DDP the gradient all_reduce happens inside backward(), so gradients
+        # are already synchronized on return and this norm is naturally identical
+        # across ranks; no extra all_reduce is needed to agree on the skip.
         GRAD_NORM_SPIKE_WINDOW = 100
-        GRAD_NORM_SPIKE_MULT = 3.0   # 阈值未经真实梯度范数历史数据验证(不同于loss阈值
-                                      # 曾用历史崩溃数据回测)，暂按比loss更宽松的倍数设置，
-                                      # 需要实际跑一段观察是否合理，必要时调整。
+        GRAD_NORM_SPIKE_MULT = 3.0   # unlike the loss threshold, this one was never
+                                      # back-tested against recorded gradient-norm
+                                      # history; it is set deliberately looser than the
+                                      # loss threshold and may need adjusting after
+                                      # observing a real run.
         GRAD_NORM_SPIKE_WARMUP = 50
         grad_norm_history = deque(maxlen=GRAD_NORM_SPIKE_WINDOW)
 
-        # "首次问题快照"：每个epoch统计skip率，一旦明显超出背景噪音水平
-        # (历史观察:正常噪音0-4次/epoch，约554步/epoch即<1%；真正开始发散时
-        # 196/554≈35%)，说明进入了不可逆的持续发散区间，保存一份独立快照
-        # (仅保存一次，不覆盖)，方便直接从"刚开始出问题"这个点复现/排查，
-        # 而不必每次都从best重新训练一遍到出问题为止。
-        DIVERGENCE_SKIP_RATE_THRESHOLD = 0.05  # 5%，远高于观察到的<1%背景噪音
+        # First-trouble snapshot: the skip rate is tallied per epoch, and once it
+        # clearly exceeds background noise (observed noise is 0-4 skips out of the
+        # ~554 steps in an epoch, i.e. <1%; a genuinely diverging epoch reached
+        # 196/554 ~= 35%) the run has entered irreversible sustained divergence, so
+        # one standalone snapshot is written (once only, never overwritten). That
+        # makes the moment trouble started directly reproducible without retraining
+        # from best every time.
+        DIVERGENCE_SKIP_RATE_THRESHOLD = 0.05  # 5%, far above the observed <1% background noise
         divergence_ckpt_path = pjoin(self.opt.model_dir, "first_divergence.pth")
 
-        # Runaway-skip 熔断（2026-07-22新增）：loss_history/grad_norm_history 只在
-        # 被接受的step才append——一旦模型状态真的偏离，导致基线永远追不上当前的
-        # loss水平，就会陷入"每一步都被判定异常->基线永不更新->下一步还是被判定
-        # 异常"的自锁死循环。molingo_event_large_vae_custom138_136d 的真实训练在
-        # ep130左右进入这个循环后，直到ep660(强制超过530个epoch)skip率都是100%，
-        # 一次真正的参数更新都没发生过，纯粹浪费算力且不会被现有机制发现。
-        # 熔断：连续skip超过阈值(远高于background noise，也明显短于1个epoch的
-        # 步数)时，判定基线已经失真，清空历史强制下一步被接受(let it reset)。
-        # 但非有限(NaN/Inf)的batch任何时候都不允许强制接受——那是真正会腐蚀模型
-        # 的情况，熔断只处理"基线过期导致的误判"，不能绕过"值本身就是坏的"。
+        # Runaway-skip circuit breaker: loss_history and grad_norm_history are only
+        # appended on accepted steps, so once the model state has genuinely drifted
+        # the baseline can never catch up with the current loss level and the run
+        # self-locks: every step is judged abnormal, the baseline never updates, and
+        # so the next step is judged abnormal too. One real run entered this loop
+        # around epoch 130 and stayed at a 100% skip rate for the next 530 epochs
+        # without a single genuine parameter update -- pure wasted compute that no
+        # existing mechanism would have surfaced.
+        # The breaker: when consecutive skips exceed a threshold (far above
+        # background noise, and clearly shorter than one epoch's step count) the
+        # baseline is treated as stale, the history is cleared, and the next step is
+        # forced through. Non-finite (NaN/Inf) batches are never force-accepted:
+        # those genuinely corrupt the model, and the breaker exists only to undo a
+        # stale baseline, not to override a value that is bad in itself.
         RUNAWAY_SKIP_THRESHOLD = 200
         consecutive_skip = 0
 
-        # ===== 诊断专用instrumentation（2026-07-23，event崩溃根因排查第一步）=====
-        # 目的：把guard触发时才记录的粗粒度日志，换成逐步记录，这样崩溃前的
-        # 渐变过程(梯度/动量趋势、mask采样分布)能被完整看到，而不是只看到
-        # "guard判定异常"这个结果。全程只在主rank写，不影响DDP同步逻辑。
-        DIAG_OPT_STATS_INTERVAL = 10   # 每隔多少个accepted step采样一次AdamW状态(控制开销)
-        DIAG_CKPT_EPOCH_INTERVAL = 5   # 常规快照间隔(epoch)
-        DIAG_WATCH_SKIP_RATE = 0.01    # 该epoch skip率超过此值时额外存一份快照(远低于5%的divergence阈值，
-                                       # 目的是在"刚开始出问题"但还没到divergence判定标准前就留档)
+        # ===== Diagnostic instrumentation =====
+        # Replaces coarse logging that only fired when a guard tripped with per-step
+        # recording, so the gradual run-up to a divergence (gradient and momentum
+        # trends, mask sampling distribution) is visible in full rather than only its
+        # outcome. Written on the main rank only, so DDP synchronization is unaffected.
+        DIAG_OPT_STATS_INTERVAL = 10   # sample AdamW state every N accepted steps (bounds the overhead)
+        DIAG_CKPT_EPOCH_INTERVAL = 5   # regular snapshot interval, in epochs
+        DIAG_WATCH_SKIP_RATE = 0.01    # an epoch above this skip rate gets an extra snapshot; far below the
+                                       # 5% divergence threshold, so the onset is archived before it qualifies
         diag_trace_path = pjoin(self.opt.meta_dir, "diag_trace.jsonl")
         diag_snapshot_dir = pjoin(self.opt.model_dir, "diag_snapshots")
         diag_trace_f = None
         if is_main():
             os.makedirs(diag_snapshot_dir, exist_ok=True)
-            diag_trace_f = open(diag_trace_path, "a")  # 持久打开，避免每步重新open的开销
+            diag_trace_f = open(diag_trace_path, "a")  # held open; reopening every step would cost more
         diag_accepted_counter = 0
 
         def _diag_write(rec):
             if diag_trace_f is not None:
                 diag_trace_f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                diag_trace_f.flush()  # 逐步flush：一旦被kill/崩溃也不丢最后几条
+                diag_trace_f.flush()  # flush per step so a kill or crash cannot lose the last records
 
         while epoch < self.opt.max_epoch:
             if self.opt.distributed:
@@ -258,12 +276,13 @@ class MoLingoTrainer:
 
                 loss, loss_dict = self.forward(batch, plot_eval, std_factor=self.opt.std_factor)
                 loss_value = loss.item()
-                # 诊断字段在skip判定之前就已经算好(molingo.py forward()里加的)，
-                # 三个分支(loss-skip/grad-skip/accepted)共用，保证同一份数据不会因为
-                # 走了哪条分支而记录不一致的mask/时间步统计。
+                # The diagnostic fields are computed in forward() before any skip
+                # decision and shared by all three branches (loss-skip, grad-skip,
+                # accepted), so the mask and timestep statistics recorded for one step
+                # cannot differ depending on which branch it took.
                 diag_fields = {k: v for k, v in loss_dict.items() if k.startswith('diag_')}
 
-                # 本地异常判定：non-finite，或明显偏离近期正常水平(spike)。
+                # Local abnormality test: non-finite, or a clear spike away from the recent healthy level.
                 is_nonfinite = not math.isfinite(loss_value)
                 is_spike = False
                 spike_baseline = None
@@ -272,10 +291,11 @@ class MoLingoTrainer:
                     is_spike = loss_value > spike_baseline * LOSS_SPIKE_MULT
                 local_bad = is_nonfinite or is_spike
 
-                # DDP-safe 判定：必须所有 rank 一致决定是否跳过。loss_scaler 内部
-                # 的 backward() 是 DDP 梯度 all_reduce 同步点，若只有部分 rank
-                # continue 跳过 backward，其余 rank 会在 all_reduce 处死锁
-                # → ChildFailedError（这正是 4239640 ep125 崩溃的机制）。
+                # DDP-safe decision: every rank must agree on whether to skip. The
+                # backward() inside loss_scaler is the DDP gradient all_reduce
+                # synchronization point, so if only some ranks skip it the remaining
+                # ranks deadlock at the all_reduce and the job dies with
+                # ChildFailedError -- the mechanism behind one of the observed crashes.
                 if self.opt.distributed:
                     flags = torch.tensor(
                         [1.0 if local_bad else 0.0, 1.0 if is_nonfinite else 0.0],
@@ -287,18 +307,22 @@ class MoLingoTrainer:
                     skip_batch = local_bad
                     any_nonfinite = is_nonfinite
 
-                # 注意：这里不再有"else: consecutive_skip = 0"——2026-07-25发现并修复
-                # 一个熔断覆盖漏洞：consecutive_skip 原来只在loss判定阶段更新，loss判定
-                # 通过(skip_batch=False)就会把计数器清零，哪怕紧接着的grad-norm判定持续
-                # 判定异常，也完全不会被计入、更不会触发熔断——这就是"guard基线自锁死循环"
-                # 那类bug没被堵死的另一条路径（真实复现：event_lnfix从头训练ep114-115，
-                # loss每步都判定正常但grad-norm持续被拦，跟历史540epoch空转同一类问题）。
-                # 现在改成：只在skip_batch时递增，只在"这一步真正完整通过两道检查"或
-                # 触发熔断时才清零(下方grad-norm判定处对称处理)。
+                # Note the deliberate absence of an "else: consecutive_skip = 0" here.
+                # Updating the counter only during the loss check left a hole in the
+                # breaker: passing the loss check (skip_batch=False) reset the counter,
+                # so a grad-norm check that kept rejecting step after step was never
+                # counted and could never trip the breaker -- a second route into the
+                # same self-locking baseline loop. It was reproduced by a run in which
+                # the loss passed on every step while the grad norm was continuously
+                # rejected, idling exactly as the 530-epoch case did. The counter now
+                # increments only on skip, and resets only when a step passes both
+                # checks or when the breaker fires (handled symmetrically at the
+                # grad-norm check below).
                 if skip_batch:
                     consecutive_skip += 1
-                # 熔断只处理"基线过期导致的持续误判"，任何rank报告non-finite时
-                # 一律不允许强制接受——那种情况不是基线的问题，是这一步本身就坏。
+                # The breaker only undoes persistent misjudgement caused by a stale
+                # baseline. If any rank reports non-finite, force-accept is never
+                # allowed: that is not a baseline problem, the step itself is bad.
                 force_accept = skip_batch and (consecutive_skip >= RUNAWAY_SKIP_THRESHOLD) and not any_nonfinite
 
                 if skip_batch and not force_accept:
@@ -308,9 +332,11 @@ class MoLingoTrainer:
                     if is_main():
                         print(f"[WARN] bad loss ({loss_value}) at epoch {epoch} step {i} "
                               f"[{reason}], skipping batch on all ranks")
-                    # 记录本rank实际触发异常的那个batch的内容(caption/长度/event key)，
-                    # 用于排查是否总是固定内容触发(每个检测到异常的rank各自记一份，
-                    # 因为"flagged by another rank"时本rank自己的batch其实是正常的)。
+                    # Record the contents of the batch that actually tripped on this
+                    # rank (caption, length, event key) to see whether the same samples
+                    # are always responsible. Each detecting rank logs its own, because
+                    # when a step is flagged by another rank this rank's batch was in
+                    # fact normal.
                     if local_bad:
                         batch_conds, _, _, batch_m_lens, batch_names = batch
                         rank = dist.get_rank() if self.opt.distributed else 0
@@ -329,11 +355,13 @@ class MoLingoTrainer:
                     if is_main():
                         _diag_write({"epoch": epoch, "step": i, "it": it, "outcome": "loss_skip",
                                      "loss": loss_value, "reason": reason, **diag_fields})
-                    # 跳过的batch从没调用backward()，PyTorch不会自动释放这轮的前向
-                    # 计算图(激活值)；若不显式del，它会一直挂到下一轮forward()执行完
-                    # 才被替换引用——那一刻等于同时持有两轮完整图，峰值显存翻倍。
-                    # 这正是两次OOM(4244791 ep146 / 4620833 ep49)都紧跟在skip之后
-                    # 发生的真实原因，而不是检测机制本身的开销。
+                    # A skipped batch never calls backward(), so PyTorch does not
+                    # release this iteration's forward graph (its activations). Without
+                    # an explicit del it stays alive until the next forward() finishes
+                    # and rebinds the reference -- at that moment two complete graphs are
+                    # held at once and peak memory doubles. That, rather than any
+                    # overhead of the detection itself, is why both observed OOMs
+                    # occurred immediately after a skip.
                     del loss, loss_dict
                     continue
 
@@ -346,7 +374,7 @@ class MoLingoTrainer:
                     loss_history.clear()
                     grad_norm_history.clear()
                     consecutive_skip = 0
-                    # 不 continue：让这一步照常往下走完成accept流程
+                    # Deliberately no continue: let this step fall through and complete the accept path.
 
                 loss_history.append(loss_value)
 
@@ -395,7 +423,7 @@ class MoLingoTrainer:
                     del loss, loss_dict
                     continue
 
-                # 这一步完整通过了loss和grad-norm两道检查，才真正清零连续skip计数。
+                # Only a step that passed both the loss and grad-norm checks resets the consecutive-skip counter.
                 consecutive_skip = 0
 
                 if torch.isfinite(grad_norm):
@@ -432,24 +460,28 @@ class MoLingoTrainer:
             metric_logger.synchronize_between_processes()
             print(f'epoch {epoch}  Averaged stats: {metric_logger}')
 
-            # 首次问题快照：这个epoch的skip率若明显超出背景噪音，说明进入了
-            # 持续发散区间，存一份独立快照(只存第一次，不覆盖)，之后可以直接
-            # 从这个"刚开始出问题"的点复现/排查，不必每次都从best重训到出问题为止。
+            # First-trouble snapshot: an epoch whose skip rate clearly exceeds
+            # background noise has entered sustained divergence, so one standalone
+            # snapshot is kept (first occurrence only, never overwritten) to make the
+            # onset directly reproducible without retraining from best.
             epoch_skip_rate = (epoch_skip_count / epoch_total_steps) if epoch_total_steps > 0 else 0.0
             if (is_main() and epoch_skip_rate > DIVERGENCE_SKIP_RATE_THRESHOLD
                     and not os.path.exists(divergence_ckpt_path)):
                 print(f'[divergence] epoch {epoch} skip_rate={epoch_skip_rate:.3f} '
-                      f'({epoch_skip_count}/{epoch_total_steps}) 超过阈值{DIVERGENCE_SKIP_RATE_THRESHOLD}，'
-                      f'保存首次问题快照 -> {divergence_ckpt_path}')
+                      f'({epoch_skip_count}/{epoch_total_steps}) exceeds threshold {DIVERGENCE_SKIP_RATE_THRESHOLD}; '
+                      f'saving first-trouble snapshot -> {divergence_ckpt_path}')
                 misc.save_model(self.opt.model_dir, model_without_ddp=model_without_ddp, optimizer=self.optimizer,
                                 loss_scaler=loss_scaler, epoch=epoch, ema_params=ema_params,
                                 epoch_name="first_divergence", best_val=self.best_val)
 
-            # 诊断快照（2026-07-23）：常规间隔存一份 + skip率一旦超过一个远低于
-            # divergence判定标准的"预警线"就额外多存一份——目的是把"崩溃前一刻"
-            # 和"崩溃后"两个状态的完整optimizer state(exp_avg/exp_avg_sq)都留档，
-            # 不用等真正divergence判定(5%)触发才存，那时可能已经晚了几个epoch。
-            # 存到独立子目录、不覆盖，不影响resume逻辑(只认model_dir下的latest.pth)。
+            # Diagnostic snapshots: one at a regular interval, plus an extra one
+            # whenever the skip rate crosses an early-warning line set far below the
+            # divergence criterion. The point is to archive the complete optimizer
+            # state (exp_avg / exp_avg_sq) both just before and just after a
+            # divergence, rather than waiting for the 5% criterion to fire, by which
+            # time several epochs may already have passed. These go to a separate
+            # subdirectory and are never overwritten, so resume logic (which only looks
+            # at latest.pth under model_dir) is unaffected.
             if is_main():
                 is_periodic = (epoch % DIAG_CKPT_EPOCH_INTERVAL == 0)
                 is_watch = epoch_skip_rate > DIAG_WATCH_SKIP_RATE
@@ -465,7 +497,7 @@ class MoLingoTrainer:
 
             # 272-TMR eval bypassed (different repr); use val flow-loss proxy and
             # save checkpoints periodically; final selection is post-hoc via judge.
-            # 每10个epoch保存一次 latest，防止 NaN 丢失过多进度
+            # Save latest every 10 epochs so a NaN cannot cost too much progress.
             if is_main() and epoch % 10 == 0:
                 misc.save_model(self.opt.model_dir, model_without_ddp=model_without_ddp, optimizer=self.optimizer,
                                 loss_scaler=loss_scaler, epoch=epoch, ema_params=ema_params, epoch_name="latest",
@@ -497,11 +529,15 @@ def update_ema(target_params, source_params, rate=0.99):
 
 @torch.no_grad()
 def _adamw_diag_stats(optimizer):
-    """采样AdamW二阶矩/动量/有效步长的极值（2026-07-23诊断专用）。
-    用于验证"loss平台期AdamW状态异常累积、被某一步稍大梯度引爆"这个假设。
-    只在被主动采样的step调用（不是每步都调），避免O(#params)开销拖慢训练。
-    极值在GPU上用torch.maximum累积，只在最后做3次.item()同步，避免对
-    444个参数逐个.item()造成444*3次host-device同步拖慢训练。"""
+    """Sample the extremes of AdamW's second moment, momentum, and effective step size.
+
+    Diagnostic only. It tests the hypothesis that AdamW state accumulates abnormally
+    during a loss plateau and is then detonated by one slightly larger gradient.
+    Called on sampled steps rather than every step so the O(#params) cost does not
+    slow training. Extremes are accumulated on the GPU with torch.maximum and
+    synchronized with just three .item() calls at the end; calling .item() per
+    parameter would mean 444*3 host-device synchronizations.
+    """
     max_v = max_m = max_eff = None
     for group in optimizer.param_groups:
         lr = group['lr']

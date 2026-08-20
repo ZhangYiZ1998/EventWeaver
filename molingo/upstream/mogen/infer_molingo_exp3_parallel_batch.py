@@ -1,17 +1,17 @@
 """Batch inference: MoLingo fullseq model -> exp3 parallel event generation.
 
-Exp3 生成两组：
-  A. 18 对正式 pairs（val 15 + test source_line_idx==0 × 3）
-       text  = parallel_caption；length = GT motion 帧数
+Exp3 produces two sets:
+  A. The 18 official pairs (15 from val, plus test entries with source_line_idx == 0, x3)
+       text  = parallel_caption; length = the GT motion's frame count
        output NPZ key = "{motion_id}::txt00"  val = (T, 135) rotroot135
        -> mol_fs_exp3_18pairs_seed300_run{NN}.npz
 
-  B. 自选 20 对 demo pairs（与 gen_custom_parallel_demo.py 同数据）
-       text  = fullseq_text（combined parallel text）；length = 150 frames（固定）
+  B. 20 hand-picked demo pairs (the same data as gen_custom_parallel_demo.py)
+       text  = fullseq_text (the combined parallel text); length = 150 frames (fixed)
        output NPZ key = "{pair_id}::txt00"   val = (150, 135) rotroot135
        -> mol_fs_exp3_demo20_seed300_run{NN}.npz
 
-两个 NPZ 在同一 run 里用同一 seed 生成，便于对齐对比。
+Both NPZs are generated in one run from the same seed, so the two are directly comparable.
 """
 import sys
 import argparse
@@ -25,7 +25,7 @@ import torch
 # ── path setup ────────────────────────────────────────────────────────────────
 REPO      = Path(__file__).resolve().parent.parent
 MOTIONLAB = REPO.parent.parent / "motionlab"
-MOTIONLAB_ADAPTERS = REPO.parent.parent / "molingo/motionlab_adapters"  # molingo_decode_pipeline.py (本文自有代码,与upstream分离)
+MOTIONLAB_ADAPTERS = REPO.parent.parent / "molingo/motionlab_adapters"  # molingo_decode_pipeline.py (this paper's own code, kept separate from upstream)
 DATASETS  = REPO.parent.parent / "datasets"
 
 for p in (str(REPO), str(MOTIONLAB), str(MOTIONLAB_ADAPTERS), str(DATASETS)):
@@ -55,7 +55,7 @@ DS_RATE    = 2
 MAX_FRAMES = TOKEN_SIZE * DS_RATE   # 300
 STD_FACTOR = 1.0
 
-# ── 自选 20 对 demo（与 gen_custom_parallel_demo.py 同源）────────────────────
+# -- the 20 hand-picked demo pairs (same source as gen_custom_parallel_demo.py) ----
 # (pair_id, lower_verb, lower_text, upper_verb, upper_text, fullseq_text, num_frames)
 CUSTOM_PAIRS = [
     ("01_walk_wave",    "walk",    "a person walks forward",

@@ -3,7 +3,7 @@
 This compatibility module reads the legacy MotionFix joblib database, constructs
 paired source/target feature dictionaries, replicate-pads them through the matching
 collator, and can reconstruct 22-joint SMPLH motion for rendering. It belongs to the
-broader derived MotionLab data stack; Custom138/Custom242 event-cache training uses
+broader derived MotionLab data stack; Custom138 event-cache training uses
 separate dataset modules.
 """
 

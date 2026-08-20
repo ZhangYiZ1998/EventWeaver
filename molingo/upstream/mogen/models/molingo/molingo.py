@@ -155,23 +155,28 @@ class MoLingo(nn.Module):
 
         rand_time = uniform((bsz,), device=x.device)
         rand_mask_probs = torch.cos(rand_time * math.pi * 0.5)
-        # 2026-07-22修复：原写法 num_masked = seq_len(固定150) * rand_mask_probs，
-        # 对真实有效长度远小于150的样本(我们event baseline里~29%的短clip，补齐到
-        # ~30帧后编码只占~15/150 token)会被padding稀释——按有效长度算才是对的，
-        # 否则短clip会经历远高于长clip的"整段被100%遮住/零遮盖"极端概率(已用
-        # 超几何分布模拟验证：15-token样本100%遮住概率19.8% vs 140-token样本
-        # 仅5.5%)，被怀疑是event模型训练反复崩溃的一个诱因。论文原版用固定
-        # seq_len是因为其训练数据(HumanML3D整段)真实长度普遍接近150上限，
-        # 这个简化在他们的场景里几乎不产生偏差，但不适用于我们的短event场景。
+        # The mask count is computed from each sample's true token length rather than
+        # from the padded sequence length (a fixed 150). Samples much shorter than
+        # that -- ~29% of the event baseline are short clips which, padded to ~30
+        # frames, encode to only ~15 of 150 tokens -- would otherwise have their mask
+        # ratio diluted by padding, and would face a far higher probability than long
+        # samples of the degenerate "everything masked / nothing masked" extremes. A
+        # hypergeometric simulation puts the probability of a fully masked sample at
+        # 19.8% for 15 tokens versus 5.5% for 140 tokens. This is one suspected
+        # contributor to the repeated event-model training divergences. The original
+        # formulation uses the fixed seq_len because its training data (full HumanML3D
+        # sequences) is generally close to the 150 limit, where the simplification is
+        # nearly bias-free; that does not hold for short event clips.
         num_masked = (m_lens.float() * rand_mask_probs).round().clamp(min=1)
 
-        # 排位只在有效范围内进行：把padding位置的随机值推到[0,1)区间之外，
-        # 保证它们永远排在所有有效位置之后，不会在num_masked个"选中"里出现。
+        # Rank only within the valid range: pushing the random values at padding
+        # positions outside [0, 1) guarantees they sort after every valid position and
+        # can never appear among the num_masked selected tokens.
         rand_vals = torch.rand((bsz, seq_len), device=x.device)
         rand_vals = rand_vals.masked_fill(padding_mask, 2.0)
         batch_randperm = rand_vals.argsort(dim=-1)
         mask = batch_randperm < num_masked.unsqueeze(-1)
-        mask = mask & non_pad_mask  # 双保险，理论上此时已经恒成立
+        mask = mask & non_pad_mask  # belt and braces; this should already hold by construction
 
         mask_tokens = self.mask_token.repeat(bsz, seq_len, 1)
 
@@ -187,8 +192,10 @@ class MoLingo(nn.Module):
 
         loss, loss_dict = self.flow_loss(z=z, target=target, mask=mask)
 
-        # 诊断专用字段（2026-07-23，事件模型崩溃根因排查）：不参与反传，只用.item()
-        # 取标量供外层trainer记录逐步轨迹，验证"是否某类t/mask_ratio扎堆导致崩溃"。
+        # Diagnostic-only fields: they take no part in the backward pass and are read
+        # as scalars with .item() so the trainer can log a per-step trace, which tests
+        # whether divergences coincide with a clustering of particular t or
+        # mask_ratio values.
         with torch.no_grad():
             valid_len = m_lens.float().clamp(min=1)
             loss_dict['diag_rand_time_mean'] = rand_time.mean().item()

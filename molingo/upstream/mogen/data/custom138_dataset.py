@@ -31,8 +31,9 @@ from tqdm import tqdm
 
 # ---------------------------------------------------------------------------
 # Paths (our workspace). Overridable via env CUSTOM138_WS.
-# 默认值动态锚定到本文件自身位置（.../molingo/upstream/mogen/data/ 的上4级即
-# paper_code_release/），而不是写死作者本人集群上的旧路径。
+# The default is anchored dynamically to this file's own location (four levels above
+# .../molingo/upstream/mogen/data/, i.e. the repository root) rather than hardcoding
+# an absolute path from the machine it was developed on.
 # ---------------------------------------------------------------------------
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 WS = os.environ.get("CUSTOM138_WS", _REPO_ROOT)

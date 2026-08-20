@@ -284,32 +284,6 @@ def custom138_collate(batch):
     return adapted_batch
 
 
-def custom242_collate(batch):
-    """Collate Custom242 tuple variants into the shared model batch schema.
-
-    Samples are sorted by descending target length and ``motion`` is zero-padded to
-    float32 ``[B,Tmax,242]``. Five-field samples yield ``text``, ``motion``,
-    ``length``, ``key``, and ``verb``. Seven-field boundary samples additionally
-    yield padded ``source_motion``, ``length_source``, and target aliases.
-    """
-    notnone_batches = [b for b in batch if b is not None]
-    notnone_batches.sort(key=lambda x: x[2], reverse=True)
-    batch_len = len(notnone_batches[0])
-    adapted_batch = {
-        "text": [b[0] for b in notnone_batches],
-        "motion": collate_tensors([torch.tensor(b[1]).float() for b in notnone_batches]),
-        "length": [b[2] for b in notnone_batches],
-        "key": [b[3] for b in notnone_batches],
-    }
-    if batch_len in [5, 7]:
-        adapted_batch["verb"] = [b[-1] for b in notnone_batches]
-    if batch_len >= 6:
-        adapted_batch["source_motion"] = collate_tensors([torch.tensor(b[4]).float() for b in notnone_batches])
-        adapted_batch["length_source"] = [b[5] for b in notnone_batches]
-        adapted_batch["target_motion"] = adapted_batch["motion"]
-        adapted_batch["length_target"] = adapted_batch["length"]
-    return adapted_batch
-
 def motionfix_retarget_collate(batch):
     """Collate MotionFix retarget tuples into paired source/target motion tensors.
 

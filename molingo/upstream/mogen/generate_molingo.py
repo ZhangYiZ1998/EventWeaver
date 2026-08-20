@@ -20,7 +20,7 @@ import torch
 
 REPO = Path(__file__).resolve().parent.parent          # MoLingo_repo/
 MOTIONLAB = REPO.parent.parent / "motionlab"
-MOTIONLAB_ADAPTERS = REPO.parent.parent / "molingo/motionlab_adapters"  # molingo_decode_pipeline.py (本文自有代码,与upstream分离)
+MOTIONLAB_ADAPTERS = REPO.parent.parent / "molingo/motionlab_adapters"  # molingo_decode_pipeline.py (this paper's own code, kept separate from upstream)
 
 for p in (str(REPO), str(MOTIONLAB), str(MOTIONLAB_ADAPTERS)):
     if p not in sys.path:

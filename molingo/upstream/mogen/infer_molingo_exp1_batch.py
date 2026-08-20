@@ -31,7 +31,7 @@ import torch
 # ── path setup ────────────────────────────────────────────────────────────────
 REPO      = Path(__file__).resolve().parent.parent          # MoLingo_repo/
 MOTIONLAB = REPO.parent.parent / "motionlab"
-MOTIONLAB_ADAPTERS = REPO.parent.parent / "molingo/motionlab_adapters"  # molingo_decode_pipeline.py (本文自有代码,与upstream分离)
+MOTIONLAB_ADAPTERS = REPO.parent.parent / "molingo/motionlab_adapters"  # molingo_decode_pipeline.py (this paper's own code, kept separate from upstream)
 DATASETS  = REPO.parent.parent / "datasets"
 
 for p in (str(REPO), str(MOTIONLAB), str(MOTIONLAB_ADAPTERS), str(DATASETS)):
@@ -248,7 +248,7 @@ def main():
         run_dir.mkdir(exist_ok=True)
         out_npz = run_dir / "results_rotroot135.npz"
         np.savez(out_npz, **{k: v.astype(np.float32) for k, v in results.items()})
-        # event138_eval_pkg/scripts/eval_runs.py 要求每个 run_dir 下有 summary.json（split字段）
+        # event138_eval_pkg/scripts/eval_runs.py requires a summary.json (with a split field) in every run_dir
         (run_dir / "summary.json").write_text(json.dumps({"split": args.split}))
         print(f"[exp1_batch] run {r:02d}: {len(results)} events -> {out_npz}")
 

@@ -39,6 +39,24 @@ sha256sum <下载的文件> | cut -d' ' -f1
 | 传统全局指标Evaluator (长文本/longpair) | §4.1.1 FID/MMDist/R-precision，EXP2/EXP3使用 | `datasets/eval138_bundle/checkpoints/longpair138_norm/longpair_eval.ckpt` | `34434b1034883ced7282f3c9dd943856b32ac01b482a5984590f36746814ccb9` |
 | 传统全局指标Evaluator (固定event) | §4.1.1 FID/MMDist/R-precision，EXP1使用 | `datasets/eval138_bundle/checkpoints/event138_singleevent/eventpair_eval.ckpt` | `6879046a28d42a93d2dd6218deb5b59c1e0ed7e693dc022d1c282853ab5a8b18` |
 
+## 下载文件的放置位置
+
+| 下载目录中的文件 | 放到（仓库相对路径） |
+|---|---|
+| `motionlab/event_epoch=194.ckpt` | `motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/checkpoints/event_epoch=194.ckpt` |
+| `motionlab/fullseq_epoch=844.ckpt` | `motionlab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/checkpoints/fullseq_epoch=844.ckpt` |
+| `judge/judge_stage2_consolidated.ckpt` | `common/judge_model/checkpoints/judge_stage2_consolidated.ckpt` |
+| `root_predictor/best.ckpt` | `datasets/checkpoints/newproj/root_predictor_v3_jointspace_legacy16_bs256_20260528/best.ckpt` |
+| `duration_predictor/total_best.ckpt` | `datasets/checkpoints/newproj/text_total_dura_predictor_raw30/total_best.ckpt` |
+| `duration_predictor/event_best.ckpt` | `datasets/checkpoints/newproj/event_dura_v2_predictor_raw30/event_best.ckpt` |
+| `Single-leg_regression/single_leg_head.pt` | `datasets/checkpoints/actdis/leg_laterality_regression_head_v1_group_eventkey/single_leg_head.pt` |
+| `Single-leg_binary/leg_laterality_heads.pt` | `datasets/checkpoints/actdis/leg_laterality_head_v1/leg_laterality_heads.pt` |
+| `Legacy_metric_evaluator/longpair_eval.ckpt` | `datasets/eval138_bundle/checkpoints/longpair138_norm/longpair_eval.ckpt` **以及** `datasets/event138_eval_pkg/checkpoints/longpair138_norm/longpair_eval.ckpt` |
+| `Legacy_metric_evaluator/eventpair_eval.ckpt` | `datasets/eval138_bundle/checkpoints/event138_singleevent/eventpair_eval.ckpt` **以及** `datasets/event138_eval_pkg/checkpoints/event138_singleevent/eventpair_eval.ckpt` |
+
+两个 evaluator 文件各需放置到两处：两个评测包设计为可独立运行，各自持有字节相同的副本。
+把同一个文件放到两处，或让其中一处软链接到另一处即可。
+
 ## 覆盖范围说明
 
 上表覆盖论文当前正文(EXP1-4)实际依赖的全部正式checkpoint（MotionLab①③两个生成器 +

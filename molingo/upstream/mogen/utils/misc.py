@@ -55,9 +55,11 @@ class SmoothedValue(object):
 
     @property
     def global_avg(self):
-        # count==0 时(例如一个epoch内所有batch都被异常检测跳过)返回nan而不是
-        # 除零崩溃——4669591 ep120 全部554步都被跳过，触发了这个ZeroDivisionError
-        # 直接杀死了训练进程，本应只是"这个epoch没有有效数据可汇报"。
+        # With count == 0 -- for instance an epoch in which every batch was skipped
+        # by the anomaly guards -- return nan rather than dividing by zero. A real
+        # run skipped all 554 steps of an epoch and the resulting ZeroDivisionError
+        # killed the training process, when the correct outcome was simply "this
+        # epoch has no valid data to report".
         if self.count == 0:
             return float('nan')
         return self.total / self.count
@@ -263,19 +265,26 @@ class NativeScalerWithGradNormCount:
 
     def __call__(self, loss, optimizer, clip_grad=None, parameters=None, create_graph=False,
                  update_grad=True, skip_step_if_norm_gt=None):
-        """skip_step_if_norm_gt: 若不为None，梯度范数(裁剪前的原始值)超过此阈值时，
-        把梯度清零后再正常调用 scaler.step()/update()（AdamW面对全零梯度只有
-        极微小的weight decay效应，不会真正污染参数/动量）。
-        注意：不能靠"跳过 scaler.step()/update() 本身"来丢弃这次更新——GradScaler
-        要求 unscale_() 与 step()/update() 严格配对，跳过 step()/update() 会导致
-        下一次调用 unscale_() 时抛出
+        """skip_step_if_norm_gt: when not None, a gradient norm (the raw pre-clip
+        value) above this threshold causes the gradients to be zeroed before
+        scaler.step()/update() is called as usual. AdamW applied to all-zero
+        gradients has only a negligible weight-decay effect and does not meaningfully
+        contaminate the parameters or the momentum.
+
+        The update must NOT be discarded by skipping scaler.step()/update() itself:
+        GradScaler requires unscale_() and step()/update() to be strictly paired, so
+        skipping step()/update() makes the next unscale_() raise
         "RuntimeError: unscale_() has already been called on this optimizer
-        since the last update()"（2026-07-08 dev节点集成测试实测触发，注意CPU上
-        GradScaler会静默disable不会暴露这个问题，必须在GPU上测试这条路径）。
-        DDP下梯度同步发生在 backward() 内部(DDP hooks)，backward()返回后各rank
-        梯度已经是all-reduce平均值，故此处的 norm 在各rank间天然一致，
-        不需要额外的all_reduce同步来保证skip决策跨rank一致。
-        返回 (norm, skipped)。"""
+        since the last update()". Note that on CPU GradScaler silently disables
+        itself and hides this, so this path has to be exercised on a GPU.
+
+        Under DDP the gradient synchronization happens inside backward() (via DDP
+        hooks), so on return each rank already holds the all-reduced average and this
+        norm is naturally identical across ranks; no extra all_reduce is needed to
+        keep the skip decision consistent between them.
+
+        Returns (norm, skipped).
+        """
         self._scaler.scale(loss).backward(create_graph=create_graph)
         norm = None
         skipped = False
@@ -331,14 +340,18 @@ def add_weight_decay(model, weight_decay=1e-5, skip_list=()):
     for name, param in model.named_parameters():
         if not param.requires_grad:
             continue
-        # 2026-07-24修复：seqTransDecoder的LayerNorm gain(norm1/2/3.weight)原来因为
-        # 是1维参数被划进weight_decay=0的组——没有任何力量把它拉回来，诊断实验证实
-        # 这正是event模型反复崩溃的根因：seqTransDecoder.layers.1.norm3.weight在
-        # ep105-115完全平稳(mean~0.83)，ep118起单向失控增长(ep129涨到1.67，
-        # 1017/1024个通道同步上涨，没有一个通道下降)，随后FFN输入方差被放大到
-        # 触发数值爆炸。这里恢复给这批LayerNorm gain加weight_decay，其余1维参数
-        # (bias、diffloss相关、flow_loss内部的LN)保持原样不动，改动范围仅限于
-        # 已经定位到问题的这批参数。
+        # The seqTransDecoder LayerNorm gains (norm1/2/3.weight) used to fall into
+        # the weight_decay=0 group simply because they are 1-D parameters, leaving
+        # nothing to pull them back. Diagnostics identified this as the root cause of
+        # the repeated event-model divergences: seqTransDecoder.layers.1.norm3.weight
+        # was completely stable across epochs 105-115 (mean ~0.83), then grew
+        # monotonically from epoch 118 onward (reaching 1.67 by epoch 129, with
+        # 1017 of 1024 channels rising together and none falling), which amplified the
+        # FFN input variance until it triggered a numerical blow-up. Weight decay is
+        # therefore restored for this group of LayerNorm gains. All other 1-D
+        # parameters (biases, the diffloss parameters, and the LayerNorms inside
+        # flow_loss) are left untouched: the change is scoped to the parameters the
+        # diagnosis actually implicated.
         is_decoder_norm_gain = (
             name.startswith('seqTransDecoder.layers.') and '.norm' in name and name.endswith('.weight')
         )

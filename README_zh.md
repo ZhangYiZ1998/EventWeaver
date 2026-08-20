@@ -86,13 +86,19 @@ cd paper_code_release
 ### 步骤 3：本文数据资产（CUSTOM138 特征 + event 标注 + checkpoint）
 
 本文对 HumanML3D 重新提取了 138 维事件特征表示（22 关节 local 6D rotation + root 通道），并构建了
-基于 74 个受支持动词、固定 split 的 event 边界标注库；这些是训练/复现的必需输入，**不建议自行
-从原始动作重新提取**（提取流程涉及多阶段脚本与人工校验规则，直接使用本文发布的固定版本才能
-保证复现口径一致）。
+基于 74 个受支持动词、固定 split 的 event 边界标注库。它们都是训练/复现的必需输入，但在可分发性
+上分为两类：
 
-1. 按 [`datasets/README.md`](datasets/README.md) 中的表格，下载 CUSTOM138 特征缓存、event cache
-   （`motion_event_cache_{train,val,test}.json` 等）、CLIP 文本编码 bank，放到软链接指向的同名位置。
-   （下载链接：[TODO：上传至 HuggingFace/Zenodo 后补充]）
+- **本文自行标注的部分**——event cache、CLIP 文本 bank、动作/事件字典——随 checkpoint 一并发布，
+  请直接下载，不要自行重建。
+- **运动特征缓存**源自 AMASS，任何人（包括我们）都无权再分发，必须在本地重新生成。生成后请
+  与上述固定标注库配合使用：复现口径取决于这个标注库，而不取决于重新推导事件切分。
+
+1. 按 [`datasets/README.md`](datasets/README.md) 中的表格，下载 event cache
+   （`motion_event_cache_{train,val,test}.json` 等）、CLIP 文本编码 bank 与动作/事件字典，放到软链接
+   指向的同名位置。（下载目录：
+   https://drive.google.com/drive/folders/1aVhZebkrBSvnBjtNAsA0XRSBziC2CMJx）随后按同一文件中的
+   "重新生成两个运动缓存"一节重建运动缓存。
 2. 下载正式 checkpoint（① ③ 生成器、judge、root predictor、两个传统 evaluator、单腿侧别 head），
    放到 [`CHECKPOINTS.md`](CHECKPOINTS.md) 表格中对应的"仓库内相对路径"。
    （下载目录：https://drive.google.com/drive/folders/1aVhZebkrBSvnBjtNAsA0XRSBziC2CMJx）
@@ -138,7 +144,10 @@ FID/MMDist/R@，10 run 均值±方差）见下表对应文档；训练命令另�
 
 `mardm/upstream/`、`molingo/upstream/` 为对应原始仓库的核心代码快照，各自 checkpoint 请参照其
 原始仓库（[MARDM](https://github.com/neu-vi/MARDM)，CVPR 2025 / [MoLingo](https://github.com/hynann/molingo)，
-CVPR 2026）获取，或使用 [TODO：本文重新训练/微调后的版本下载链接]。`motionlab_adapters/` 下的脚本（如
+CVPR 2026）获取。本文在 CUSTOM138 上重训的版本**不随本仓库发布**：论文正文当前未把 MARDM /
+MoLingo 列为实测对比基线，因而没有为它们冻结官方 checkpoint，详见 [`CHECKPOINTS.md`](CHECKPOINTS.md)
+的 "Coverage note"。若要跑通步骤 6，需自行用 `motionlab/configs/` 下的配置重训。
+`motionlab_adapters/` 下的脚本（如
 `export_mardm_testset_eval_npz.py`、`infer_mardm_freetext_chain_batch.py`）负责把各自生成结果
 转换为统一的 rotroot135 NPZ 格式，之后走与 motionlab 相同的评测入口（步骤 7）。
 
@@ -176,8 +185,9 @@ MMDist/R@ 走 event138_eval_pkg/eval138_bundle，保证跨模型可比。
   索引了本仓库附带的查看器、mesh 渲染器、对比 bundle 构建器与片段拼接脚本。
 - **EXP2 链式生成流程图解**：[`motionlab/docs/freetext_chain_generation.md`](motionlab/docs/freetext_chain_generation.md)
   详细说明长文本 → event 规划 → 逐 chunk 链式生成 → 拼接的完整数据流。
-- **为什么是 CUSTOM138 而不是 MotionLab 原版特征**：[`motionlab/CUSTOM138_MIGRATION.md`](motionlab/CUSTOM138_MIGRATION.md)
-  说明本文未使用 MotionLab 原始数据管线与评测栈的原因，以及 138D/242D 两条特征轨道的取舍。
+- **为什么是 CUSTOM138 而不是 MotionLab 原版特征**：[`motionlab/CUSTOM138_RATIONALE.md`](motionlab/CUSTOM138_RATIONALE.md)
+  给出 138D 逐帧特征的确切布局及其推导位置，说明本文未使用 MotionLab 原始数据管线与评测栈的原因，
+  并描述端到端实际训练的内容（文本编码器、denoiser、flow 调度器与损失）以及 dataloader 的 batch 契约。
 
 ## 实验结果
 
@@ -185,8 +195,12 @@ MMDist/R@ 走 event138_eval_pkg/eval138_bundle，保证跨模型可比。
 
 ## 已知限制
 
-- checkpoint 已可下载（见 [`CHECKPOINTS.md`](CHECKPOINTS.md)），但数据资产（CUSTOM138 特征缓存、event 缓存、CLIP 文本 bank）的下载链接仍待补充，见 [`datasets/README.md`](datasets/README.md) 中的 `[TODO]`；在此之前，步骤 3-6 需要
-  自行准备等价数据/checkpoint 才能跑通。
+- 两个运动特征缓存（`single_motion/`、`single_motionnew/`，合计约 122GB）不随本仓库分发，也无法
+  分发：它们是源自 AMASS 的 SMPL 运动数据，HumanML3D 官方同样因该分发条款而不提供运动数据。
+  需要在本地重新生成，且两段转换中只有第二段以可运行脚本的形式发布——第一段依赖 AMASS 下载与
+  我们无权再分发的 SMPL 模型文件。详见 [`datasets/README.md`](datasets/README.md) 的
+  "重新生成两个运动缓存"一节。步骤 3-6 所需的其余内容——checkpoint、event cache、CLIP 文本
+  bank、动作/事件字典——均可直接下载。
 - Judge 模型的两阶段训练代码不在本仓库（作者后续单独提供），本仓库只提供其正式 checkpoint 与
   应用侧推理代码；同理 RootMotionPredictorV3、时长分配器、两个传统 evaluator、单腿侧别 head 均
   只提供应用侧代码，训练脚本见 [`TRAINING_COMMANDS.md`](TRAINING_COMMANDS.md) §3 的说明。

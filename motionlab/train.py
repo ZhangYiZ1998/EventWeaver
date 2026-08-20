@@ -142,7 +142,7 @@ def main(cfg,logger):
     """Construct DataModule, model, callbacks, and execute training.
 
     Args:
-        cfg: Fully merged OmegaConf. CUSTOM138/242 factories update
+        cfg: Fully merged OmegaConf. The CUSTOM138 factories update
             ``DATASET.NFEATS``/``NJOINTS`` before model construction. Resume
             mode expects ``TRAIN.PRETRAINED`` to hold the resolved Lightning
             checkpoint path.

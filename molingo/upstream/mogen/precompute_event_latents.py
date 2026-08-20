@@ -32,8 +32,8 @@ from tqdm import tqdm
 
 # ── workspace paths ──────────────────────────────────────────────────────────
 REPO_DIR      = Path(__file__).resolve().parent.parent   # molingo/upstream/
-# WS 默认值动态锚定到 REPO_DIR 的上2级（paper_code_release/），而不是写死作者
-# 本人集群上的旧路径。
+# The WS default is anchored dynamically two levels above REPO_DIR (the repository
+# root) rather than hardcoding an absolute path from the machine it was developed on.
 WS            = os.environ.get("CUSTOM138_WS", str(REPO_DIR.parent.parent))
 MOTIONLAB_DIR = Path(WS) / "motionlab"
 DATASETS_DIR  = Path(WS) / "datasets"
