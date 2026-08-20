@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Motion Viewer</title>
+<!--
+  The single interactive page of the qualitative toolkit, served by
+  tools/view_motion.py. It absorbs five earlier viewers:
+
+    tools/view_motion_bank.py                    sidebar, sample metadata, playback
+    .../tools/serve_smpl_mesh_viewer.py          mesh stage, shot composer, spread
+    .../tools/serve_rotroot135_compare.py        several banks, one checkbox each
+    .../tools/serve_qualitative_npz_picker.py    key intersection, event metadata
+    motionlab/viz_edit_results.py                EXP4 edit pairs (server side)
+
+  Every control id from the mesh viewer is kept verbatim so the two pages can be
+  diffed, and the composite rule below is the same one tools/render_motion.py
+  reproduces offline. Do not rename an id without changing both.
+-->
+<style>
+:root{--ink:#1e211b;--muted:#6f7568;--line:#c7c7c7;--panel:rgba(238,238,238,.88);--accent:#c94d37;--paper:#fffdf8}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;height:100vh;overflow:hidden;color:var(--ink);font-family:Georgia,"Times New Roman",serif;background:#d7d7d7}
+.app{height:100vh;display:grid;grid-template-columns:340px minmax(0,1fr);gap:10px;padding:10px}
+.sidebar{min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.brand{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.brand h1{margin:0;font-size:22px;letter-spacing:-.02em}
+.brand .sub{margin-top:6px;color:var(--muted);font-size:11px;line-height:1.4;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
+.filters{padding:10px 12px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:6px;align-items:center}
+input,select,button{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--paper);color:var(--ink)}
+input[type=text],input[type=search]{width:100%}
+select{width:100%}
+button{cursor:pointer}
+.primary{background:var(--ink);color:#fff7df;border-color:var(--ink)}
+.metaBar{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.list{overflow:auto;padding:8px;display:grid;gap:6px;align-content:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px 9px;background:var(--paper);cursor:pointer}
+.card.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cardTop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.verb{font-weight:900;color:var(--accent);font-size:13px}
+.tlen{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--muted)}
+.key{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;overflow-wrap:anywhere;margin-top:3px}
+.cardText{margin-top:5px;font-size:12px;line-height:1.3}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.badge{font-size:10px;border-radius:999px;padding:1px 6px;border:1px solid var(--line);font-family:ui-monospace,Menlo,Consolas,monospace}
+.badge.on{color:#fff}
+.badge.off{color:var(--muted);opacity:.55;text-decoration:line-through}
+.main{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+.bar,.bottom{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.title{font-size:18px;font-weight:900;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.middle{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:8px}
+#stage{position:relative;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#d2d2d2}
+#canvas{display:block;width:100%;height:100%}
+.captionOverlay{position:absolute;left:12px;top:12px;z-index:4;max-width:min(720px,calc(100% - 24px));background:rgba(255,253,247,.82);border:1px solid rgba(80,70,55,.22);border-radius:12px;padding:7px 11px;font-size:14px;font-weight:900;line-height:1.28;pointer-events:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:900;color:var(--muted);background:rgba(255,252,244,.72);z-index:5;text-align:center;padding:20px}
+.shotPanel{min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px;display:grid;grid-template-rows:auto auto 1fr;gap:8px;overflow:hidden}
+.panelTitle{font-weight:900;font-size:15px}
+.previewBox{border:1px solid var(--line);background:#d2d2d2;border-radius:9px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center}
+.previewBox img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs{min-height:0;overflow:auto;display:grid;gap:7px;align-content:start}
+.thumb{position:relative;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#ddd;cursor:pointer}
+.thumb.active{outline:3px solid var(--accent)}
+.thumb img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.thumbMeta{position:absolute;left:5px;bottom:5px;background:rgba(30,30,30,.68);color:#fff;border-radius:999px;padding:2px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px}
+.thumbDel{position:absolute;right:5px;top:5px;border:0;border-radius:999px;background:rgba(255,255,255,.86);color:#222;font-weight:900;cursor:pointer;width:22px;height:22px;line-height:20px;padding:0}
+.pill{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 10px;font-weight:900;color:var(--ink);cursor:pointer;font-size:12px}
+.pill.active{background:var(--accent);color:#fff;border-color:transparent}
+.pill[disabled]{opacity:.45;cursor:not-allowed}
+.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.controls input[type=range]{min-width:200px;flex:1}
+.bottom{display:grid;gap:8px}
+.hint{font-size:11px;color:var(--muted)}
+label{font-size:12px;color:var(--muted);font-weight:900}
+input[type=number]{width:58px;border-radius:999px;padding:5px 8px}
+input[type=color]{width:34px;height:30px;border-radius:999px;background:var(--paper);padding:2px;cursor:pointer}
+.swatch{width:24px;height:24px;border-radius:999px;border:2px solid rgba(30,33,27,.14);cursor:pointer;padding:0}
+.shotList{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.shot{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:3px 7px}
+.shot.empty{color:var(--muted);font-family:inherit}
+.trackRow{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:var(--paper);font-size:12px}
+.trackRow input[type=checkbox]{width:auto;margin:0}
+.trackRow.absent{opacity:.42}
+@media(max-width:1150px){.middle{grid-template-columns:minmax(0,1fr) 210px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1 id="pageTitle">Motion Viewer</h1>
+      <div class="sub" id="dataPath">loading...</div>
+    </div>
+    <div class="filters">
+      <div class="row"><input id="search" type="search" placeholder="Search key or text, then Enter"/></div>
+      <div class="row">
+        <select id="verb"></select>
+        <select id="sort">
+          <option value="key">key</option>
+          <option value="length_desc">longest first</option>
+          <option value="length_asc">shortest first</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="trackRow"><input id="intersect" type="checkbox"/> shared keys only</label>
+      </div>
+      <div class="row">
+        <button id="prevBtn">Prev</button>
+        <button id="nextBtn">Next</button>
+        <button id="randomBtn" class="primary">Random</button>
+      </div>
+      <div class="metaBar"><span id="countLabel">0 samples</span><span id="pageLabel">0-0</span></div>
+    </div>
+    <div class="list" id="list"><div class="hint" style="padding:20px;text-align:center">Loading...</div></div>
+  </aside>
+
+  <main class="main">
+    <div class="bar">
+      <div>
+        <div class="title" id="title">Motion Viewer</div>
+        <div class="meta" id="meta">loading metadata...</div>
+      </div>
+      <div class="controls">
+        <button class="pill" id="meshBtn" onclick="toggleMesh()">Mesh</button>
+        <button class="pill active" id="skelBtn" onclick="toggleSkeleton()">Skeleton</button>
+        <button class="pill active" id="floorBtn" onclick="toggleFloor()">Floor</button>
+        <label>Color <input id="colorPick" type="color" value="#f15f6b" oninput="setBodyColor(this.value)"/></label>
+        <button class="swatch" style="background:#d89a16" onclick="setBodyColor('#d89a16')" title="gold"></button>
+        <button class="swatch" style="background:#00b894" onclick="setBodyColor('#00b894')" title="teal"></button>
+        <button class="swatch" style="background:#77c6a3" onclick="setBodyColor('#77c6a3')" title="mint"></button>
+        <button class="swatch" style="background:#f15f6b" onclick="setBodyColor('#f15f6b')" title="coral"></button>
+        <button class="pill" onclick="resetCamera()">Reset camera</button>
+      </div>
+    </div>
+
+    <div class="middle">
+      <div id="stage">
+        <canvas id="canvas"></canvas>
+        <div class="captionOverlay" id="captionOverlay"></div>
+        <div class="loading" id="loading">select a sample</div>
+      </div>
+      <aside class="shotPanel">
+        <div>
+          <div class="panelTitle">Shot Composer</div>
+          <div class="hint">Preview updates after each shot, colour change or camera move.</div>
+        </div>
+        <div class="previewBox" id="comboPreview">no composite preview</div>
+        <div class="thumbs" id="thumbs"><div class="hint">No frames captured yet.</div></div>
+      </aside>
+    </div>
+
+    <div class="bottom">
+      <div class="controls" id="bankToggles"></div>
+      <div class="controls">
+        <button class="pill" id="playBtn" onclick="togglePlay()">Pause</button>
+        <label>frame <span id="frameText">0/0</span></label>
+        <input id="frame" type="range" min="0" max="0" value="0" oninput="seekFrame()"/>
+        <label>fps <input id="fps" type="number" min="1" max="90" value="30"/></label>
+        <label>Color <input id="colorPickBottom" type="color" value="#f15f6b" oninput="setBodyColor(this.value)"/></label>
+        <button class="swatch" style="background:#d89a16" onclick="setBodyColor('#d89a16')" title="gold"></button>
+        <button class="swatch" style="background:#00b894" onclick="setBodyColor('#00b894')" title="teal"></button>
+        <button class="swatch" style="background:#77c6a3" onclick="setBodyColor('#77c6a3')" title="mint"></button>
+        <button class="swatch" style="background:#f15f6b" onclick="setBodyColor('#f15f6b')" title="coral"></button>
+        <button class="swatch" style="background:#4f78ff" onclick="setBodyColor('#4f78ff')" title="blue"></button>
+      </div>
+      <div class="controls">
+        <label><input id="spreadShots" type="checkbox" checked onchange="refreshCompositeLayout()"/> Spread</label>
+        <label>Gap <input id="spreadGap" type="number" min="0" max="3" step="0.05" value="0.42" onchange="refreshCompositeLayout()"/></label>
+        <label>Axis <select id="spreadAxis" style="width:auto" onchange="refreshCompositeLayout()"><option value="x">X</option><option value="z">Z</option></select></label>
+        <button class="pill" onclick="addSnapshot()">Shot frame</button>
+        <button class="pill" onclick="undoSnapshot()">Undo</button>
+        <button class="pill" onclick="clearSnapshots()">Clear</button>
+        <button class="pill active" onclick="window.composeSnapshots(true)">Compose PNG</button>
+        <button class="pill" id="liveBtn" onclick="window.exitComposite()" style="display:none">Back to live</button>
+        <div class="shotList" id="shotList"><span class="shot empty">no shots</span></div>
+      </div>
+      <div class="hint">Mouse: drag rotate, wheel zoom, right-drag pan. Keys: space play/pause, arrows step, C shot, P compose.</div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
+
+// -- state -------------------------------------------------------------------
+const el = id => document.getElementById(id);
+const state = {
+  info: null, rows: [], total: 0, offset: 0, limit: 80,
+  sample: null, tracks: [], chains: [], frame: 0, maxFrames: 0,
+  playing: false, lastTs: 0, accum: 0,
+  showMesh: false, showSkeleton: true, showFloor: true,
+  activeTrack: null, meshRequested: false
+};
+let scene, camera, renderer, controls, floorMesh, compositeGroup = null;
+let snapshots = [], previewTimer = null, sceneReady = false;
+let bodyColor = new THREE.Color(0xf15f6b);
+let bounds = {min:[-1,0,-1], max:[1,2,1], center:[0,1,0], extent:[2,2,2]};
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path){ const r = await fetch(path); const j = await r.json().catch(()=>({error:'bad JSON'})); if(!r.ok) throw new Error(j.error || ('HTTP '+r.status)); return j; }
+async function fetchArray(url, Type){ const r = await fetch(url); if(!r.ok) throw new Error(await r.text()); return new Type(await r.arrayBuffer()); }
+
+// -- sidebar -----------------------------------------------------------------
+async function loadList(){
+  const qs = new URLSearchParams({
+    offset: state.offset, limit: state.limit, verb: el('verb').value,
+    q: el('search').value, sort: el('sort').value,
+    intersect: el('intersect').checked ? '1' : '0'
+  });
+  const data = await api('/api/list?' + qs);
+  state.rows = data.rows; state.total = data.total;
+  const verbSel = el('verb');
+  if(verbSel.dataset.filled !== '1'){
+    verbSel.innerHTML = '<option value="">all verbs (' + data.all_count + ')</option>' +
+      data.verbs.map(v => `<option value="${esc(v.verb)}">${esc(v.verb)}</option>`).join('');
+    verbSel.dataset.filled = '1';
+  }
+  el('countLabel').textContent = `${data.total} / ${data.all_count}`;
+  el('pageLabel').textContent = data.total ? `${data.offset+1}-${Math.min(data.offset+data.limit, data.total)}` : '0-0';
+  renderList();
+}
+
+function renderList(){
+  const box = el('list');
+  if(!state.rows.length){ box.innerHTML = '<div class="hint" style="padding:20px;text-align:center">No matches</div>'; return; }
+  const trackColor = {};
+  (state.info.tracks || []).forEach(t => trackColor[t.name] = t.color);
+  box.innerHTML = state.rows.map(r => {
+    const badges = (state.info.tracks || []).map(t => {
+      const on = (r.banks || []).includes(t.name);
+      const style = on ? `background:${t.color};border-color:${t.color}` : '';
+      return `<span class="badge ${on?'on':'off'}" style="${style}">${esc(t.name)}</span>`;
+    }).join('');
+    return `<div class="card ${state.sample && state.sample.key === r.key ? 'active' : ''}" data-key="${esc(r.key)}">
+      <div class="cardTop"><span class="verb">${esc(r.verb || r.name || r.key)}</span><span class="tlen">T ${r.T}</span></div>
+      <div class="key">${esc(r.key)}</div>
+      ${r.text ? `<div class="cardText">${esc(r.text)}</div>` : ''}
+      <div class="badges">${badges}</div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.card').forEach(c => c.onclick = () => loadSample(c.dataset.key));
+}
+
+// -- sample ------------------------------------------------------------------
+async function loadSample(key){
+  el('loading').style.display = 'grid';
+  el('loading').textContent = 'loading ' + key + ' ...';
+  window.exitComposite(false);
+  const data = await api('/api/sample?key=' + encodeURIComponent(key));
+  state.sample = data;
+  state.chains = data.chains;
+  const previous = {};
+  state.tracks.forEach(t => previous[t.name] = t.visible);
+  state.tracks = data.tracks.map(t => ({
+    name: t.name, label: t.label, color: t.color, present: t.present,
+    joints: t.joints, T: t.T, a_start: t.a_start, a_end: t.a_end,
+    visible: t.present && (previous[t.name] === undefined ? true : previous[t.name]),
+    group: null, skel: null, mesh: null, meshMeta: null, meshVerts: null, meshFaces: null,
+    meshJoints: null, meshLoading: false
+  }));
+  state.activeTrack = (state.tracks.find(t => t.visible) || state.tracks[0] || {}).name || null;
+  state.maxFrames = Math.max(1, ...state.tracks.filter(t => t.present).map(t => t.T));
+  state.frame = 0;
+  el('frame').max = Math.max(0, state.maxFrames - 1);
+  el('frame').value = 0;
+
+  const row = data.row || {};
+  el('title').textContent = row.verb ? `${row.verb} / ${row.name || row.key}` : (row.name || data.key);
+  el('meta').textContent = `${data.key} | T ${state.maxFrames} | tracks ${state.tracks.filter(t=>t.present).length}/${state.tracks.length}`
+    + (row.caption_orig ? ` | ${row.caption_orig}` : '');
+  const caption = data.text || row.caption_edit || '';
+  el('captionOverlay').textContent = caption;
+  el('captionOverlay').style.display = caption ? 'block' : 'none';
+  el('playBtn').textContent = 'Pause';
+  state.playing = true;
+
+  buildTrackToggles();
+  rebuildScene();
+  renderList();
+  if(state.showMesh) await ensureMeshes();
+  el('loading').style.display = 'none';
+}
+
+function buildTrackToggles(){
+  el('bankToggles').innerHTML = state.tracks.map(t => `
+    <label class="trackRow ${t.present ? '' : 'absent'}" title="${esc(t.label)}">
+      <input type="checkbox" data-track="${esc(t.name)}" ${t.visible ? 'checked' : ''} ${t.present ? '' : 'disabled'}/>
+      <input type="color" data-trackcolor="${esc(t.name)}" value="${t.color}"/>
+      <span>${esc(t.label)}${t.present ? '' : ' (absent)'}</span>
+    </label>`).join('');
+  el('bankToggles').querySelectorAll('input[data-track]').forEach(cb => {
+    cb.onchange = async () => {
+      const track = state.tracks.find(t => t.name === cb.dataset.track);
+      track.visible = cb.checked;
+      if(track.visible) state.activeTrack = track.name;
+      if(track.group) track.group.visible = track.visible;
+      applyTrackLayout();
+      if(state.showMesh && track.visible) await ensureMeshes();
+      scheduleCompositePreview();
+    };
+  });
+  el('bankToggles').querySelectorAll('input[data-trackcolor]').forEach(picker => {
+    picker.oninput = () => {
+      const track = state.tracks.find(t => t.name === picker.dataset.trackcolor);
+      track.color = picker.value;
+      state.activeTrack = track.name;
+      applyTrackColor(track);
+      syncColorInputs(track.color);
+      if(compositeGroup) window.composeSnapshots(false); else scheduleCompositePreview();
+    };
+  });
+}
+
+// -- three.js scene ----------------------------------------------------------
+function initScene(){
+  const canvas = el('canvas');
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0xd2d2d2, 1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xd2d2d2);
+  camera = new THREE.PerspectiveCamera(42, 1, 0.01, 100);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.addEventListener('change', () => scheduleCompositePreview());
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8f8f, 1.75));
+  const key = new THREE.DirectionalLight(0xffffff, 2.8);
+  key.position.set(-3.5, 5.0, 4.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.near = 0.1; key.shadow.camera.far = 20;
+  key.shadow.camera.left = -5; key.shadow.camera.right = 5;
+  key.shadow.camera.top = 5; key.shadow.camera.bottom = -5;
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, .85);
+  fill.position.set(4, 2.2, -3);
+  scene.add(fill);
+
+  const floorGeom = new THREE.PlaneGeometry(12, 12);
+  floorMesh = new THREE.Mesh(floorGeom, new THREE.MeshStandardMaterial({color:0x8f8f8f, roughness:.92, metalness:0}));
+  floorMesh.rotation.x = -Math.PI / 2;
+  floorMesh.receiveShadow = true;
+  scene.add(floorMesh);
+
+  sceneReady = true;
+  resize();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(loop);
+}
+
+function makeSkeletonGroup(track){
+  const group = new THREE.Group();
+  const color = new THREE.Color(track.color);
+  for(const chain of state.chains){
+    for(let i = 0; i < chain.length - 1; i++){
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+      const line = new THREE.Line(geom, new THREE.LineBasicMaterial({color: color.clone()}));
+      line.userData = {a: chain[i], b: chain[i+1]};
+      group.add(line);
+    }
+  }
+  const sphereGeom = new THREE.SphereGeometry(0.022, 12, 8);
+  const jointMat = new THREE.MeshStandardMaterial({color: color.clone(), roughness:.6, metalness:0});
+  for(let j = 0; j < 22; j++){
+    const s = new THREE.Mesh(sphereGeom, jointMat);
+    s.userData = {jid: j};
+    s.castShadow = true;
+    group.add(s);
+  }
+  return group;
+}
+
+/** Shift every track by the same amount so the lowest joint of the sample sits
+ *  on the floor. Per-track normalization would hide real height differences
+ *  between banks, which is the whole point of putting them on one stage. */
+function computeFloorShift(){
+  let minY = Infinity;
+  for(const t of state.tracks){
+    if(!t.present || !t.joints) continue;
+    for(const frame of t.joints) for(const p of frame) if(p[1] < minY) minY = p[1];
+  }
+  return Number.isFinite(minY) ? -minY : 0;
+}
+
+function rebuildScene(){
+  if(!sceneReady) initScene();
+  for(const t of state.tracks){
+    if(t.group){ scene.remove(t.group); disposeObject(t.group); t.group = null; }
+  }
+  const shift = computeFloorShift();
+  state.floorShift = shift;
+  for(const t of state.tracks){
+    if(!t.present) continue;
+    t.group = new THREE.Group();
+    t.skel = makeSkeletonGroup(t);
+    t.skel.visible = state.showSkeleton;
+    t.group.add(t.skel);
+    t.group.position.y = shift;
+    t.group.visible = t.visible;
+    scene.add(t.group);
+  }
+  recomputeBounds();
+  applyTrackLayout();
+  updateFrame();
+  resetCamera();
+}
+
+function recomputeBounds(){
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  const shift = state.floorShift || 0;
+  for(const t of state.tracks){
+    if(!t.present || !t.visible || !t.joints) continue;
+    const ty = t.meshJoints ? 0 : shift;
+    for(const frame of t.joints) for(const p of frame){
+      const v = [p[0], p[1] + ty, p[2]];
+      for(let k = 0; k < 3; k++){ if(v[k] < lo[k]) lo[k] = v[k]; if(v[k] > hi[k]) hi[k] = v[k]; }
+    }
+  }
+  if(!Number.isFinite(lo[0])){ lo.splice(0,3,-1,0,-1); hi.splice(0,3,1,2,1); }
+  bounds = {
+    min: lo, max: hi,
+    center: [0,1,2].map(k => (lo[k] + hi[k]) / 2),
+    extent: [0,1,2].map(k => Math.max(hi[k] - lo[k], 1e-4))
+  };
+  const floorSize = Math.max(3.2, bounds.extent[0], bounds.extent[2]) * 1.9;
+  floorMesh.geometry.dispose();
+  floorMesh.geometry = new THREE.PlaneGeometry(floorSize, floorSize);
+  floorMesh.position.set(bounds.center[0], -0.018, bounds.center[2]);
+  floorMesh.visible = state.showFloor;
+}
+
+/** Bank spacing: the Spread/Gap/Axis controls place visible tracks side by side
+ *  on the stage, using the same centred offset rule the shot composer uses. */
+function trackOffsets(){
+  const opt = getSpreadOptions();
+  const visible = state.tracks.filter(t => t.present && t.visible);
+  const offsets = new Map();
+  if(!opt.enabled || opt.gap <= 0 || visible.length < 2){
+    visible.forEach(t => offsets.set(t.name, 0));
+    return offsets;
+  }
+  const center = (visible.length - 1) / 2;
+  visible.forEach((t, i) => offsets.set(t.name, (i - center) * opt.gap));
+  return offsets;
+}
+
+function applyTrackLayout(){
+  const offsets = trackOffsets();
+  const axis = getSpreadOptions().axis;
+  for(const t of state.tracks){
+    if(!t.group) continue;
+    t.group.visible = t.visible;
+    const d = offsets.get(t.name) || 0;
+    t.group.position.x = axis === 'z' ? 0 : d;
+    t.group.position.z = axis === 'z' ? d : 0;
+    t.group.position.y = trackYShift(t);
+  }
+  recomputeBounds();
+}
+
+function applyTrackColor(track){
+  if(!track.group) return;
+  const color = new THREE.Color(track.color);
+  track.group.traverse(child => { if(child.material && child.material.color) child.material.color.copy(color); });
+  if(track.mesh) track.mesh.material.color.copy(color);
+}
+
+function frameIndex(track){ return Math.min(state.frame, Math.max(0, track.T - 1)); }
+
+/** Vertical offset of one track. Mesh buffers are floor-normalized server side
+ *  (MeshViewerData shifts min y to zero), so a meshed track needs no shift;
+ *  a skeleton-only track uses the shared per-sample shift. */
+function trackYShift(track){ return track.meshJoints ? 0 : (state.floorShift || 0); }
+
+/** Joint position [x,y,z] of one track at one frame, from the SMPL joints when
+ *  the mesh is loaded and from the model-free reconstruction otherwise. */
+function jointAt(track, frame, jid){
+  if(track.meshJoints && track.meshMeta){
+    const f = Math.min(frame, track.meshMeta.frames - 1);
+    const base = (f * track.meshMeta.joint_count + jid) * 3;
+    return [track.meshJoints[base], track.meshJoints[base+1], track.meshJoints[base+2]];
+  }
+  return track.joints[Math.min(frame, track.T - 1)][jid];
+}
+
+function updateFrame(){
+  if(compositeGroup) return;
+  state.frame = Math.max(0, Math.min(state.frame, Math.max(0, state.maxFrames - 1)));
+  for(const t of state.tracks){
+    if(!t.group || !t.joints) continue;
+    const f = frameIndex(t);
+    for(const child of t.skel.children){
+      if(child.isLine){
+        const arr = child.geometry.attributes.position.array;
+        const a = jointAt(t, f, child.userData.a), b = jointAt(t, f, child.userData.b);
+        arr[0]=a[0]; arr[1]=a[1]; arr[2]=a[2]; arr[3]=b[0]; arr[4]=b[1]; arr[5]=b[2];
+        child.geometry.attributes.position.needsUpdate = true;
+      }else if(child.isMesh){
+        const p = jointAt(t, f, child.userData.jid);
+        child.position.set(p[0], p[1], p[2]);
+      }
+    }
+    if(t.mesh && t.meshMeta){
+      const V = t.meshMeta.vertex_count;
+      const mf = Math.min(f, t.meshMeta.frames - 1);
+      t.mesh.geometry.attributes.position.array.set(t.meshVerts.subarray(mf*V*3, (mf+1)*V*3));
+      t.mesh.geometry.attributes.position.needsUpdate = true;
+      t.mesh.geometry.computeVertexNormals();
+    }
+  }
+  el('frame').value = state.frame;
+  el('frameText').textContent = `${state.frame+1}/${state.maxFrames}`;
+}
+
+function loop(ts){
+  if(state.playing && state.maxFrames > 1){
+    if(!state.lastTs) state.lastTs = ts;
+    state.accum += ts - state.lastTs;
+    const step = 1000 / Math.max(1, Math.min(90, Number(el('fps').value) || 30));
+    while(state.accum >= step){ state.frame = (state.frame + 1) % state.maxFrames; updateFrame(); state.accum -= step; }
+    state.lastTs = ts;
+  } else { state.lastTs = ts; }
+  if(controls) controls.update();
+  if(renderer) renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+function resize(){
+  const stage = el('stage'), w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+}
+
+window.resetCamera = function(){
+  if(!camera) return;
+  const c = bounds.center, e = bounds.extent;
+  const radius = Math.max(e[0], e[1], e[2], 1.0);
+  const dist = radius * 2.2 + 1.2;
+  controls.minDistance = Math.max(0.35, radius * 0.22);
+  controls.maxDistance = Math.max(5.0, radius * 7.0 + 3.0);
+  camera.near = 0.005;
+  camera.far = Math.max(100, controls.maxDistance * 6);
+  camera.updateProjectionMatrix();
+  camera.position.set(c[0] - dist*.9, c[1] + Math.max(e[1],1)*.35, c[2] - dist*.9);
+  controls.target.set(c[0], c[1], c[2]);
+  controls.update();
+};
+
+// -- mesh --------------------------------------------------------------------
+async function ensureMeshes(){
+  if(!state.info.mesh_available || !state.sample) return;
+  for(const t of state.tracks){
+    if(!t.present || !t.visible || t.mesh || t.meshLoading) continue;
+    t.meshLoading = true;
+    el('loading').style.display = 'grid';
+    el('loading').textContent = `computing SMPL-X mesh for ${t.label} ...`;
+    try{
+      const qs = `key=${encodeURIComponent(state.sample.key)}&track=${encodeURIComponent(t.name)}`;
+      const meta = await api('/api/mesh?' + qs);
+      const verts = await fetchArray('/api/mesh/vertices.bin?' + qs, Float32Array);
+      const faces = await fetchArray('/api/mesh/faces.bin?' + qs, Uint32Array);
+      // The SMPL joints come with the mesh so the skeleton overlay is driven by
+      // the same forward kinematics as the surface. Driving it from the
+      // model-free /api/sample joints instead would offset the stick figure
+      // from the body by the SMPL pelvis rest offset (~0.35 m in y).
+      const mjoints = await fetchArray('/api/mesh/joints.bin?' + qs, Float32Array);
+      t.meshMeta = meta; t.meshVerts = verts; t.meshFaces = faces; t.meshJoints = mjoints;
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(meta.vertex_count*3), 3));
+      geom.setIndex(new THREE.BufferAttribute(faces, 1));
+      const mat = new THREE.MeshStandardMaterial({color: new THREE.Color(t.color), roughness:.72, metalness:0, side:THREE.DoubleSide});
+      t.mesh = new THREE.Mesh(geom, mat);
+      t.mesh.castShadow = true;
+      t.mesh.visible = state.showMesh;
+      t.group.add(t.mesh);
+      // Mesh buffers arrive already floor-normalized, so this track stops using
+      // the shared skeleton floor shift.
+      t.group.position.y = trackYShift(t);
+    }catch(err){
+      reportMeshFailure(err.message || String(err));
+      state.showMesh = false;
+      el('meshBtn').classList.remove('active');
+    }finally{
+      t.meshLoading = false;
+    }
+  }
+  el('loading').style.display = 'none';
+  updateFrame();
+}
+
+function reportMeshFailure(message){
+  el('meta').textContent = 'mesh unavailable: ' + message;
+  el('loading').style.display = 'none';
+}
+
+// -- toggles -----------------------------------------------------------------
+window.toggleMesh = async function(){
+  if(!state.info.mesh_available){ reportMeshFailure(state.info.mesh_reason); return; }
+  state.showMesh = !state.showMesh;
+  el('meshBtn').classList.toggle('active', state.showMesh);
+  if(state.showMesh) await ensureMeshes();
+  for(const t of state.tracks) if(t.mesh) t.mesh.visible = state.showMesh;
+};
+window.toggleSkeleton = function(){
+  state.showSkeleton = !state.showSkeleton;
+  el('skelBtn').classList.toggle('active', state.showSkeleton);
+  for(const t of state.tracks) if(t.skel) t.skel.visible = state.showSkeleton;
+};
+window.toggleFloor = function(){
+  state.showFloor = !state.showFloor;
+  floorMesh.visible = state.showFloor;
+  el('floorBtn').classList.toggle('active', state.showFloor);
+};
+function syncColorInputs(hex){
+  if(el('colorPick')) el('colorPick').value = hex;
+  if(el('colorPickBottom')) el('colorPickBottom').value = hex;
+}
+window.setBodyColor = function(hex){
+  bodyColor.set(hex);
+  const current = '#' + bodyColor.getHexString();
+  syncColorInputs(current);
+  const track = state.tracks.find(t => t.name === state.activeTrack) || state.tracks.find(t => t.visible);
+  if(track){
+    track.color = current;
+    applyTrackColor(track);
+    const picker = el('bankToggles').querySelector(`input[data-trackcolor="${track.name}"]`);
+    if(picker) picker.value = current;
+  }
+  if(compositeGroup) window.composeSnapshots(false);
+};
+window.togglePlay = function(){ window.exitComposite(false); setPlaying(!state.playing); };
+window.seekFrame = function(){ window.exitComposite(false); state.frame = Number(el('frame').value) || 0; updateFrame(); };
+function setPlaying(v){ state.playing = !!v; el('playBtn').textContent = state.playing ? 'Pause' : 'Play'; }
+
+// -- shot composer -----------------------------------------------------------
+// The composition rule below is a contract: tools/render_motion.py reproduces it
+// offline (lighten 0.78*(1-t), opacity 0.56+0.40*t, centred spread offsets), and
+// tools/README.md documents it. Change both or neither.
+function getSpreadOptions(){
+  return {
+    enabled: !!(el('spreadShots') && el('spreadShots').checked),
+    gap: Math.max(0, Number(el('spreadGap')?.value) || 0),
+    axis: (el('spreadAxis')?.value || 'x')
+  };
+}
+function lighten(color, amount){ return color.clone().lerp(new THREE.Color(0xffffff), Math.max(0, Math.min(1, amount))); }
+function disposeObject(obj){
+  obj.traverse(child => {
+    if(child.geometry) child.geometry.dispose();
+    if(child.material){
+      if(Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+      else child.material.dispose();
+    }
+  });
+}
+function getSnapshotSpreadOffsets(){
+  const opt = getSpreadOptions();
+  const offsets = new Map();
+  if(!opt.enabled || !snapshots.length || opt.gap <= 0) return offsets;
+  const ordered = snapshots.map((s, i) => ({...s, order:i})).sort((a,b) => a.frame - b.frame || a.order - b.order);
+  const center = (ordered.length - 1) / 2;
+  ordered.forEach((s, idx) => offsets.set(s.order, (idx - center) * opt.gap));
+  return offsets;
+}
+function makeFrameGeometry(track, frameIdx){
+  const geom = new THREE.BufferGeometry();
+  if(track.mesh && track.meshMeta){
+    const V = track.meshMeta.vertex_count;
+    const f = Math.min(frameIdx, track.meshMeta.frames - 1);
+    geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(track.meshVerts.subarray(f*V*3, (f+1)*V*3)), 3));
+    geom.setIndex(new THREE.BufferAttribute(track.meshFaces, 1));
+    geom.computeVertexNormals();
+    return {geom, kind:'mesh'};
+  }
+  // Skeleton fallback: capsule-free stick figure built from the chain segments,
+  // so Compose PNG works on a bank opened without any SMPL body model.
+  const positions = [];
+  for(const chain of state.chains){
+    for(let i = 0; i < chain.length - 1; i++){
+      const a = jointAt(track, frameIdx, chain[i]), b = jointAt(track, frameIdx, chain[i+1]);
+      positions.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+    }
+  }
+  geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+  return {geom, kind:'skeleton'};
+}
+function makeCompositeGroup(){
+  const group = new THREE.Group();
+  const spread = getSpreadOptions();
+  const spreadOffsets = getSnapshotSpreadOffsets();
+  const trackOffs = trackOffsets();
+  const grouped = new Map();
+  snapshots.forEach((s, i) => {
+    const key = s.color || ('#' + bodyColor.getHexString());
+    if(!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push({...s, order:i});
+  });
+  for(const shots of grouped.values()) shots.sort((a,b) => a.frame - b.frame || a.order - b.order);
+  snapshots.forEach((s, i) => {
+    const key = s.color || ('#' + bodyColor.getHexString());
+    const shots = grouped.get(key) || [s];
+    const gi = shots.findIndex(x => x.order === i);
+    const gn = shots.length;
+    const t = gn <= 1 ? 1 : Math.max(0, gi) / (gn - 1);
+    const delta = spreadOffsets.get(i) || 0;
+    for(const track of state.tracks){
+      if(!track.present || !track.visible) continue;
+      if(s.tracks && !s.tracks.includes(track.name)) continue;
+      const base = new THREE.Color(state.tracks.length > 1 ? track.color : key);
+      const color = lighten(base, 0.78 * (1 - t));
+      const built = makeFrameGeometry(track, s.frame);
+      let node;
+      if(built.kind === 'mesh'){
+        node = new THREE.Mesh(built.geom, new THREE.MeshStandardMaterial({
+          color, roughness:.72, metalness:0, side:THREE.DoubleSide,
+          transparent: gn > 1, opacity: gn > 1 ? (0.56 + 0.40*t) : 1.0, depthWrite:true
+        }));
+        node.castShadow = true;
+      }else{
+        node = new THREE.LineSegments(built.geom, new THREE.LineBasicMaterial({
+          color, transparent: gn > 1, opacity: gn > 1 ? (0.56 + 0.40*t) : 1.0
+        }));
+      }
+      node.position.y = trackYShift(track);
+      const bankDelta = trackOffs.get(track.name) || 0;
+      if(spread.axis === 'z'){ node.position.z += bankDelta + (spread.enabled ? delta : 0); }
+      else { node.position.x += bankDelta + (spread.enabled ? delta : 0); }
+      node.renderOrder = i;
+      group.add(node);
+    }
+  });
+  return group;
+}
+function setLiveVisible(v){
+  for(const t of state.tracks){ if(t.group) t.group.visible = v && t.visible; }
+}
+function captureLiveThumb(){
+  if(compositeGroup) return '';
+  controls.update();
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL('image/png');
+}
+function renderShotList(){
+  if(!snapshots.length){
+    el('shotList').innerHTML = '<span class="shot empty">no shots</span>';
+    el('thumbs').innerHTML = '<div class="hint">No frames captured yet.</div>';
+    return;
+  }
+  el('shotList').innerHTML = snapshots.map((s,i) =>
+    `<span class="shot"><span style="color:${s.color};font-weight:900">&#9679;</span> ${i+1}: ${s.frame+1}</span>`).join('');
+  el('thumbs').innerHTML = snapshots.map((s,i) => {
+    const active = s.frame === state.frame ? ' active' : '';
+    return `<div class="thumb${active}" onclick="jumpToShot(${s.frame})">
+      ${s.thumb ? `<img src="${s.thumb}" alt="frame ${s.frame+1}"/>` : ''}
+      <span class="thumbMeta"><span style="color:${s.color}">&#9679;</span> ${i+1}: frame ${s.frame+1}</span>
+      <button class="thumbDel" onclick="removeSnapshot(${i},event)">&times;</button>
+    </div>`;
+  }).join('');
+}
+function captureCompositePreview(){
+  if(!snapshots.length){ el('comboPreview').textContent = 'no composite preview'; return; }
+  let temp = null;
+  if(!compositeGroup){
+    temp = makeCompositeGroup();
+    scene.add(temp);
+    setLiveVisible(false);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  el('comboPreview').innerHTML = `<img src="${renderer.domElement.toDataURL('image/png')}" alt="composite preview"/>`;
+  if(temp){ scene.remove(temp); disposeObject(temp); setLiveVisible(true); }
+}
+function scheduleCompositePreview(){
+  if(!snapshots.length || !renderer) return;
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => captureCompositePreview(), 180);
+}
+window.refreshCompositeLayout = function(){
+  applyTrackLayout();
+  if(compositeGroup) window.composeSnapshots(false);
+  else captureCompositePreview();
+};
+window.addSnapshot = function(){
+  window.exitComposite(false);
+  setPlaying(false);
+  const active = state.tracks.find(t => t.name === state.activeTrack) || state.tracks.find(t => t.visible);
+  const color = active ? active.color : ('#' + bodyColor.getHexString());
+  const visible = state.tracks.filter(t => t.present && t.visible).map(t => t.name);
+  const existing = snapshots.find(s => s.frame === state.frame);
+  const shot = {frame: state.frame, color, tracks: visible, thumb: captureLiveThumb()};
+  if(existing && existing.color === color) existing.thumb = shot.thumb;
+  else snapshots.push(shot);
+  snapshots.sort((a,b) => a.frame - b.frame);
+  renderShotList();
+  captureCompositePreview();
+};
+window.undoSnapshot = function(){ snapshots.pop(); renderShotList(); captureCompositePreview(); };
+window.clearSnapshots = function(){ snapshots = []; renderShotList(); el('comboPreview').textContent = 'no composite preview'; };
+window.jumpToShot = function(f){ window.exitComposite(false); setPlaying(false); state.frame = Number(f) || 0; updateFrame(); renderShotList(); };
+window.removeSnapshot = function(i, event){ if(event) event.stopPropagation(); snapshots.splice(Number(i), 1); renderShotList(); captureCompositePreview(); };
+window.exitComposite = function(restoreFrame = true){
+  if(compositeGroup){ scene.remove(compositeGroup); disposeObject(compositeGroup); compositeGroup = null; }
+  setLiveVisible(true);
+  for(const t of state.tracks){
+    if(t.skel) t.skel.visible = state.showSkeleton;
+    if(t.mesh) t.mesh.visible = state.showMesh;
+  }
+  el('liveBtn').style.display = 'none';
+  if(restoreFrame) updateFrame();
+};
+function downloadCanvasPng(){
+  const safe = String((state.sample && state.sample.key) || 'motion').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 80);
+  const a = document.createElement('a');
+  a.href = renderer.domElement.toDataURL('image/png');
+  a.download = `${safe}_timelapse_${snapshots.map(s => s.frame + 1).join('-') || (state.frame + 1)}.png`;
+  a.click();
+}
+window.composeSnapshots = function(download = true){
+  if(!state.sample) return;
+  if(!snapshots.length) window.addSnapshot();
+  if(compositeGroup){ scene.remove(compositeGroup); disposeObject(compositeGroup); }
+  setPlaying(false);
+  setLiveVisible(false);
+  compositeGroup = makeCompositeGroup();
+  scene.add(compositeGroup);
+  el('liveBtn').style.display = 'inline-block';
+  controls.update();
+  renderer.render(scene, camera);
+  captureCompositePreview();
+  if(download) setTimeout(downloadCanvasPng, 60);
+};
+
+// -- wiring ------------------------------------------------------------------
+el('search').addEventListener('keydown', e => { if(e.key === 'Enter'){ state.offset = 0; loadList(); } });
+el('verb').onchange = () => { state.offset = 0; loadList(); };
+el('sort').onchange = () => { state.offset = 0; loadList(); };
+el('intersect').onchange = () => { state.offset = 0; el('verb').dataset.filled = ''; loadList(); };
+el('prevBtn').onclick = () => { state.offset = Math.max(0, state.offset - state.limit); loadList(); };
+el('nextBtn').onclick = () => { if(state.offset + state.limit < state.total){ state.offset += state.limit; loadList(); } };
+el('randomBtn').onclick = async () => {
+  const qs = new URLSearchParams({verb: el('verb').value, intersect: el('intersect').checked ? '1' : '0'});
+  const r = await api('/api/random?' + qs);
+  loadSample(r.key);
+};
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if(e.code === 'Space'){ e.preventDefault(); window.togglePlay(); }
+  else if(e.key === 'ArrowRight'){ window.exitComposite(false); setPlaying(false); state.frame++; updateFrame(); }
+  else if(e.key === 'ArrowLeft'){ window.exitComposite(false); setPlaying(false); state.frame--; updateFrame(); }
+  else if(e.key.toLowerCase() === 'c'){ window.addSnapshot(); }
+  else if(e.key.toLowerCase() === 'p'){ window.composeSnapshots(true); }
+});
+
+async function main(){
+  state.info = await api('/api/info');
+  const info = state.info;
+  el('pageTitle').textContent = info.mode === 'edit' ? 'Edit Pair Viewer' : 'Motion Viewer';
+  el('dataPath').textContent = (info.tracks || []).map(t => `${t.name}: ${t.source}`).join('\n');
+  el('intersect').checked = !!info.intersect_default;
+  el('meshBtn').disabled = !info.mesh_available;
+  el('meshBtn').title = info.mesh_available ? 'SMPL-X mesh' : info.mesh_reason;
+  el('title').textContent = info.mode === 'edit' ? 'EXP4 edit pairs' : 'Motion banks';
+  el('meta').textContent = `${info.mode} | tracks ${info.tracks.length} | joints ${info.joint_backend}`
+    + (info.mesh_available ? '' : ` | mesh off: ${info.mesh_reason}`);
+  initScene();
+  await loadList();
+  if(state.rows.length) await loadSample(state.rows[0].key);
+  else el('loading').textContent = 'no samples matched';
+}
+
+main().catch(err => {
+  el('loading').style.display = 'grid';
+  el('loading').textContent = err.stack || String(err);
+  console.error(err);
+});
+</script>
+</body>
+</html>

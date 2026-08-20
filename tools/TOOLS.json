@@ -23,6 +23,175 @@
   },
   "tools": [
     {
+      "name": "view_motion",
+      "entry": "tools/view_motion.py",
+      "summary": "Serves the one interactive viewer: many banks side by side, skeleton or SMPL-X mesh, plus EXP4 edit mode.",
+      "when_to_use": "Reach for this whenever the question is 'what does this actually look like'. It replaces five separate browser viewers: sample-by-sample browsing of one bank, several banks compared on one stage with a checkbox each, hand-picking figure samples from the keys several banks share, the SMPL-X mesh stage with its shot composer, and the EXP4 edit pairs. Use render_motion instead when you want files rather than a look.",
+      "requires_model": false,
+      "interactive": true,
+      "args": [
+        {
+          "flag": "--bank",
+          "type": "str",
+          "repeatable": true,
+          "required": false,
+          "help": "Motion bank as NAME=PATH; NAME= may be omitted for a single bank. NAME becomes the stage label and gets one visibility checkbox and one colour. Repeatable.",
+          "default": null
+        },
+        {
+          "flag": "--text-map",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "JSONL file mapping sample key or name to conditioning text, for banks that carry no ::text entries of their own.",
+          "default": ""
+        },
+        {
+          "flag": "--event-cache",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Event-cache JSON whose items supply local_text and caption for event-level keys. Defaults to the repository cache when present.",
+          "default": ""
+        },
+        {
+          "flag": "--keys-file",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Text file with one sample key per line; restricts the sidebar.",
+          "default": ""
+        },
+        {
+          "flag": "--intersect",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Show only the keys present in every bank.",
+          "default": false
+        },
+        {
+          "flag": "--smpl-model",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Neutral SMPL-X model NPZ. Needed only for mesh mode; skeleton mode runs without it. Defaults to the repository path when present.",
+          "default": ""
+        },
+        {
+          "flag": "--joint-backend",
+          "type": "choice",
+          "repeatable": false,
+          "required": false,
+          "help": "Skeleton reconstruction: 'approx' is the model-free rest-skeleton forward kinematics view_motion_bank and the edit viewers use, and it is what makes a large bank open instantly; 'smpl_fk' runs real SMPL forward kinematics and needs --smpl-model. Both place the pelvis at the stored root translation, so the two agree up to FK differences. serve_qualitative_npz_picker.py and serve_rotroot135_compare.py instead leave the SMPL pelvis rest offset in, so their joints sit a constant (0.003, -0.351, 0.012) m away from these; that offset is invisible in their own auto-fitted canvases but would misplace a figure on this page's floor.",
+          "default": "approx",
+          "choices": [
+            "approx",
+            "smpl_fk"
+          ]
+        },
+        {
+          "flag": "--device",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Torch device for mesh mode: auto, cpu, or cuda:N.",
+          "default": "auto"
+        },
+        {
+          "flag": "--batch-size",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Maximum SMPL-X forward chunk size in mesh mode.",
+          "default": 128
+        },
+        {
+          "flag": "--frame-stride",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Temporal subsampling step applied to mesh buffers.",
+          "default": 1
+        },
+        {
+          "flag": "--max-frames",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Cap on mesh frames per sample; 0 means no cap.",
+          "default": 0
+        },
+        {
+          "flag": "--pairs-json",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "EXP4 edit-pair JSON array. Passing it switches on edit mode.",
+          "default": ""
+        },
+        {
+          "flag": "--motion-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Directory of raw motion16 ground-truth .npy files (edit mode).",
+          "default": ""
+        },
+        {
+          "flag": "--ec-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Directory of generated event-chain edit results (edit mode).",
+          "default": ""
+        },
+        {
+          "flag": "--fs-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Directory of generated full-sequence edit results (edit mode).",
+          "default": ""
+        },
+        {
+          "flag": "--ctx-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Directory of generated context-conditioned edit results (edit mode).",
+          "default": ""
+        },
+        {
+          "flag": "--host",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Interface to bind. Anything other than 127.0.0.1 exposes the viewer beyond this machine and prints a warning.",
+          "default": "127.0.0.1"
+        },
+        {
+          "flag": "--port",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Port to bind; 0 selects any free port.",
+          "default": 8770
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Print exactly one JSON object on stdout describing the served page and its URL, then serve. All logging goes to stderr.",
+          "default": false
+        }
+      ],
+      "inputs": "Repeatable --bank NAME=PATH NPZ banks of float32 [T,135] rotroot135 samples; optional --text-map JSONL and --event-cache JSON for the sidebar text; optional --keys-file to restrict the sidebar. Mesh mode additionally needs --smpl-model, which is not redistributed with this repository. Edit mode takes --pairs-json plus --motion-dir ground truth and any of --fs-dir/--ec-dir/--ctx-dir generated results.",
+      "outputs": "Nothing is written to disk. HTML plus JSON APIs are served until interrupted; snapshot PNGs are composed and downloaded inside the browser. With --json one object carrying url, port, mode, tracks and sample counts is printed to stdout before serving.",
+      "example": "python tools/view_motion.py --bank gt=docs/experiments/demo20_gt_blended_rotroot135.npz --bank ec=motionlab/vis/molingo_wavecheck/event_exp3/mol_event_exp3_demo20_seed300_run00.npz --intersect --port 0 --json"
+    },
+    {
       "name": "view_motion_bank",
       "entry": "tools/view_motion_bank.py",
       "summary": "Serves a browser viewer that plays back each sample in one rotroot135 bank as a skeleton.",
@@ -533,6 +702,78 @@
           "default": "outputs/qualitative/compose_saved_clips/<run-id>"
         },
         {
+          "flag": "--exp-dir",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "regen-verify only: generator experiment directory. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--checkpoint",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "regen-verify only: generator checkpoint. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--judge-config",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Action/part judge config for the scoring pass. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--judge-checkpoint",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Action/part judge checkpoint for the scoring pass. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--judge-asset-cwd",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Directory the judge's own relative assets resolve against. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--root-predictor-config",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "regen-verify only: root predictor YAML. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--root-predictor-checkpoint",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "regen-verify only: root predictor checkpoint. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--root-predictor-mean",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "regen-verify only: root predictor HumanML3D mean .npy. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--root-predictor-std",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "regen-verify only: root predictor HumanML3D std .npy. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
           "flag": "--smpl-model",
           "type": "str",
           "repeatable": false,
@@ -628,7 +869,7 @@
           "default": false
         }
       ],
-      "inputs": "<clips-dir>/<id>_BEST.npz files holding float32 rotroot135[T,135], normally produced by tools/figures/gen_single_event_clips.py, plus tools/figures/framework_figure_spec.json for which clips to use and every fixed constant. The judge scoring pass additionally needs the judge config and checkpoint; regen-verify additionally needs report.json and the generator checkpoint.",
+      "inputs": "<clips-dir>/<id>_BEST.npz files holding float32 rotroot135[T,135], normally produced by tools/figures/gen_single_event_clips.py, plus tools/figures/framework_figure_spec.json for which clips to use and every fixed constant. The judge scoring pass additionally needs the judge config and checkpoint; regen-verify additionally needs report.json, the generator checkpoint and the root predictor. Every one of those model assets defaults to the value in --spec and can be pointed at a different trained model with the matching flag.",
       "outputs": "Under --out-dir: <id>.npz with rotroot135 and FK joints[T,22,3] plus subcommand-specific provenance fields, a matching MP4 unless --no-render, an optional <id>_eval.json, and run_meta.json. rerender and regen-verify write copies by default and overwrite the source clips only with --in-place.",
       "example": "python tools/compose_saved_clips.py concat --out-dir outputs/qualitative/compose_saved_clips/chain --json"
     },
@@ -678,6 +919,62 @@
           "repeatable": false,
           "required": false,
           "help": "SMPL model. Auto-resolved from the experiment config when omitted.",
+          "default": ""
+        },
+        {
+          "flag": "--judge-config",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Action/part judge config. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--judge-checkpoint",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Action/part judge checkpoint. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--judge-asset-cwd",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Directory the judge's own relative assets resolve against. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--root-predictor-config",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Root predictor YAML. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--root-predictor-checkpoint",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Root predictor checkpoint. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--root-predictor-mean",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Root predictor HumanML3D mean .npy. Defaults to the value in --spec.",
+          "default": ""
+        },
+        {
+          "flag": "--root-predictor-std",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Root predictor HumanML3D std .npy. Defaults to the value in --spec.",
           "default": ""
         },
         {
@@ -737,7 +1034,7 @@
           "default": false
         }
       ],
-      "inputs": "The event-baseline experiment directory and checkpoint, CUSTOM138 normalization statistics, SMPL and root-predictor assets, the action/part judge config and checkpoint, and the instance table in tools/figures/framework_figure_spec.json.",
+      "inputs": "The event-baseline experiment directory and checkpoint, CUSTOM138 normalization statistics, SMPL and root-predictor assets, the action/part judge config and checkpoint, and the instance table in tools/figures/framework_figure_spec.json. Every model asset defaults to the value in --spec and can be pointed at a different trained model with the matching flag.",
       "outputs": "Under --out-dir (default: the clips_dir in the specification): <id>/run_NN.npz per candidate with rotroot135, joints, seed and run_id; <id>_BEST.npz and <id>_BEST.mp4 for each winner; report.json with every candidate score; and run_meta.json.",
       "example": "python tools/figures/gen_single_event_clips.py --instances 02_raise_rhand --n-candidates 4 --json"
     },
@@ -806,6 +1103,14 @@
           "default": ""
         },
         {
+          "flag": "--smpl-model",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Neutral SMPL-X model NPZ. Auto-discovered from the usual locations when omitted.",
+          "default": ""
+        },
+        {
           "flag": "--events",
           "type": "str",
           "repeatable": true,
@@ -854,7 +1159,7 @@
           "default": false
         }
       ],
-      "inputs": "The semantic-stage experiment directory and checkpoint, raw motion16 files [T,J,>=12] under --motion-root, CUSTOM138 mean and std [138], an SMPL-X neutral model, and the event table in tools/figures/framework_figure_spec.json.",
+      "inputs": "The semantic-stage experiment directory and checkpoint, raw motion16 files [T,J,>=12] under --motion-root, CUSTOM138 mean and std [138], an SMPL-X neutral model, and the event table in tools/figures/framework_figure_spec.json. Every model asset defaults to the value in --spec and can be pointed at a different trained model with the matching flag.",
       "outputs": "Under --out-dir: one <motion-id>_<members>.mp4 per event that could be processed, plus run_meta.json. Events that fail are recorded under extra.failed_events in the JSON result and do not abort the run.",
       "example": "python tools/figures/vis_semantic_merged_events.py --events 004985 --json"
     }

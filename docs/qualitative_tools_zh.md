@@ -21,6 +21,19 @@
 > [`../tools/TOOLS.json`](../tools/TOOLS.json) 是机器可读索引。下文列出的原脚本仍可正常运行，
 > 未被移动也未被删除，但优先使用 `tools/` 入口。
 
+> **大多数交互式用途也请从这里开始。** [`../tools/view_motion.py`](../tools/view_motion.py) 把下文
+> 其中四个页面各自做的事合并成了一个入口：任意多个 bank 放到同一舞台、每个 bank 一个可见性勾选框，
+> 以骨架或 SMPL-X mesh 回放选中样本，沿用原有的快照合成器，并可用 `--pairs-json` 切换到 EXP4
+> 编辑对。与 `motionlab/viz_npz.py`、`serve_smpl_mesh_viewer.py`、`viz_edit_results.py` 对拍，其输出
+> **逐字节相同**，对这三个而言可直接替换。
+>
+> 它**不能**替代 `serve_rotroot135_compare.py`——后者还会在运行时用 root predictor 现场派生新
+> bank、读取按 run 编号的结果目录、并从原始动作加 event cache 合成 GT。另需注意：
+> `serve_rotroot135_compare.py` 与 `serve_qualitative_npz_picker.py` 放置 pelvis 的位置比
+> `view_motion.py` 恒定偏移 `(0.003, -0.351, 0.012)` m，详见
+> [`../tools/README_zh.md`](../tools/README_zh.md) 的 `--joint-backend` 说明。下文每个原始脚本都保留
+> 着，保留它们正是为了让这些对拍随时可以重做。
+
 ## 浏览生成结果
 
 | 工具 | 输入 | 输出 |
@@ -30,7 +43,9 @@
 | [`common/event_processing/trainfile/tools/serve_rotroot135_compare.py`](../common/event_processing/trainfile/tools/serve_rotroot135_compare.py) | GT + **多个** rotroot135 bank 同时载入 | 多路对比页，每个 bank 一个复选框 |
 | [`common/event_processing/trainfile/tools/serve_qualitative_npz_picker.py`](../common/event_processing/trainfile/tools/serve_qualitative_npz_picker.py) | 一个 rotroot135 bank + event cache | 人工挑选定性展示样本的页面 |
 
-四者均为交互式。只是想看看某个 `.npz` 里有什么，用 `viz_npz.py`。
+四者均为交互式。其中第一、第三、第四个，现在应优先使用
+[`../tools/view_motion.py`](../tools/view_motion.py)——`serve_rotroot135_compare.py` 的例外情况见上方
+提示框。`serve_chain_npz_viewer.py` 使用自己的一套 key 格式，没有替代品。
 
 ## 检视编辑实验（EXP4）
 

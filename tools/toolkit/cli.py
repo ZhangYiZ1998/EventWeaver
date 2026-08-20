@@ -6,9 +6,18 @@ The contract an automated caller can rely on
 * ``--json`` makes stdout carry **exactly one** JSON object and nothing else.
   All human-readable progress goes to stderr, so ``json.loads(stdout)`` never
   needs filtering. This holds for successes, for failures, and for argparse
-  usage errors.
+  usage errors. It also holds for the model-loading code these tools import:
+  :func:`run` redirects stdout to stderr for the whole of a tool's work, because
+  the generator, the judge and the SMPL loaders all ``print`` progress -- the
+  judge alone prints one line per verb head -- and that used to land on stdout
+  ahead of the result object.
 * ``--dry-run`` reports the files that would be written and writes none of
-  them, and still honours ``--json``.
+  them, and still honours ``--json``. It validates the **model assets** it
+  resolved -- checkpoints, judge and predictor artifacts, body models -- and
+  exits 3 when one is missing, because a run pointed at a checkpoint that does
+  not exist cannot succeed and the dry run is the cheap pass that should say
+  so. Missing *data* inputs stay warnings on stderr: a clip a later step has
+  not generated yet is a normal state, not an error.
 * Exit codes:
 
   =====  ==========================================================
@@ -27,6 +36,7 @@ The contract an automated caller can rely on
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import sys
 import time
@@ -233,7 +243,16 @@ class RunResult:
         return payload
 
     def human_summary(self) -> str:
-        verb = "would write" if self.dry_run else "wrote"
+        # The verb has to follow what actually happened, not just ``--dry-run``:
+        # a tool such as ``build_tools_manifest --check`` runs for real, reports
+        # its planned output and writes nothing, and saying "wrote" there is a
+        # lie in the one line a human is most likely to read.
+        if self.dry_run:
+            verb = "would write"
+        elif any(out.written for out in self.outputs):
+            verb = "wrote"
+        else:
+            verb = "left unchanged"
         lines = [f"[{self.tool}] {verb} {len(self.outputs)} artifact(s)"]
         if self.out_dir:
             lines.append(f"[{self.tool}] out-dir: {self.out_dir}")
@@ -274,6 +293,28 @@ def require_dir(path: Path, what: str) -> Path:
     return path
 
 
+def require_assets(assets: Sequence[tuple[str, Path, bool]]) -> None:
+    """Check a tool's required model assets, in order, and stop at the first missing one.
+
+    Tools call this from both their dry run and their real run, from the same
+    asset list, so a dry run fails exactly where the real run would and with an
+    identical message. Only the path is stat-ed: nothing is opened, imported or
+    moved onto a device, which is what keeps a dry run cheap and GPU-free.
+
+    Args:
+        assets: ``(description, path, is_directory)`` triples, most fundamental
+            first, because the first missing one is the error the caller sees.
+
+    Raises:
+        MissingInputError: On the first entry that is not present.
+    """
+    for what, path, is_dir in assets:
+        if is_dir:
+            require_dir(path, what)
+        else:
+            require_file(path, what)
+
+
 def run(
     tool: str,
     build_parser: Callable[[], argparse.ArgumentParser],
@@ -297,7 +338,13 @@ def run(
     result = RunResult(tool=tool, dry_run=bool(getattr(args, "dry_run", False)))
 
     try:
-        execute(args, result)
+        # Imported model code prints its progress with bare ``print``, which
+        # would otherwise share stdout with the result object. Redirecting for
+        # the duration of the work is what keeps the one-JSON-object promise
+        # true no matter what a tool loads; the result itself is written after
+        # the redirect has been undone.
+        with contextlib.redirect_stdout(sys.stderr):
+            execute(args, result)
     except ToolError as exc:
         payload = {
             "tool": tool,

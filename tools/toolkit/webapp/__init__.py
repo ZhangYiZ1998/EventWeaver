@@ -5,6 +5,7 @@ scripts. They live here as real files so they can be diffed, linted and
 verified byte-for-byte against an already-published bundle.
 
 Contents:
+    ``view_motion.html``           the page served by ``tools/view_motion.py``
     ``mesh_compare.html``          the served bundle's viewer page
     ``mesh_compare_static.html``   the direct-open variant, with the
                                    ``__MANIFEST__`` and ``__FACES_B64__``
@@ -12,9 +13,10 @@ Contents:
     ``start_local_server.py``      the tiny local server copied into a bundle
     ``static_bundle_README.md``    the README copied into a static bundle
 
-Note: the shared front-end of the interactive ``serve_*`` viewers has not been
-extracted here. Those viewers are out of scope for the current migration and
-still carry their own inlined HTML.
+Note: ``view_motion.html`` is the unified interactive page; the older
+``serve_*`` viewers under ``common/`` and ``motionlab/`` still carry their own
+inlined HTML and are deliberately left untouched, so their pages can be diffed
+against this one.
 """
 
 from __future__ import annotations

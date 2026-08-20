@@ -25,6 +25,21 @@ Two practical notes before you start:
 > machine-readable index. The original scripts listed below still work and have not been moved or
 > deleted, but the `tools/` entry point is the one to reach for.
 
+> **And start here for most interactive use.** [`../tools/view_motion.py`](../tools/view_motion.py)
+> is one entry point for what four of the pages below do separately: it opens any number of banks on
+> one stage with a visibility checkbox each, plays the selected sample back as a skeleton or an
+> SMPL-X mesh, carries over the shot composer, and switches to EXP4 edit pairs with `--pairs-json`.
+> Against `motionlab/viz_npz.py`, `serve_smpl_mesh_viewer.py` and `viz_edit_results.py` its output
+> is byte-identical, so it is a drop-in replacement for those three.
+>
+> It does **not** replace `serve_rotroot135_compare.py`, which additionally derives banks at run time
+> with the root predictor, reads run-indexed result directories, and synthesises ground truth from
+> raw motion plus the event cache. Note also that both `serve_rotroot135_compare.py` and
+> `serve_qualitative_npz_picker.py` place the pelvis a constant `(0.003, -0.351, 0.012)` m away from
+> where `view_motion.py` places it — see the `--joint-backend` note in
+> [`../tools/README.md`](../tools/README.md). Every original below is kept, and keeping them is what
+> makes those comparisons repeatable.
+
 ## Browsing generated motion
 
 | Tool | Consumes | Produces |
@@ -34,8 +49,10 @@ Two practical notes before you start:
 | [`common/event_processing/trainfile/tools/serve_rotroot135_compare.py`](../common/event_processing/trainfile/tools/serve_rotroot135_compare.py) | ground truth + **several** rotroot135 banks at once | side-by-side comparison page, one checkbox per bank |
 | [`common/event_processing/trainfile/tools/serve_qualitative_npz_picker.py`](../common/event_processing/trainfile/tools/serve_qualitative_npz_picker.py) | a rotroot135 bank + the event cache | a page for hand-picking which samples to show in a figure |
 
-All four are interactive. `viz_npz.py` is the one to reach for if you just want to see what is
-inside an `.npz`.
+All four are interactive. For the first, third and fourth,
+[`../tools/view_motion.py`](../tools/view_motion.py) is now the entry point to reach for — with the
+caveats in the callout above for `serve_rotroot135_compare.py`. `serve_chain_npz_viewer.py` reads a
+key format of its own and has no replacement.
 
 ## Inspecting the editing experiment (EXP4)
 

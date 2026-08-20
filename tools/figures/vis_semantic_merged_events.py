@@ -14,7 +14,8 @@ an event table read from ``--spec`` instead of a module-level constant.
 Inputs
     The semantic-stage experiment directory and checkpoint, raw motion16 files
     ``[T,J,>=12]``, CUSTOM138 mean/std ``[138]``, and an SMPL-X neutral model.
-    Segment bounds are passed through unchanged and no FPS resampling happens.
+    Each comes from ``--spec`` and has a flag that overrides it. Segment bounds
+    are passed through unchanged and no FPS resampling happens.
 
 Outputs
     Below ``--out-dir``: one ``<motion-id>_<members>.mp4`` per event that could
@@ -51,7 +52,8 @@ TOOL_MANIFEST = {
     "inputs": (
         "The semantic-stage experiment directory and checkpoint, raw motion16 files [T,J,>=12] under "
         "--motion-root, CUSTOM138 mean and std [138], an SMPL-X neutral model, and the event table in "
-        "tools/figures/framework_figure_spec.json."
+        "tools/figures/framework_figure_spec.json. Every model asset defaults to the value in --spec "
+        "and can be pointed at a different trained model with the matching flag."
     ),
     "outputs": (
         "Under --out-dir: one <motion-id>_<members>.mp4 per event that could be processed, plus "
@@ -75,11 +77,34 @@ def build_parser() -> cli.ToolArgumentParser:
     parser.add_argument("--motion-root", default="", help="Raw motion16 directory. Defaults to the value in --spec.")
     parser.add_argument("--mean", default="", help="CUSTOM138 mean .npy. Defaults to the value in --spec.")
     parser.add_argument("--std", default="", help="CUSTOM138 std .npy. Defaults to the value in --spec.")
+    parser.add_argument("--smpl-model", default="", help="Neutral SMPL-X model NPZ. Auto-discovered from the usual locations when omitted.")
     parser.add_argument("--events", action="append", default=[], metavar="ID", help="Restrict rendering to these motion ids. Repeatable.")
     parser.add_argument("--fps", type=int, default=0, help="Playback rate. Defaults to the value in --spec.")
     parser.add_argument("--seed", type=int, default=-1, help="Torch seed. Negative uses the value in --spec.")
     parser.add_argument("--device", default="auto", help="auto|cpu|cuda:0")
     return cli.add_machine_args(parser)
+
+
+def _required_model_assets(
+    exp_dir: Path, checkpoint: Path, mean_path: Path, std_path: Path, smpl_model_path: Path | None
+) -> list[tuple[str, Path, bool]]:
+    """List every model asset this tool loads, most fundamental first.
+
+    One list serves the dry run and the real run, so the cheap pass fails
+    exactly where the expensive one would, with the same message. ``--motion-root``
+    is deliberately absent: it holds ground-truth data, a per-event failure
+    there is caught and reported without aborting the run, and the real run
+    does not require it up front either.
+    """
+    assets = [
+        ("experiment directory", exp_dir, True),
+        ("checkpoint", checkpoint, False),
+        ("CUSTOM138 mean", mean_path, False),
+        ("CUSTOM138 std", std_path, False),
+    ]
+    if smpl_model_path is not None:
+        assets.append(("SMPL-X model", smpl_model_path, False))
+    return assets
 
 
 def _resolve_out_dir(raw: str) -> Path:
@@ -98,6 +123,7 @@ def execute(args, result: cli.RunResult) -> None:
     motion_root = paths.resolve_under_repo(args.motion_root or section["motion_root"])
     mean_path = paths.resolve_under_repo(args.mean or section["mean"])
     std_path = paths.resolve_under_repo(args.std or section["std"])
+    smpl_model_path = paths.resolve_under_repo(args.smpl_model) if args.smpl_model else None
     fps = int(args.fps) if args.fps else spec.fps
     seed = int(args.seed) if args.seed >= 0 else int(section.get("seed", 42))
 
@@ -113,30 +139,36 @@ def execute(args, result: cli.RunResult) -> None:
 
     result.set_out_dir(out_dir)
     result.extra["spec"] = paths.rel_to_repo(spec.source)
+    # Reported so that a caller swapping in another model can confirm from
+    # --dry-run --json which artifacts would be read, without loading any.
+    models = {
+        "experiment_dir": paths.rel_to_repo(exp_dir),
+        "checkpoint": paths.rel_to_repo(checkpoint),
+        "mean": paths.rel_to_repo(mean_path),
+        "std": paths.rel_to_repo(std_path),
+    }
+    if smpl_model_path is not None:
+        models["smpl_model"] = paths.rel_to_repo(smpl_model_path)
+    result.extra["models"] = models
     result.count("events", len(events))
 
     def output_name(event: dict) -> str:
         return f"{event['name']}_{'+'.join(event['members'])}.mp4"
 
+    # Checked before the dry-run branch, so pointing --checkpoint at something
+    # that does not exist fails on the cheap pass instead of after a GPU job
+    # has been queued. Nothing is loaded here; the paths are only stat-ed.
+    cli.require_assets(
+        _required_model_assets(exp_dir, checkpoint, mean_path, std_path, smpl_model_path)
+    )
+    if not motion_root.exists():
+        cli.log(f"[{TOOL}] motion root would be missing at run time: {paths.rel_to_repo(motion_root)}")
+
     if args.dry_run:
-        for label, path in (
-            ("experiment directory", exp_dir),
-            ("checkpoint", checkpoint),
-            ("motion root", motion_root),
-            ("mean", mean_path),
-            ("std", std_path),
-        ):
-            if not path.exists():
-                cli.log(f"[{TOOL}] {label} would be missing at run time: {paths.rel_to_repo(path)}")
         for event in events:
             result.add_output(out_dir / output_name(event), "video", written=False)
         cli.write_run_meta(out_dir, result, ENTRY)
         return
-
-    cli.require_dir(exp_dir, "experiment directory")
-    cli.require_file(checkpoint, "checkpoint")
-    cli.require_file(mean_path, "CUSTOM138 mean")
-    cli.require_file(std_path, "CUSTOM138 std")
 
     import torch
 
@@ -147,6 +179,8 @@ def execute(args, result: cli.RunResult) -> None:
         load_smpl,
         run_inference_on_batch,
     )
+
+    from toolkit import convert
 
     torch.manual_seed(seed)
     device = render_backends.resolve_device(args.device)
@@ -159,7 +193,14 @@ def execute(args, result: cli.RunResult) -> None:
 
     cli.log(f"[{TOOL}] loading model from {paths.rel_to_repo(checkpoint)}")
     model, cfg, _ = load_model_and_dataset(str(exp_dir), str(checkpoint), device)
-    smpl_model = load_smpl(cfg)
+    # ``load_smpl`` ignores the config and walks a fixed list of candidate
+    # directories, so an explicit body model has to bypass it rather than be
+    # passed through it.
+    if smpl_model_path is not None:
+        cli.log(f"[{TOOL}] SMPL-X model: {paths.rel_to_repo(smpl_model_path)}")
+        smpl_model = convert.load_smpl_joint_model(smpl_model_path)
+    else:
+        smpl_model = load_smpl(cfg)
 
     rendered = 0
     failures: dict[str, str] = {}

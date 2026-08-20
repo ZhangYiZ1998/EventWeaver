@@ -523,6 +523,83 @@ class MeshViewerData:
         from .bank_io import load_motion
 
         root, rot, meta = load_motion(input_path, key)
+        self._build(
+            root_pos=root,
+            rot6d=rot,
+            input_label=str(input_path),
+            key=str(meta.get("key") or key),
+            source=str(meta.get("source") or ""),
+            title=str(title_override or meta.get("text") or meta.get("key") or key or input_path.name),
+            smpl_model=smpl_model,
+            device=device,
+            frame_stride=frame_stride,
+            max_frames=max_frames,
+            batch_size=batch_size,
+            mirror_x=mirror_x,
+        )
+        self.input_path = input_path
+
+    @classmethod
+    def from_motion(
+        cls,
+        root_pos: np.ndarray,
+        rot6d: np.ndarray,
+        *,
+        key: str,
+        smpl_model: Path,
+        device: Any,
+        input_label: str = "",
+        title: str = "",
+        source: str = "in-memory",
+        frame_stride: int = 1,
+        max_frames: int = 0,
+        batch_size: int = 128,
+        mirror_x: bool = False,
+    ) -> "MeshViewerData":
+        """Build the same buffers from motion that is already in memory.
+
+        The interactive viewer needs this for motion that exists nowhere on
+        disk: an edit-mode track is ground-truth context spliced around a
+        generated segment, so there is no file to point :meth:`__init__` at.
+        Everything after the load is identical, which is what keeps the two
+        paths' output interchangeable.
+        """
+        obj = cls.__new__(cls)
+        obj._build(
+            root_pos=root_pos,
+            rot6d=rot6d,
+            input_label=input_label or key,
+            key=key,
+            source=source,
+            title=title or key,
+            smpl_model=smpl_model,
+            device=device,
+            frame_stride=frame_stride,
+            max_frames=max_frames,
+            batch_size=batch_size,
+            mirror_x=mirror_x,
+        )
+        obj.input_path = Path(input_label) if input_label else Path(key or "motion")
+        return obj
+
+    def _build(
+        self,
+        root_pos: np.ndarray,
+        rot6d: np.ndarray,
+        input_label: str,
+        key: str,
+        source: str,
+        title: str,
+        smpl_model: Path,
+        device: Any,
+        frame_stride: int,
+        max_frames: int,
+        batch_size: int,
+        mirror_x: bool,
+    ) -> None:
+        """Stride, run SMPL-X forward kinematics, normalize the floor, record metadata."""
+        root = np.asarray(root_pos, dtype=np.float32)
+        rot = np.asarray(rot6d, dtype=np.float32)
         stride = max(1, int(frame_stride))
         root = root[::stride]
         rot = rot[::stride]
@@ -532,10 +609,9 @@ class MeshViewerData:
         if len(root) == 0:
             raise ValueError("No frames left after stride/max-frames filtering")
 
-        self.input_path = input_path
-        self.key = str(meta.get("key") or key)
-        self.source = str(meta.get("source") or "")
-        self.title = str(title_override or meta.get("text") or self.key or input_path.name)
+        self.key = str(key)
+        self.source = str(source)
+        self.title = str(title or self.key or input_label)
 
         vertices, joints, faces = rot6d_to_vertices(
             root, rot, smpl_model, device=device, batch_size=batch_size, return_joints=True
@@ -557,7 +633,7 @@ class MeshViewerData:
         vmin = allv.min(axis=0)
         vmax = allv.max(axis=0)
         self.meta: dict[str, Any] = {
-            "input": str(input_path),
+            "input": str(input_label),
             "key": self.key,
             "source": self.source,
             "title": self.title,

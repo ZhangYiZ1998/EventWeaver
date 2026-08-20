@@ -9,6 +9,12 @@ which is why moving any of them broke the other five.
 The constants now live in one JSON file that is read at run time. Reproducing
 the published figure and composing your own clips therefore take exactly the
 same code path: point ``--spec`` at a copy with different values.
+
+The same applies to the model assets. Every trained artifact a tool loads --
+the generator experiment directory and checkpoint, the action/part judge, the
+root predictor -- is a value in this file, and every one of them also has a
+command-line override. :func:`override_or` is the single place that implements
+the precedence: an explicit flag wins, otherwise the specification decides.
 """
 
 from __future__ import annotations
@@ -19,6 +25,24 @@ from typing import Any
 
 from . import paths
 from .cli import MissingInputError
+
+
+def override_or(override: str | None, fallback: Path) -> Path:
+    """Resolve one asset path: a non-empty CLI override, else the specification value.
+
+    Every model-asset flag in ``tools/`` defaults to the empty string rather
+    than to a path, so that "the caller said nothing" stays distinguishable
+    from "the caller repeated the default". This helper is the only place that
+    distinction is acted on.
+
+    Args:
+        override: The flag's value, empty or ``None`` when it was not passed.
+        fallback: Path already resolved from the specification.
+
+    Returns:
+        The resolved override when one was given, otherwise ``fallback``.
+    """
+    return paths.resolve_under_repo(override) if override else fallback
 
 
 class FigureSpec:
@@ -70,18 +94,60 @@ class FigureSpec:
             raise MissingInputError(f"section {'.'.join(keys)!r} is not an object")
         return node
 
-    def judge_paths(self) -> tuple[Path, Path, Path]:
+    def judge_paths(
+        self, config: str = "", checkpoint: str = "", asset_cwd: str = ""
+    ) -> tuple[Path, Path, Path]:
         """Return ``(config, checkpoint, asset_cwd)`` for the action/part judge.
 
-        The judge resolves some of its assets relative to the working directory,
-        so callers must run it with ``asset_cwd`` as the current directory.
+        The judge resolves some of its assets relative to the working directory
+        -- ``HumanML3D/action_dic.pkl`` and its normalization statistics are
+        opened by bare relative name -- so callers must run it with
+        ``asset_cwd`` as the current directory. A judge whose assets live
+        somewhere else therefore needs all three values changed together.
+
+        Args:
+            config: Override for the judge YAML. Empty means "use the spec".
+            checkpoint: Override for the judge checkpoint.
+            asset_cwd: Override for the directory the judge's relative assets
+                resolve against.
         """
         judge = self.section("judge")
         return (
-            paths.resolve_under_repo(judge["config"]),
-            paths.resolve_under_repo(judge["checkpoint"]),
-            paths.resolve_under_repo(judge["asset_cwd"]),
+            override_or(config, paths.resolve_under_repo(judge["config"])),
+            override_or(checkpoint, paths.resolve_under_repo(judge["checkpoint"])),
+            override_or(asset_cwd, paths.resolve_under_repo(judge["asset_cwd"])),
         )
+
+    def root_predictor_paths(
+        self, config: str = "", checkpoint: str = "", mean: str = "", std: str = ""
+    ) -> dict[str, Path | None]:
+        """Resolve the four root-predictor assets, or ``None`` where unconfigured.
+
+        Precedence per asset is CLI override, then the optional
+        ``root_predictor`` section of the specification, then ``None``. ``None``
+        means "not configured here": the caller falls back to the constants in
+        ``motionlab/infer_custom138_examples.py``, which is where these paths
+        lived before they were made configurable, so a specification copy
+        written before that section existed keeps working unchanged.
+
+        Returns:
+            Mapping with keys ``config``, ``checkpoint``, ``mean`` and ``std``.
+        """
+        section = self.data.get("root_predictor") or {}
+        if not isinstance(section, dict):
+            raise MissingInputError(
+                f"'root_predictor' is not an object in {paths.rel_to_repo(self.source)}"
+            )
+        resolved: dict[str, Path | None] = {}
+        for key, flag in (
+            ("config", config),
+            ("checkpoint", checkpoint),
+            ("mean", mean),
+            ("std", std),
+        ):
+            value = flag or section.get(key) or ""
+            resolved[key] = paths.resolve_under_repo(value) if value else None
+        return resolved
 
     def clip_path(self, clip_id: str, suffix: str = "_BEST.npz") -> Path:
         """Path of one stored clip inside ``clips_dir``."""

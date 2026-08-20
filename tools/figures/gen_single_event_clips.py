@@ -19,7 +19,9 @@ to import.
 Inputs
     The event-baseline experiment directory and checkpoint, the CUSTOM138
     normalization statistics, SMPL and root-predictor assets, the action/part
-    judge assets, and the instance table in the specification.
+    judge assets, and the instance table in the specification. Each of those
+    model assets comes from ``--spec`` and has a flag that overrides it, so
+    another trained model can be run without editing anything.
 
 Outputs
     Below ``--out-dir``: ``<id>/run_XX.npz`` per candidate with float32
@@ -66,7 +68,8 @@ TOOL_MANIFEST = {
     "inputs": (
         "The event-baseline experiment directory and checkpoint, CUSTOM138 normalization statistics, "
         "SMPL and root-predictor assets, the action/part judge config and checkpoint, and the instance "
-        "table in tools/figures/framework_figure_spec.json."
+        "table in tools/figures/framework_figure_spec.json. Every model asset defaults to the value in "
+        "--spec and can be pointed at a different trained model with the matching flag."
     ),
     "outputs": (
         "Under --out-dir (default: the clips_dir in the specification): <id>/run_NN.npz per candidate "
@@ -88,6 +91,13 @@ def build_parser() -> cli.ToolArgumentParser:
     parser.add_argument("--exp-dir", default="", help="Experiment directory. Defaults to the value in --spec.")
     parser.add_argument("--checkpoint", default="", help="Generator checkpoint. Defaults to the value in --spec.")
     parser.add_argument("--smpl-model", default="", help="SMPL model. Auto-resolved from the experiment config when omitted.")
+    parser.add_argument("--judge-config", default="", help="Action/part judge config. Defaults to the value in --spec.")
+    parser.add_argument("--judge-checkpoint", default="", help="Action/part judge checkpoint. Defaults to the value in --spec.")
+    parser.add_argument("--judge-asset-cwd", default="", help="Directory the judge's own relative assets resolve against. Defaults to the value in --spec.")
+    parser.add_argument("--root-predictor-config", default="", help="Root predictor YAML. Defaults to the value in --spec.")
+    parser.add_argument("--root-predictor-checkpoint", default="", help="Root predictor checkpoint. Defaults to the value in --spec.")
+    parser.add_argument("--root-predictor-mean", default="", help="Root predictor HumanML3D mean .npy. Defaults to the value in --spec.")
+    parser.add_argument("--root-predictor-std", default="", help="Root predictor HumanML3D std .npy. Defaults to the value in --spec.")
     parser.add_argument("--instances", action="append", default=[], metavar="ID", help="Restrict generation to these instance ids. Repeatable.")
     parser.add_argument("--n-candidates", type=int, default=0, help="Candidates per instance. Defaults to the value in --spec.")
     parser.add_argument("--fps", type=int, default=0, help="Preview playback rate. Defaults to the value in --spec.")
@@ -96,12 +106,55 @@ def build_parser() -> cli.ToolArgumentParser:
     return cli.add_machine_args(parser)
 
 
+def _required_model_assets(
+    args,
+    exp_dir: Path,
+    checkpoint: Path,
+    judge_cfg: Path,
+    judge_ckpt: Path,
+    judge_cwd: Path,
+    predictor: dict,
+) -> list[tuple[str, Path, bool]]:
+    """List every model asset this tool loads, most fundamental first.
+
+    One list serves the dry run and the real run, so the cheap pass fails
+    exactly where the expensive one would, with the same message. Root
+    predictor entries left unset by the specification are absent: those fall
+    back to the constants in motionlab, and resolving them here would mean
+    importing the model code a dry run is meant to avoid. The body model is
+    listed only when it was given explicitly -- otherwise its path is not known
+    until the experiment config has been read.
+    """
+    assets: list[tuple[str, Path, bool]] = [
+        ("experiment directory", exp_dir, True),
+        ("generator checkpoint", checkpoint, False),
+        ("judge config", judge_cfg, False),
+        ("judge checkpoint", judge_ckpt, False),
+        ("judge asset directory", judge_cwd, True),
+    ]
+    for key, path in predictor.items():
+        if path is not None:
+            assets.append((f"root predictor {key}", path, False))
+    if args.smpl_model:
+        assets.append(("SMPL model", paths.resolve_under_repo(args.smpl_model), False))
+    return assets
+
+
 def execute(args, result: cli.RunResult) -> None:
     """Generate every requested instance and record the winners."""
     spec = figure_spec.load_figure_spec(args.spec or None)
     out_dir = paths.resolve_under_repo(args.out_dir) if args.out_dir else spec.clips_dir
-    exp_dir = paths.resolve_under_repo(args.exp_dir) if args.exp_dir else spec.experiment_dir
-    checkpoint = paths.resolve_under_repo(args.checkpoint) if args.checkpoint else spec.checkpoint
+    exp_dir = figure_spec.override_or(args.exp_dir, spec.experiment_dir)
+    checkpoint = figure_spec.override_or(args.checkpoint, spec.checkpoint)
+    judge_cfg, judge_ckpt, judge_cwd = spec.judge_paths(
+        args.judge_config, args.judge_checkpoint, args.judge_asset_cwd
+    )
+    predictor = spec.root_predictor_paths(
+        args.root_predictor_config,
+        args.root_predictor_checkpoint,
+        args.root_predictor_mean,
+        args.root_predictor_std,
+    )
     fps = int(args.fps) if args.fps else spec.fps
     single = spec.section("single_event")
     n_candidates = int(args.n_candidates) if args.n_candidates else int(single.get("n_candidates", 20))
@@ -119,18 +172,32 @@ def execute(args, result: cli.RunResult) -> None:
 
     result.set_out_dir(out_dir)
     result.extra["spec"] = paths.rel_to_repo(spec.source)
+    # Reported so that a caller swapping in another model can confirm from
+    # --dry-run --json which artifacts would be read, without loading any.
+    models = {
+        "experiment_dir": paths.rel_to_repo(exp_dir),
+        "checkpoint": paths.rel_to_repo(checkpoint),
+        "judge_config": paths.rel_to_repo(judge_cfg),
+        "judge_checkpoint": paths.rel_to_repo(judge_ckpt),
+        "judge_asset_cwd": paths.rel_to_repo(judge_cwd),
+    }
+    if args.smpl_model:
+        models["smpl_model"] = paths.rel_to_repo(paths.resolve_under_repo(args.smpl_model))
+    for key, path in predictor.items():
+        if path is not None:
+            models[f"root_predictor_{key}"] = paths.rel_to_repo(path)
+    result.extra["models"] = models
     result.count("instances", len(instances))
     result.count("candidates_per_instance", n_candidates)
 
+    # Checked before the dry-run branch, so pointing --checkpoint at something
+    # that does not exist fails on the cheap pass instead of after a GPU job
+    # has been queued. Nothing is loaded here; the paths are only stat-ed.
+    cli.require_assets(
+        _required_model_assets(args, exp_dir, checkpoint, judge_cfg, judge_ckpt, judge_cwd, predictor)
+    )
+
     if args.dry_run:
-        if not checkpoint.is_file():
-            cli.log(f"[{TOOL}] generator checkpoint would be missing at run time: {paths.rel_to_repo(checkpoint)}")
-        if not exp_dir.is_dir():
-            cli.log(f"[{TOOL}] experiment directory would be missing at run time: {paths.rel_to_repo(exp_dir)}")
-        cfg_path, ckpt_path, _ = spec.judge_paths()
-        for label, path in (("judge config", cfg_path), ("judge checkpoint", ckpt_path)):
-            if not path.is_file():
-                cli.log(f"[{TOOL}] {label} would be missing at run time: {paths.rel_to_repo(path)}")
         for inst in instances:
             inst_id = str(inst["id"])
             for run_idx in range(n_candidates):
@@ -141,9 +208,6 @@ def execute(args, result: cli.RunResult) -> None:
         result.add_output(out_dir / "report.json", "report", written=False)
         cli.write_run_meta(out_dir, result, ENTRY)
         return
-
-    cli.require_dir(exp_dir, "experiment directory")
-    cli.require_file(checkpoint, "generator checkpoint")
 
     import torch
 
@@ -179,19 +243,34 @@ def execute(args, result: cli.RunResult) -> None:
         paths.resolve_under_repo(args.smpl_model) if args.smpl_model else Path(resolve_smpl_model_path(cfg))
     )
     smpl = convert.load_smpl_joint_model(smpl_model_path)
+    # An unconfigured root-predictor asset falls back to the constant in
+    # motionlab, which is where these four paths lived before they became
+    # configurable; a specification without the section behaves as before.
+    predictor_cfg = predictor["config"] or ROOT_PREDICTOR_V1_CFG
+    predictor_ckpt = predictor["checkpoint"] or ROOT_PREDICTOR_V3_CKPT
+    predictor_mean = predictor["mean"] or ROOT_PREDICTOR_HUMAN3D_MEAN
+    predictor_std = predictor["std"] or ROOT_PREDICTOR_HUMAN3D_STD
+    # Assets the specification did configure were validated before the dry-run
+    # branch; this covers the ones that fell back to the motionlab constants,
+    # whose paths are only known once that module has been imported.
+    cli.require_assets(
+        [
+            ("root predictor config", Path(predictor_cfg), False),
+            ("root predictor checkpoint", Path(predictor_ckpt), False),
+            ("root predictor mean", Path(predictor_mean), False),
+            ("root predictor std", Path(predictor_std), False),
+        ]
+    )
     root_predictor = load_root_predictor_v3(
-        cfg_path=ROOT_PREDICTOR_V1_CFG,
-        checkpoint_path=ROOT_PREDICTOR_V3_CKPT,
-        human3d_mean_path=ROOT_PREDICTOR_HUMAN3D_MEAN,
-        human3d_std_path=ROOT_PREDICTOR_HUMAN3D_STD,
+        cfg_path=predictor_cfg,
+        checkpoint_path=predictor_ckpt,
+        human3d_mean_path=predictor_mean,
+        human3d_std_path=predictor_std,
         device=device,
         init_mode="source_first",
         preserve_source_y=True,
     )
 
-    judge_cfg, judge_ckpt, judge_cwd = spec.judge_paths()
-    cli.require_file(judge_cfg, "judge config")
-    cli.require_file(judge_ckpt, "judge checkpoint")
     cli.log(f"[{TOOL}] loading judge")
     with paths.working_directory(judge_cwd):
         judge = _load_judge_for_guidance(

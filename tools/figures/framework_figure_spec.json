@@ -10,6 +10,12 @@
     "checkpoint": "datasets/checkpoints/actdis/stage2_joint/stage2_consolidated.ckpt",
     "asset_cwd": "datasets"
   },
+  "root_predictor": {
+    "config": "datasets/newproj/configs/root_predictor.yaml",
+    "checkpoint": "datasets/checkpoints/newproj/root_predictor_v3_jointspace_legacy16_bs256_20260528/best.ckpt",
+    "mean": "datasets/HumanML3D/mean_b_legacy16.npy",
+    "std": "datasets/HumanML3D/std_b_legacy16.npy"
+  },
   "single_event": {
     "n_candidates": 20,
     "smooth_window": 9,

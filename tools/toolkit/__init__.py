@@ -16,6 +16,8 @@ Modules:
     render_backends:  SMPL-X mesh and matplotlib skeleton renderers.
     compose:          concatenation and body-part channel blending.
     cli:              argparse conventions, exit codes, --json/--dry-run plumbing.
+    viewer_data:      multi-bank sample indexing behind the interactive viewer.
+    edit_pairs:       EXP4 edit-pair splicing and its ground-truth loading.
 """
 
 __all__ = [
@@ -23,6 +25,8 @@ __all__ = [
     "cli",
     "compose",
     "convert",
+    "edit_pairs",
     "paths",
     "render_backends",
+    "viewer_data",
 ]
