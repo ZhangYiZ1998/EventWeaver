@@ -21,6 +21,7 @@ tools/
 ├── README.md / README_zh.md      this page
 ├── TOOLS.json                    machine-readable manifest (generated)
 ├── build_tools_manifest.py       regenerates TOOLS.json
+├── view_motion_bank.py           browse a bank in the browser: skeleton playback per sample
 ├── render_motion.py              render a bank to video, keyframes or a timelapse still
 ├── build_mesh_bundle.py          build the EXP1 mesh comparison bundle
 ├── compose_saved_clips.py        chain, blend and re-render stored clips
@@ -82,6 +83,25 @@ On failure the object is `{"tool", "status": "error", "error_type", "error", "ex
 Some tools add an `extra` object with tool-specific detail.
 
 ## The tools
+
+### `view_motion_bank.py`
+
+Serves a browser viewer for one bank. The sidebar lists every sample -- verb or name, frame count,
+and conditioning text when the bank carries one -- and selecting a sample animates its 22-joint
+skeleton in the main pane. This is the fastest way to see what a run produced; nothing is written
+to disk and no SMPL body model is needed.
+
+`--port 0` picks any free port, and the tool prints the matching `ssh -L` line for remote work.
+With `--json` it emits the URL and sample count on stdout before serving, so a caller can find the
+server it just started.
+
+```bash
+python tools/view_motion_bank.py \
+  --bank motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/eval_npz/run_00.npz \
+  --port 0 --json
+```
+
+Banks whose keys carry no `::text` entry can be captioned from a JSONL side file via `--text-map`.
 
 ### `render_motion.py`
 

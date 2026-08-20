@@ -19,6 +19,7 @@ tools/
 ├── README.md / README_zh.md      本页
 ├── TOOLS.json                    机器可读清单（自动生成）
 ├── build_tools_manifest.py       重新生成 TOOLS.json
+├── view_motion_bank.py           在浏览器里逐个查看 bank：骨架回放 + 文本
 ├── render_motion.py              把 bank 渲染成视频、关键帧或 timelapse 单图
 ├── build_mesh_bundle.py          构建 EXP1 mesh 对比 bundle
 ├── compose_saved_clips.py        对已存片段做拼接、混合与重渲染
@@ -80,6 +81,23 @@ tools/
 部分工具会额外附带 `extra` 对象，放该工具特有的信息。
 
 ## 各工具说明
+
+### `view_motion_bank.py`
+
+为单个 bank 起一个浏览器查看器。侧边栏列出全部样本——动词或名称、帧长、以及 bank 自带的条件文本；
+选中某个样本后，主视栏以 22 关节骨架动画回放它。这是查看一次生成结果最快的方式：不落盘任何文件，
+也不需要 SMPL 人体模型。
+
+`--port 0` 会自动选一个空闲端口，并打印远程使用所需的 `ssh -L` 命令。加 `--json` 时会在开始服务前
+把 URL 与样本数输出到 stdout，方便调用方找到刚启动的服务。
+
+```bash
+python tools/view_motion_bank.py \
+  --bank motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/eval_npz/run_00.npz \
+  --port 0 --json
+```
+
+若 bank 的 key 不带 `::text` 条目，可用 `--text-map` 从 JSONL side file 补充文本。
 
 ### `render_motion.py`
 

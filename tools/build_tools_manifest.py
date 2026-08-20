@@ -40,6 +40,7 @@ SCHEMA_VERSION = 1
 
 # Entry points to document, in the order they should appear.
 TOOL_MODULES = [
+    "tools/view_motion_bank.py",
     "tools/render_motion.py",
     "tools/build_mesh_bundle.py",
     "tools/compose_saved_clips.py",

@@ -23,6 +23,59 @@
   },
   "tools": [
     {
+      "name": "view_motion_bank",
+      "entry": "tools/view_motion_bank.py",
+      "summary": "Serves a browser viewer that plays back each sample in one rotroot135 bank as a skeleton.",
+      "when_to_use": "Reach for this to look through a generation run sample by sample: the sidebar lists every key with its verb, frame count and conditioning text, and selecting one animates its 22-joint skeleton in the main pane. It answers 'what did this run actually produce' faster than rendering video, and it is the only tool here that needs no assets beyond the bank itself. Use render_motion instead when you want files rather than a look.",
+      "requires_model": false,
+      "interactive": true,
+      "args": [
+        {
+          "flag": "--bank",
+          "type": "str",
+          "repeatable": false,
+          "required": true,
+          "help": "Motion bank to open. The optional NAME= prefix is accepted for symmetry with the batch tools and becomes the page title.",
+          "default": null
+        },
+        {
+          "flag": "--text-map",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "JSONL file mapping sample name to conditioning text, for banks that carry no ::text entries of their own.",
+          "default": null
+        },
+        {
+          "flag": "--host",
+          "type": "str",
+          "repeatable": false,
+          "required": false,
+          "help": "Interface to bind. Anything other than 127.0.0.1 exposes the viewer beyond this machine and prints a warning.",
+          "default": "127.0.0.1"
+        },
+        {
+          "flag": "--port",
+          "type": "int",
+          "repeatable": false,
+          "required": false,
+          "help": "Port to bind; 0 selects any free port.",
+          "default": 8765
+        },
+        {
+          "flag": "--json",
+          "type": "bool",
+          "repeatable": false,
+          "required": false,
+          "help": "Emit one JSON object on stdout describing the served bank and its URL, then serve. All logging goes to stderr.",
+          "default": false
+        }
+      ],
+      "inputs": "One pickle-free NPZ mapping each sample key to a float-compatible [T,135] rotroot135 array (22-joint rot6d in 0:132, first-frame-relative root XYZ in 132:135). Keys shaped {name}::txt00 pair with a sibling {name}::text entry when the bank carries its own captions; otherwise --text-map reads them from a JSONL file.",
+      "outputs": "Nothing is written to disk. The tool serves HTML plus JSON APIs on --host/--port until interrupted; with --json it first prints one object carrying url, bank, samples and text_map_entries so a caller can find the server it just started.",
+      "example": "python tools/view_motion_bank.py --bank motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/eval_npz/run_00.npz --port 0 --json"
+    },
+    {
       "name": "render_motion",
       "entry": "tools/render_motion.py",
       "summary": "Renders motion samples to MP4, PNG keyframes, a vertex NPZ, or a composite timelapse still.",
