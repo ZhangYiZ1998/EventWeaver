@@ -62,11 +62,9 @@ datasets/eval138_bundle/checkpoints/*
 !datasets/eval138_bundle/checkpoints/README.md
 !datasets/eval138_bundle/checkpoints/README_zh.md
 molingo/upstream/mogen/checkpoints
-# Symlinks restoring the original datasets/configs and datasets/checkpoints/actdis
-# paths. They resolve to the same files that are committed under common/configs and
-# common/judge_model/checkpoints, and exist so that scripts still written against
-# paths like DATASETS_ROOT/"configs/dis.yaml" keep working.
-datasets/configs/dis.yaml
+# datasets/configs/dis.yaml is a *relative* symlink to common/configs/dis.yaml and IS
+# committed: a dozen published scripts default their judge config to
+# DATASETS_ROOT/"configs/dis.yaml", so a clone without it cannot run them.
 # datasets/checkpoints/ holds the root predictor and leg-laterality judge heads as
 # local symlink placeholders; see datasets/README.md.
 datasets/checkpoints/
