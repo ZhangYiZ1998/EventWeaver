@@ -4,7 +4,7 @@
 
 ## 1. 实验介绍
 在含多个 event 的长文本中，**改变其中一个 event、保持其余部分不变**的编辑能力。被 edit 原样本取自 GT，筛选规则+被替换区域+替换内容已建好。
-- 编辑对：`datasets/thesis/edit_workspace/edit_pairs_v5.json`（97对，43对带PM资格）
+- 编辑对：`datasets/custom138/edit_pairs_v5.json`（97对，43对带PM资格）
 
 ## 2. 两模型生成方法
 - **① event baseline**：**双边 boundary inpainting**——取替换区前段GT尾帧+后段GT首帧约束，生成 eventB 区。脚本 `motionlab/infer_edit_eventchain.py`。job：`edit_infer_eventchain.sh`。

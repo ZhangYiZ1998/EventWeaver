@@ -27,7 +27,7 @@ Outputs:
 Example (CPU is supported; a GPU is faster):
   cd paper_code_release
   python common/exp_eval/eval_edit_results.py \\
-    --pairs-json  datasets/thesis/edit_workspace/edit_pairs_v5.json \\
+    --pairs-json  datasets/custom138/edit_pairs_v5.json \\
     --fs-dir      datasets/thesis/edit_workspace/edit_results/fullseq \\
     --ec-dir      datasets/thesis/edit_workspace/edit_results/eventchain \\
     --out-json    datasets/thesis/edit_workspace/eval_edit_results_v5.json
@@ -508,7 +508,7 @@ def print_summary(agg: dict):
 
 def main():
     ap = argparse.ArgumentParser(description="Edit experiment evaluation")
-    ap.add_argument("--pairs-json",  default=str(DATASETS_ROOT / "thesis/edit_workspace/edit_pairs_v5.json"))
+    ap.add_argument("--pairs-json",  default=str(DATASETS_ROOT / "custom138/edit_pairs_v5.json"))
     ap.add_argument("--fs-dir",      default=str(DATASETS_ROOT / "thesis/edit_workspace/edit_results/fullseq"))
     ap.add_argument("--ec-dir",      default=str(DATASETS_ROOT / "thesis/edit_workspace/edit_results/eventchain"))
     ap.add_argument("--ctx-dir",     default=None, help="Directory of third-party baseline generations (optional; data not shipped with this repo)")

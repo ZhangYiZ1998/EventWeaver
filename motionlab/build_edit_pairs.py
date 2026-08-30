@@ -38,12 +38,12 @@ Outputs:
 
 Example (without judge filtering):
   python motionlab/build_edit_pairs.py \\
-    --out datasets/thesis/edit_pairs_v4.json \\
+    --out datasets/thesis/edit_workspace/edit_pairs_v4.json \\
     --n-target 120
 
 Example (with the slower judge filter):
   python motionlab/build_edit_pairs.py \\
-    --out datasets/thesis/edit_pairs_v4.json \\
+    --out datasets/thesis/edit_workspace/edit_pairs_v4.json \\
     --judge-filter --judge-ec-threshold 0.40
 """
 from __future__ import annotations

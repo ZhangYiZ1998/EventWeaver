@@ -37,6 +37,12 @@ mis-computed `DATASETS_ROOT` — this has been fixed).
 - `HumanML3D/{mean,std,mean_new,std_new,mean_b_legacy16,std_b_legacy16,mean_vec,std_vec}.npy`:
   normalization statistics for each feature version
 - `custom138/{Mean,Std}.npy`: normalization statistics for CUSTOM138 (138-dim event features)
+- `custom138/canonical_ids_v2.jsonl`: the frozen 1,934-name canonical order EXP2 conditions
+  on. Both arms read it, which is what makes their per-sample outputs comparable
+- `custom138/edit_pairs_v5.json`: the 97 replacement pairs EXP4 is evaluated on, with the
+  source/target motion ids, the replaced segment bounds and the part-match eligibility of
+  each pair. It carries HumanML3D caption text, which its authors distribute themselves
+  under MIT, so it is redistributed here rather than left to be rebuilt
 - `animation/newproj/motion_event_cache_raw30_v3/{split_report_verb74_stratified,verb_whitelist_ge100_plus_selected_50_100,mirror_train_augmentation_report,target_verb_reextract_report}.json`:
   process reports for event extraction/verb whitelisting/mirror augmentation, etc.
 

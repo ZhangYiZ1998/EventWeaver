@@ -20,7 +20,7 @@ Outputs:
 
 Example:
     python motionlab/viz_edit_results.py \
-        --pairs-json datasets/thesis/edit_workspace/edit_pairs_v5.json \
+        --pairs-json datasets/custom138/edit_pairs_v5.json \
         --fs-dir datasets/thesis/edit_workspace/edit_results/fullseq \
         --ec-dir datasets/thesis/edit_workspace/edit_results/eventchain \
         --motion-dir datasets/HumanML3D/single_motionnew --port 8766

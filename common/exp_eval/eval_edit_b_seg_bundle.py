@@ -30,7 +30,7 @@ Notes:
 
 Example:
     python common/exp_eval/eval_edit_b_seg_bundle.py \\
-        --pairs_json datasets/thesis/edit_workspace/edit_pairs_v5.json \\
+        --pairs_json datasets/custom138/edit_pairs_v5.json \\
         --fs_dir datasets/thesis/edit_workspace/edit_results/molingo_fullseq \\
         --prefix edit_fs --n_runs 5 \\
         --out_json datasets/thesis/eval_edit_molingo_fs_b_seg_bundle.json
@@ -227,7 +227,7 @@ def compute_rprec_and_mm(text_emb: np.ndarray, motion_emb: np.ndarray) -> dict:
 def parse_args():
     """Parse command-line paths, evaluator settings, and run-selection options."""
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pairs_json",  default=str(DATASETS_ROOT / "thesis/edit_workspace/edit_pairs_v5.json"))
+    ap.add_argument("--pairs_json",  default=str(DATASETS_ROOT / "custom138/edit_pairs_v5.json"))
     ap.add_argument("--motion_root", default=str(DEFAULT_MOTION_ROOT))
     ap.add_argument("--fs_dir",      required=True)
     ap.add_argument("--prefix",      default="edit_fs")

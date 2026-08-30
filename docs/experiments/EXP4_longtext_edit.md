@@ -6,7 +6,7 @@
 The ability to edit long text containing multiple events by **changing one event while keeping
 the rest unchanged**. The original sample being edited is drawn from GT; the selection rule +
 region to be replaced + replacement content have already been built.
-- Edit pairs: `datasets/thesis/edit_workspace/edit_pairs_v5.json` (97 pairs, 43 pairs
+- Edit pairs: `datasets/custom138/edit_pairs_v5.json` (97 pairs, 43 pairs
   PM-eligible)
 
 ## 2. Generation method for both models

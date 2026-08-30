@@ -719,7 +719,7 @@ def main():
             or if the requested host/port cannot be bound.
     """
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pairs-json", default=str(WORKSPACE_ROOT / "datasets/thesis/edit_pairs_v2.json"))
+    ap.add_argument("--pairs-json", default=str(WORKSPACE_ROOT / "datasets/custom138/edit_pairs_v5.json"))
     ap.add_argument("--motion-dir", default=str(WORKSPACE_ROOT / "datasets/HumanML3D/single_motionnew"))
     ap.add_argument("--port",       type=int, default=8767)
     ap.add_argument("--host",       default="127.0.0.1")

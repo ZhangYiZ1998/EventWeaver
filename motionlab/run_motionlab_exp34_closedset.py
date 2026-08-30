@@ -42,7 +42,7 @@ from eval_per_sample_retrieval import load_model, load_normalizer, _default_ckpt
 SUBLIB_JSON = ROOT / "datasets/thesis/parallel_eval_sublibrary_raw30v3.json"
 DEMO20_JSON = ROOT / "datasets/thesis/experiments/demo20_meta_for_retrieval.json"
 DEMO20_GT_NPZ = ROOT / "datasets/thesis/experiments/demo20_gt_blended_rotroot135.npz"
-EDIT_JSON = ROOT / "datasets/thesis/edit_workspace/edit_pairs_v5.json"
+EDIT_JSON = ROOT / "datasets/custom138/edit_pairs_v5.json"
 
 EC_SUBLIB_DIR = ROOT / "motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/fullseq"
 EC_SUBLIB_GLOB = "event_parallel_epoch=194_rootv3_run*.npz"

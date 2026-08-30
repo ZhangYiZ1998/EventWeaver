@@ -60,7 +60,7 @@ sys.path.insert(0, str(DATASETS_ROOT))
 from mardm_decode_pipeline import MARDMDecodePipeline  # noqa: E402
 from rfmotion.data.Custom138 import _motion16_to_138  # noqa: E402  (T,22,16) -> (T,138), shared/model-agnostic
 
-DEFAULT_PAIRS_JSON = DATASETS_ROOT / "thesis" / "edit_workspace" / "edit_pairs_v5.json"
+DEFAULT_PAIRS_JSON = DATASETS_ROOT / "custom138" / "edit_pairs_v5.json"
 MOTION_DIR = DATASETS_ROOT / "HumanML3D" / "single_motionnew"
 OVERLAP_TOK = 2  # same boundary-clamp width MoLingo validated for its own event model
 

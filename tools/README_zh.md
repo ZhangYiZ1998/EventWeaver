@@ -152,7 +152,7 @@ key 清单内。
 
 ```bash
 python tools/view_motion.py \
-  --pairs-json datasets/thesis/edit_workspace/edit_pairs_v5.json \
+  --pairs-json datasets/custom138/edit_pairs_v5.json \
   --motion-dir datasets/HumanML3D/single_motionnew \
   --port 0 --json
 ```

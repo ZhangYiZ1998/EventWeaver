@@ -18,6 +18,11 @@
 - `HumanML3D/split_eventcache_raw30_v3/*.npy`：event 对齐起始帧的均值/方差统计
 - `HumanML3D/{mean,std,mean_new,std_new,mean_b_legacy16,std_b_legacy16,mean_vec,std_vec}.npy`：各特征版本的归一化统计量
 - `custom138/{Mean,Std}.npy`：CUSTOM138（138 维事件特征）归一化统计量
+- `custom138/canonical_ids_v2.jsonl`：EXP2 依据的 1934 条冻结 canonical 顺序。两条支路读的是同一份，
+  这正是它们逐样本输出可比的前提
+- `custom138/edit_pairs_v5.json`：EXP4 评测所用的 97 对替换 pair，含源/目标动作 id、被替换区间边界、
+  以及每对的 part-match 资格。其中含 HumanML3D 原句文本——该文本由 HumanML3D 作者以 MIT 自行分发，
+  故此处一并再分发，不要求读者自行重建
 - `animation/newproj/motion_event_cache_raw30_v3/{split_report_verb74_stratified,verb_whitelist_ge100_plus_selected_50_100,mirror_train_augmentation_report,target_verb_reextract_report}.json`：event 提取/动词白名单/镜像增强等过程报告
 
 ## 需自行下载后放置的内容（软链接占位，见对应位置）

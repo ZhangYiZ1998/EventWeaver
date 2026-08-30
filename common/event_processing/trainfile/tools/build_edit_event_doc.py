@@ -41,7 +41,7 @@ _DATASETS = _THIS.parents[4] / "datasets"   # <repo>/datasets
 
 SEMANTIC_V1_TEST = _DATASETS / "animation/newproj/motion_event_cache_semantic_v1/motion_event_cache_test.json"
 MOTION_DIR       = _DATASETS / "HumanML3D/single_motion"
-OUT_PATH         = _DATASETS / "thesis/edit_experiment_event_doc.json"
+OUT_PATH         = _DATASETS / "thesis/edit_workspace/edit_experiment_event_doc.json"
 
 # Events are parallel only when overlap exceeds 50% of the shorter span.
 PARALLEL_THR = 0.5

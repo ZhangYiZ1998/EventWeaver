@@ -23,8 +23,8 @@ otherwise summary reductions fail before the diagnostic JSON is written.
 
 Example:
     python motionlab/score_edit_pairs_b.py \
-        --pairs datasets/thesis/edit_pairs_v4.json \
-        --out datasets/thesis/edit_pairs_v4_b_scores.json
+        --pairs datasets/thesis/edit_workspace/edit_pairs_v4.json \
+        --out datasets/thesis/edit_workspace/edit_pairs_v4_b_scores.json
 """
 from __future__ import annotations
 
@@ -195,8 +195,8 @@ def main():
             computes ``min``/``max`` on the empty EC-score array before writing.
     """
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pairs", default="datasets/thesis/edit_pairs_v4.json")
-    ap.add_argument("--out",   default="datasets/thesis/edit_pairs_v4_b_scores.json")
+    ap.add_argument("--pairs", default="datasets/thesis/edit_workspace/edit_pairs_v4.json")
+    ap.add_argument("--out",   default="datasets/thesis/edit_workspace/edit_pairs_v4_b_scores.json")
     args = ap.parse_args()
 
     pairs_path = Path(args.pairs)

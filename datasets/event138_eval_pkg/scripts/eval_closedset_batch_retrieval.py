@@ -407,7 +407,7 @@ def main():
     # These defaults are conventional intermediate paths and may be overridden.
     ap.add_argument("--sublib_json", default=str(ROOT / "datasets/thesis/parallel_eval_sublibrary_raw30v3.json"))
     ap.add_argument("--demo20_json", default=str(ROOT / "datasets/thesis/experiments/demo20_meta_for_retrieval.json"))
-    ap.add_argument("--edit_json", default=str(ROOT / "datasets/thesis/edit_workspace/edit_pairs_v5.json"))
+    ap.add_argument("--edit_json", default=str(ROOT / "datasets/custom138/edit_pairs_v5.json"))
     ap.add_argument("--exp3_root", default=str(ROOT / "motionlab/experiments/mardm/exp3_production"))
     ap.add_argument("--exp4_ec_dir", default=str(ROOT / "datasets/thesis/edit_workspace/edit_results/mardm_eventbaseline"))
     ap.add_argument("--exp4_fs_dir", default=str(ROOT / "datasets/thesis/edit_workspace/edit_results/mardm_fullseq"))

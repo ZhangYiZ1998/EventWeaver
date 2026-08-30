@@ -70,7 +70,7 @@ CKPT_DIR   = REPO / "mogen/checkpoints/ms"
 VAE_CKPT   = CKPT_DIR / "vae_custom138_l2_2_32_1024_d3_kl_1e-05_cos_0.0/model/net_best_fid.ckpt"
 GEN_CKPT   = CKPT_DIR / "molingo_event_large_vae_custom138_136d/model/best.pth"
 MOTION_DIR = DATASETS / "HumanML3D/single_motionnew"
-PAIRS_JSON = DATASETS / "thesis/edit_workspace/edit_pairs_v5.json"
+PAIRS_JSON = DATASETS / "custom138/edit_pairs_v5.json"
 OUT_DIR    = DATASETS / "thesis/edit_workspace/edit_results/molingo_event"
 
 MODEL_SIZE  = "large"

@@ -30,8 +30,8 @@ region's first frame. The script creates the output directory and prints progres
 Usage:
   python infer_edit_fullseq.py \\
     --experiment-dir experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu \\
-    --pairs-json datasets/thesis/edit_pairs.json \\
-    --out-dir datasets/thesis/edit_results/fullseq \\
+    --pairs-json datasets/custom138/edit_pairs_v5.json \\
+    --out-dir datasets/thesis/edit_workspace/edit_results/fullseq \\
     --n-runs 20 --device cuda
 """
 from __future__ import annotations
