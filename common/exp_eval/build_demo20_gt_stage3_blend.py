@@ -47,7 +47,7 @@ from infer_custom138_examples import (
 from export_custom138_testset_eval_npz import _feats_to_rotroot135
 from models.smpl_joint import SMPLJoint
 from newproj.trainfile.tools.eval_parallel_core import load_judge, rotroot135_to_motion12, find_first_segment
-from newproj.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import _score_event, _judge_part6_result
+from newproj.trainfile.tools.judge_scoring import _score_event, _judge_part6_result
 from newproj.trainfile.tools.eval_parallel_core import compute_P_upper
 
 SM_ROOT = ROOT / "datasets/HumanML3D/single_motion"

@@ -336,7 +336,7 @@ def _render_preview(
 def _load_judge(args, spec: figure_spec.FigureSpec, device: Any):
     """Load the action/part judge with its assets resolved from the right directory."""
     from event_processing.trainfile.infer.judge_guidance_loader import _load_judge_for_guidance
-    from event_processing.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import (
+    from event_processing.trainfile.tools.judge_scoring import (
         _refresh_judge_head_masks,
     )
 
@@ -509,7 +509,7 @@ def _cmd_blend_timed(args, result, spec, clips_dir, out_dir, fps) -> None:
     if args.no_eval:
         return
 
-    from event_processing.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import (
+    from event_processing.trainfile.tools.judge_scoring import (
         _judge_part6_result,
         _part6_checks,
         _score_event,

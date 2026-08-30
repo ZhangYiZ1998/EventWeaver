@@ -62,7 +62,7 @@ store `rotroot135`, which must first be converted to `Motion12`.
 
 Main conversion function:
 
-- `common/event_processing/trainfile/tools/build_judge_user_study_blockBC_candidate_scores.py::_rotroot135_to_motion12`
+- `common/event_processing/trainfile/tools/judge_scoring.py::_rotroot135_to_motion12`
 
 Note: generation results may lack full displacement/velocity besides root; when constructing
 `Motion12`, the first 6 dimensions may be placeholder values — the current judge internally uses
@@ -95,7 +95,7 @@ part-match is only computed when a clear target body part can be parsed out of a
 | Purpose | Function / file |
 |---|---|
 | Extract single-side/bilateral target from local text | `common/event_processing/trainfile/tools/export_judge_partmatch_fulltest_events.py::_extended_target_from_local_text` |
-| Phrase search | `common/event_processing/trainfile/tools/build_judge_user_study_blockBC_source_events_v2.py::_collect_phrase_matches_from_local_text` |
+| Phrase search | `common/event_processing/trainfile/tools/event_records.py::_collect_phrase_matches_from_local_text` |
 | phrase2part source | `datasets/common/part_assign.py` |
 | target vs. verb-family compatibility | `common/event_processing/trainfile/tools/export_judge_partmatch_fulltest_events.py::_target_part_compatible_with_verb` |
 | hand/leg verb whitelist filter | `common/event_processing/trainfile/tools/export_judge_partmatch_fulltest_events.py::_passes_limb_verb_filter` |

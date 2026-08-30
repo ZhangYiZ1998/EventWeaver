@@ -107,12 +107,11 @@ common/event_processing/trainfile/train/trainact_fullbody_stage2_modifier_bounda
 common/event_processing/trainfile/tools/train_leg_laterality_regression_head.py
 common/event_processing/trainfile/tools/train_leg_laterality_head.py
 
-# The human user-study (block A/B/C) tooling is not published.
-# Note the two exceptions deliberately absent from this list:
-# build_judge_user_study_blockBC_candidate_scores.py and
-# build_judge_user_study_blockBC_source_events_v2.py are shared utility modules that
-# core evaluation scripts such as eval_event_level_judge_partmatch_current.py import.
-# Their names contain "user_study" but they are not user-study-specific and must stay.
+# No user-study tooling is published; the paper reports the study's results only.
+# Three modules that used to carry user-study names were in fact the shared judge
+# scoring, event-record and motion-loading library every evaluation entry point
+# depends on. They are now judge_scoring.py, event_records.py and
+# motion_sources.py, carry no user-study code, and are published.
 common/event_processing/trainfile/tools/analyze_judge_user_study_blockA_results.py
 common/event_processing/trainfile/tools/analyze_judge_user_study_blockBC_results.py
 common/event_processing/trainfile/tools/analyze_user_study_abc_results.py

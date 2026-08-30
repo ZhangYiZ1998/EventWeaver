@@ -40,7 +40,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".
 
 from models.action_judge import _compute_topk_k, mil_topk_pool_2d_masked
 from newproj.trainfile.infer.judge_guidance_loader import _load_judge_for_guidance
-from newproj.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import (
+from newproj.trainfile.tools.judge_scoring import (
     DEFAULT_CFG,
     DEFAULT_CKPT,
     DEFAULT_GEN_ROOTS,
@@ -50,11 +50,11 @@ from newproj.trainfile.tools.build_judge_user_study_blockBC_candidate_scores imp
     _refresh_judge_head_masks,
     _rotroot135_to_motion12,
 )
-from newproj.trainfile.tools.build_judge_user_study_blockBC_source_events_v2 import (
+from newproj.trainfile.tools.event_records import (
     CACHE_TEST_JSON,
     _is_mirror_item,
 )
-from newproj.trainfile.tools.export_judge_user_study_blockA_media import _resolve_motion_dirs
+from newproj.trainfile.tools.motion_sources import _resolve_motion_dirs
 
 
 DEFAULT_OUTPUT_JSON = Path("datasets/thesis/judge_event_action_fulltest_eval_consolidated_v1.json")

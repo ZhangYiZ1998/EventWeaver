@@ -38,7 +38,7 @@ import torch
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
 
-from newproj.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import (
+from newproj.trainfile.tools.judge_scoring import (
     DEFAULT_CFG,
     DEFAULT_CKPT,
     _ensure_human3d_stats_env,
@@ -48,12 +48,12 @@ from newproj.trainfile.tools.build_judge_user_study_blockBC_candidate_scores imp
     _refresh_judge_head_masks,
     _rotroot135_to_motion12,
 )
-from newproj.trainfile.tools.build_judge_user_study_blockBC_source_events_v2 import (
+from newproj.trainfile.tools.event_records import (
     CACHE_TEST_JSON,
     _is_mirror_item,
 )
 from newproj.trainfile.tools.eval_judge_event_action_fulltest import _score_motion12_batch
-from newproj.trainfile.tools.export_judge_user_study_blockA_media import _resolve_motion_dirs
+from newproj.trainfile.tools.motion_sources import _resolve_motion_dirs
 from newproj.trainfile.infer.judge_guidance_loader import _load_judge_for_guidance
 from newproj.trainfile.tools import eval_judge_longseq_randomtext_test20 as part_rules
 from newproj.trainfile.tools.leg_laterality_official_standard import (

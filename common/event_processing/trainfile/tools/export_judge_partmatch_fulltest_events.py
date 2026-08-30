@@ -38,7 +38,7 @@ from pathlib import Path as _Path
 
 CACHE_TEST_JSON = _Path("datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_test.json")
 DEFAULT_ELIGIBLE_EVENTS_JSON = _Path("datasets/thesis/judge_partmatch_fulltest_events_v1.json")
-from newproj.trainfile.tools.build_judge_user_study_blockBC_source_events_v2 import (
+from newproj.trainfile.tools.event_records import (
     PART6_NAMES,
     _collect_phrase_matches_from_local_text,
     _event_record,

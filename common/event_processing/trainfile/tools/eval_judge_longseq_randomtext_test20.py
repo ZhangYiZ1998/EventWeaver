@@ -103,7 +103,7 @@ def _load_runtime_helpers() -> None:
     from newproj.data.motion_event_cache import (
         select_high_confidence_events_from_lines as _select_high_confidence_events_from_lines,
     )
-    from newproj.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import (
+    from newproj.trainfile.tools.judge_scoring import (
         _ensure_human3d_stats_env as _ensure_stats,
         _judge_part6_result as _part6_result,
         _part6_checks as _checks,

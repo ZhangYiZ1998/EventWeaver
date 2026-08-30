@@ -43,7 +43,7 @@ judge 评测统一使用 `Motion12` 表示。很多生成 `.npz` 中保存的是
 
 主要转换函数：
 
-- `common/event_processing/trainfile/tools/build_judge_user_study_blockBC_candidate_scores.py::_rotroot135_to_motion12`
+- `common/event_processing/trainfile/tools/judge_scoring.py::_rotroot135_to_motion12`
 
 注意：生成结果中除 root 外可能没有完整位移/速度，构造 `Motion12` 时前 6 维可以是占位值；当前 judge 内部主要使用角度相关特征，因此这不影响当前 judge 评分口径。
 
@@ -72,7 +72,7 @@ part-match 只在 event 的 `local_text` 中能解析出明确目标部位时计
 | 用途 | 函数 / 文件 |
 |---|---|
 | 从 local text 提取单侧/双侧 target | `common/event_processing/trainfile/tools/export_judge_partmatch_fulltest_events.py::_extended_target_from_local_text` |
-| phrase 搜索 | `common/event_processing/trainfile/tools/build_judge_user_study_blockBC_source_events_v2.py::_collect_phrase_matches_from_local_text` |
+| phrase 搜索 | `common/event_processing/trainfile/tools/event_records.py::_collect_phrase_matches_from_local_text` |
 | phrase2part 来源 | `datasets/common/part_assign.py` |
 | target 与 verb family 兼容性 | `common/event_processing/trainfile/tools/export_judge_partmatch_fulltest_events.py::_target_part_compatible_with_verb` |
 | hand/leg verb 白名单过滤 | `common/event_processing/trainfile/tools/export_judge_partmatch_fulltest_events.py::_passes_limb_verb_filter` |

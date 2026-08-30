@@ -292,7 +292,7 @@ def evaluate_gt_repeats(
     regression_leg_laterality_head_ckpt = regression_leg_laterality_head_ckpt.resolve()
 
     dataset = _load_gt_dataset(exp_config, split)
-    from newproj.trainfile.tools.export_judge_user_study_blockA_media import _load_motion12, _resolve_motion_dirs
+    from newproj.trainfile.tools.motion_sources import _load_motion12, _resolve_motion_dirs
 
     base._load_motion12 = _load_motion12
     motion_dirs = _resolve_motion_dirs()

@@ -227,7 +227,7 @@ def execute(args, result: cli.RunResult) -> None:
         resolve_smpl_model_path,
     )
     from event_processing.trainfile.infer.judge_guidance_loader import _load_judge_for_guidance
-    from event_processing.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import (
+    from event_processing.trainfile.tools.judge_scoring import (
         _refresh_judge_head_masks,
     )
 

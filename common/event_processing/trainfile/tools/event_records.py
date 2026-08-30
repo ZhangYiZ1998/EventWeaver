@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""Select source events for the Block-B/C judge user study.
+"""Event records: read the event cache and build one record per event.
 
-This EXP1 user-study preparation stage selects two diverse, non-mirrored test
-events per supported verb, with a preference for prompts that identify one
-judge-compatible limb target.
+``_load_items`` reads the test-split event cache named by ``CACHE_TEST_JSON``;
+``_is_mirror_item`` identifies the mirror-augmented entries that validation and
+test must exclude. ``_collect_phrase_matches_from_local_text`` resolves an
+event's ``local_text`` against the body-part phrase table, and ``_event_record``
+assembles the verb, segment bounds, part target and compatibility flags that the
+part-match rules consume.
 
-Inputs: The event-cache JSON at ``CACHE_TEST_JSON`` (top-level ``items`` map)
-    and ``VERB_POOL_41`` from the Block-A index builder.
-Outputs: ``DEFAULT_OUTPUT``, a JSON object with ``metadata`` and a ``verbs``
-    map; each verb records candidate counts and an ``events`` list containing
-    keys, frame segments, text, part hints, judge masks, and optional
-    ``c_target`` metadata.
-
-Example:
-    python common/event_processing/trainfile/tools/build_judge_user_study_blockBC_source_events_v2.py
+This is a library module: it has no command-line interface, and the evaluation
+entry points under this directory import from it.
 """
 
 from __future__ import annotations
@@ -36,9 +32,6 @@ from common.part_assign import phrase2part, verb2parts
 CACHE_TEST_JSON = Path(
     "datasets/animation/newproj/motion_event_cache_raw30_v3/motion_event_cache_test.json"
 )
-BLOCKA_INDEX_SCRIPT = Path("datasets/newproj/trainfile/tools/build_judge_user_study_blockA_index.py")
-DEFAULT_OUTPUT = Path("datasets/thesis/judge_user_study_blockBC_source_events_v2.json")
-TARGET_PER_VERB = 2
 SIDE_TOKENS = {"left", "right"}
 POSSESSIVE_TOKENS = {"his", "her", "their"}
 PART6_NAMES = ["spine", "lhand", "rhand", "lleg", "rleg", "root"]
@@ -52,31 +45,6 @@ _PHRASE_ITEMS = sorted(
     ],
     key=lambda kv: (-len(kv[0]), kv[0]),
 )
-
-
-def _load_verb_pool() -> List[str]:
-    """Load the Block-A ``VERB_POOL_41`` literal without importing its script.
-
-    Returns:
-        Ordered verb strings parsed from the assignment in
-        ``BLOCKA_INDEX_SCRIPT``.
-
-    Raises:
-        RuntimeError: If the source file has no supported assignment.
-    """
-    module = ast.parse(BLOCKA_INDEX_SCRIPT.read_text())
-    for node in module.body:
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id == "VERB_POOL_41":
-                    return list(ast.literal_eval(node.value))
-        if (
-            isinstance(node, ast.AnnAssign)
-            and isinstance(node.target, ast.Name)
-            and node.target.id == "VERB_POOL_41"
-        ):
-            return list(ast.literal_eval(node.value))
-    raise RuntimeError("VERB_POOL_41 not found")
 
 
 def _load_items() -> Dict[str, Any]:
@@ -250,181 +218,3 @@ def _event_record(key: str, item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     }
 
 
-def _iter_per_verb_records(verb_pool: Sequence[str]) -> Dict[str, List[Dict[str, Any]]]:
-    items = _load_items()
-    per_verb: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    for key, item in items.items():
-        verb = str(item.get("act", ""))
-        if verb not in verb_pool or _is_mirror_item(item):
-            continue
-        rec = _event_record(key, item)
-        if rec is None:
-            continue
-        per_verb[verb].append(rec)
-    return per_verb
-
-
-def _sort_c_first(records: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    # Text-only ordering. Prefer clean unique-part6 prompts, then clearer medium-length text.
-    def key_fn(rec: Dict[str, Any]):
-        c_target = dict(rec.get("c_target") or {})
-        target_part6 = str(c_target.get("part6") or "")
-        side_specific = 1 if target_part6 in {"lhand", "rhand", "lleg", "rleg"} else 0
-        clean_phrase = 1 if int(rec.get("_phrase_count", 0)) == 1 else 0
-        has_side = 1 if len(rec.get("side_tokens", []) or []) == 1 else 0
-        return (
-            1 if rec.get("c_target") else 0,
-            side_specific,
-            clean_phrase,
-            has_side,
-            int(rec.get("_len_band", 0)),
-            int(rec.get("_len_dist", -999)),
-            -len(str(rec.get("local_text", ""))),
-            str(rec.get("local_text", "")),
-            str(rec.get("key", "")),
-        )
-
-    return sorted(records, key=key_fn, reverse=True)
-
-
-def _pick_two(records: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    ordered = _sort_c_first(records)
-    chosen: List[Dict[str, Any]] = []
-    used_templates: set[str] = set()
-    used_names: set[str] = set()
-
-    def _try_add(pool: Sequence[Dict[str, Any]], *, require_c: Optional[bool], distinct_part6: bool) -> None:
-        nonlocal chosen
-        for rec in pool:
-            if len(chosen) >= TARGET_PER_VERB:
-                return
-            if str(rec.get("key")) in {str(x.get("key")) for x in chosen}:
-                continue
-            if str(rec.get("template_key", "")) in used_templates:
-                continue
-            if str(rec.get("name", "")) in used_names:
-                continue
-            if require_c is True and not rec.get("c_target"):
-                continue
-            if require_c is False and rec.get("c_target"):
-                continue
-            if distinct_part6 and chosen and rec.get("c_target") and chosen[0].get("c_target"):
-                if str(rec["c_target"].get("part6")) == str(chosen[0]["c_target"].get("part6")):
-                    continue
-            chosen.append(rec)
-            used_templates.add(str(rec.get("template_key", "")))
-            used_names.add(str(rec.get("name", "")))
-
-    c_records = [r for r in ordered if r.get("c_target")]
-    non_c_records = [r for r in ordered if not r.get("c_target")]
-
-    # Best case for C: same limb family, opposite side, e.g. left/right hand or left/right leg.
-    best_pair = None
-    best_pair_rank = None
-    for i, a in enumerate(c_records):
-        pa = str((a.get("c_target") or {}).get("part6", ""))
-        fa = str((a.get("c_target") or {}).get("family4", ""))
-        for j, b in enumerate(c_records[i + 1 :], start=i + 1):
-            pb = str((b.get("c_target") or {}).get("part6", ""))
-            fb = str((b.get("c_target") or {}).get("family4", ""))
-            if fa != fb:
-                continue
-            if {pa, pb} not in ({"lhand", "rhand"}, {"lleg", "rleg"}):
-                continue
-            if a.get("template_key") == b.get("template_key"):
-                continue
-            if a.get("name") == b.get("name"):
-                continue
-            rank = i + j
-            if best_pair is None or rank < best_pair_rank:
-                best_pair = (a, b)
-                best_pair_rank = rank
-    if best_pair is not None:
-        for rec in best_pair:
-            chosen.append(rec)
-            used_templates.add(str(rec.get("template_key", "")))
-            used_names.add(str(rec.get("name", "")))
-        return chosen
-
-    # Prefer two clean C-capable events when the verb naturally supports side-specific limb control.
-    _try_add(c_records, require_c=True, distinct_part6=False)
-    _try_add(c_records, require_c=True, distinct_part6=False)
-    _try_add(non_c_records, require_c=False, distinct_part6=False)
-    _try_add(ordered, require_c=None, distinct_part6=False)
-    return chosen[:TARGET_PER_VERB]
-
-
-def build_output(verb_pool: Sequence[str]) -> Dict[str, Any]:
-    """Build the deterministic Block-B/C source-event manifest.
-
-    Selection is text-only: mirror augmentations and empty prompts are
-    excluded, prompt templates and source names are kept diverse, and at most
-    ``TARGET_PER_VERB`` (currently two) events are retained. Judge/GT scores
-    are deliberately not thresholded at this preparation stage.
-
-    Args:
-        verb_pool: Ordered verbs to include, including verbs with no candidates.
-
-    Returns:
-        JSON-serializable mapping with ``metadata`` and ``verbs``. Each
-        ``verbs[verb]`` entry contains selection counts and ``events``; event
-        segments are integer frame-index pairs and ``gp``/``phrase_mask7`` are
-        integer part masks.
-    """
-    per_verb = _iter_per_verb_records(verb_pool)
-    verbs_out: Dict[str, Any] = {}
-    c_focus_count = 0
-    for verb in verb_pool:
-        candidates = list(per_verb.get(verb, []))
-        chosen = _pick_two(candidates)
-        c_count = sum(1 for rec in chosen if rec.get("c_target"))
-        if c_count:
-            c_focus_count += 1
-        for rec in chosen:
-            rec.pop("_n_words", None)
-            rec.pop("_len_band", None)
-            rec.pop("_len_dist", None)
-            rec.pop("_phrase_count", None)
-        verbs_out[verb] = {
-            "available_text_candidates_test": len(candidates),
-            "selected_count": len(chosen),
-            "c_focus_verb": bool(c_count),
-            "selected_c_count": c_count,
-            "events": chosen,
-        }
-    return {
-        "metadata": {
-            "generated_at": datetime.now(timezone.utc).isoformat(),
-            "study_version": "blockBC_source_events_v2",
-            "source_cache_json": str(CACHE_TEST_JSON),
-            "splits": ["test"],
-            "mirror_filtered": True,
-            "selection_policy": (
-                "Select exactly two source events per verb from the test-set event cache. "
-                "Use text-only criteria: non-empty local_text, no mirror, template diversity, "
-                "moderate prompt length, and preference for events whose local_text resolves to a unique part6 target. "
-                "For C-capable events, the parsed part6 target must also be compatible with the current judge verb-part family mask. "
-                "No judge/GT score filtering is used for this source-event selection."
-            ),
-            "target_per_verb": TARGET_PER_VERB,
-            "num_verbs": len(verb_pool),
-            "c_focus_verbs": c_focus_count,
-        },
-        "verbs": verbs_out,
-    }
-
-
-def main() -> None:
-    verb_pool = _load_verb_pool()
-    out = build_output(verb_pool)
-    DEFAULT_OUTPUT.write_text(json.dumps(out, ensure_ascii=True, indent=2), encoding="utf-8")
-    total_events = sum(len(rec["events"]) for rec in out["verbs"].values())
-    print(f"[blockBC-source-v2] wrote: {DEFAULT_OUTPUT}")
-    print(
-        f"[blockBC-source-v2] verbs={out['metadata']['num_verbs']} "
-        f"events={total_events} c_focus_verbs={out['metadata']['c_focus_verbs']}"
-    )
-
-
-if __name__ == "__main__":
-    main()

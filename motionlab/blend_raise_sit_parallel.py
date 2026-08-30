@@ -134,7 +134,7 @@ def main() -> None:
 
     # Apply the standard EXP3 segment/intersection evaluation.
     from newproj.trainfile.infer.judge_guidance_loader import _load_judge_for_guidance
-    from newproj.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import _refresh_judge_head_masks
+    from newproj.trainfile.tools.judge_scoring import _refresh_judge_head_masks
     from newproj.trainfile.tools.eval_parallel_core import eval_pair_on_generated, rotroot135_to_motion12
 
     JUDGE_CFG = DATASETS_ROOT / "configs/dis.yaml"

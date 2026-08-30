@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "datasets"))  # Compatibility aliases expose legac
 from event_processing.trainfile.tools.eval_parallel_core import (
     load_judge, compute_P_upper,
 )
-from event_processing.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import (
+from event_processing.trainfile.tools.judge_scoring import (
     _score_event, _judge_part6_result, _load_motion12,
 )
 _SM_DIRS = [ROOT / "datasets/HumanML3D/single_motion"]

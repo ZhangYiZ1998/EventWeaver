@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "motionlab"))
 sys.path.insert(0, str(ROOT / "common"))
 sys.path.insert(0, str(ROOT / "datasets"))  # Compatibility aliases expose legacy imports.
 from event_processing.trainfile.tools.eval_parallel_core import load_judge
-from event_processing.trainfile.tools.build_judge_user_study_blockBC_candidate_scores import _score_event, _load_motion12
+from event_processing.trainfile.tools.judge_scoring import _score_event, _load_motion12
 from event_processing.trainfile.tools.export_judge_partmatch_fulltest_events import _extended_target_from_local_text as parse_part
 
 CACHE = ROOT / "datasets/animation/newproj/motion_event_cache_raw30_v3"
