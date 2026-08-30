@@ -201,6 +201,10 @@ means retraining them yourself with the configs under `motionlab/configs/`. The 
 rotroot135 NPZ format, after which everything goes through the same evaluation entry points as
 motionlab (Step 7).
 
+Each model has a short pipeline map listing its entry points per experiment:
+[`mardm/docs/MARDM_PIPELINE.md`](mardm/docs/MARDM_PIPELINE.md) and
+[`molingo/docs/MOLINGO_PIPELINE.md`](molingo/docs/MOLINGO_PIPELINE.md).
+
 ### Step 7: Evaluation protocol (read before reproducing any numbers)
 
 All models' generated results are evaluated through a single unified path:

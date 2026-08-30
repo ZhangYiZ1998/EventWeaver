@@ -157,6 +157,10 @@ MoLingo 列为实测对比基线，因而没有为它们冻结官方 checkpoint�
 `export_mardm_testset_eval_npz.py`、`infer_mardm_freetext_chain_batch.py`）负责把各自生成结果
 转换为统一的 rotroot135 NPZ 格式，之后走与 motionlab 相同的评测入口（步骤 7）。
 
+两个模型各有一份简略的流程速查，按实验列出各自的入口：
+[`mardm/docs/MARDM_PIPELINE_zh.md`](mardm/docs/MARDM_PIPELINE_zh.md) 与
+[`molingo/docs/MOLINGO_PIPELINE_zh.md`](molingo/docs/MOLINGO_PIPELINE_zh.md)。
+
 ### 步骤 7：评测口径说明（复现数值前必读）
 
 所有模型的生成结果统一通过 `datasets/event138_eval_pkg/scripts/`（或部分历史流程用到的

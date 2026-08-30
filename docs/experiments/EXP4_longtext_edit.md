@@ -148,3 +148,55 @@ to MARDM.
 consistently point to ①ec broadly leading ③fs, without exception. R@ absolute values under the
 closed-set protocol are markedly higher than under the random 63-pool protocol (the same
 pool-composition-sensitivity pattern observed in EXP3), but the ranking conclusion remains stable.
+
+## 7. Where the edit pairs come from
+
+`datasets/custom138/edit_pairs_v5.json` **ships with this repository** — the 97 pairs the table
+in §4 is computed over. Nothing below needs to be run to reproduce EXP4; this section documents
+how the file was assembled, and how to build a comparable set of your own.
+
+### 7.1 The assembly chain
+
+| Step | Entry point | Reads | Writes |
+|---|---|---|---|
+| 1 | `common/event_processing/trainfile/tools/build_semantic_motion_event_cache.py` | the raw30_v3 event cache + `traindis` dictionaries | `datasets/animation/newproj/motion_event_cache_semantic_v1/motion_event_cache_{train,val,test}.json` |
+| 2 | `common/event_processing/trainfile/tools/build_edit_event_doc.py` | the semantic_v1 test cache + `HumanML3D/single_motion/` | `datasets/thesis/edit_workspace/edit_experiment_event_doc.json` — the multi-event test samples that supply the A slots |
+| 3 | `motionlab/build_edit_pairs.py` | that document + the semantic_v1 cache directory | a pair set: A slot to replace, B event to replace it with, part-match eligibility |
+| 4 | `motionlab/score_edit_pairs_b.py` | a pair set | per-pair judge action score and part-match diagnostics for the B events |
+
+Steps 1 and 2 write into locations this repository does not publish, so pass explicit paths
+(`--out_dir`, and for step 3 `--doc` / `--cache-dir` / `--out`) if you do not want to recreate the
+authors' layout.
+
+### 7.2 What a rerun gives you, and what it does not
+
+Step 3 with its defaults produces **120 pairs**; the published set is **97**. The 97 are a strict
+subset of the 120 — every one of them appears there — and carry four extra fields
+(`b_ec_score`, `b_pm_method`, `b_pm_pass`, `b_pm_target_key`) that step 4 computes. So the
+published set was cut from the larger one by merging step 4's scores back in and filtering.
+
+**That merge-and-filter step is not part of this release**, and its threshold cannot be inferred
+from what is here: the lowest `b_ec_score` surviving in the published file is 0.503, which
+matches neither `--judge-ec-threshold` (0.40) nor any other default. A rerun therefore gives a
+comparable pair set built by the same rules, not this one. Use the shipped file for any number
+meant to be compared against §4, §5 or §6.
+
+### 7.3 Building your own pair set
+
+```bash
+# 3. assemble pairs (seeded; the same arguments give the same set)
+python motionlab/build_edit_pairs.py \
+  --doc       <WORK>/edit_experiment_event_doc.json \
+  --cache-dir datasets/animation/newproj/motion_event_cache_semantic_v1 \
+  --out       <WORK>/edit_pairs.json \
+  --n-target 120 --seed 42
+
+# 4. score the B events of that set (needs the judge checkpoint)
+python motionlab/score_edit_pairs_b.py \
+  --pairs <WORK>/edit_pairs.json \
+  --out   <WORK>/edit_pairs_b_scores.json
+```
+
+Both steps are deterministic under a fixed `--seed`. Every downstream entry point takes the pair
+file as an argument (`--pairs-json`, `--pairs_json` or `--edit_json` depending on the script), so
+a set of your own can be run end to end without touching the shipped one.

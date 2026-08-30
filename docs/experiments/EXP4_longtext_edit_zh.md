@@ -93,3 +93,50 @@ MARDM同样跑①ec（短边界token clamp，MAR掩码clamping）/③fs（整窗
 | ③ fs | 1.3491 ± 0.0057 | 0.0760 ± 0.0181 | 0.1313 ± 0.0284 | 0.1958 ± 0.0259 | 10 |
 
 **结论**：三种口径（6.1 judge、6.2随机63-pool、6.3拆分2×48闭集）全部一致指向①ec全面领先③fs，无一例外。闭集口径下R@绝对值明显高于随机63-pool口径（同EXP3观察到的pool构成敏感性规律），但排序结论稳定不变。
+
+## 7. 编辑对从哪来
+
+`datasets/custom138/edit_pairs_v5.json` **随本仓库发布**——就是 §4 表格所依据的那 97 对。复现
+EXP4 不需要跑下面任何一步；本节说明这份文件是怎么组装出来的，以及如何构建一份自己的同类集合。
+
+### 7.1 组装链
+
+| 步骤 | 入口 | 读 | 写 |
+|---|---|---|---|
+| 1 | `common/event_processing/trainfile/tools/build_semantic_motion_event_cache.py` | raw30_v3 event cache + `traindis` 字典 | `datasets/animation/newproj/motion_event_cache_semantic_v1/motion_event_cache_{train,val,test}.json` |
+| 2 | `common/event_processing/trainfile/tools/build_edit_event_doc.py` | semantic_v1 的 test cache + `HumanML3D/single_motion/` | `datasets/thesis/edit_workspace/edit_experiment_event_doc.json`——提供 A 槽的多事件测试样本 |
+| 3 | `motionlab/build_edit_pairs.py` | 上一步的文档 + semantic_v1 缓存目录 | 一份 pair 集合：待替换的 A 槽、用来替换的 B 事件、以及 part-match 资格 |
+| 4 | `motionlab/score_edit_pairs_b.py` | 一份 pair 集合 | 每对 B 事件的 judge 动作分与 part-match 诊断 |
+
+第 1、2 步写入的位置本仓库不发布，若不想重建作者的目录布局，显式传路径即可
+（`--out_dir`；第 3 步是 `--doc` / `--cache-dir` / `--out`）。
+
+### 7.2 重跑能得到什么、不能得到什么
+
+第 3 步按默认参数产出 **120 对**，而发布的这份是 **97 对**。这 97 对是 120 对的严格子集——每一
+对都能在里面找到——并多出 4 个字段（`b_ec_score`、`b_pm_method`、`b_pm_pass`、`b_pm_target_key`），
+正是第 4 步算出来的。也就是说，发布的这份是把第 4 步的打分合并回去再过滤，从大集合里切出来的。
+
+**这个"合并 + 过滤"的步骤不在本次发布内容里**，而且它的阈值无法从现有内容推断：发布文件里存活
+的 `b_ec_score` 最小值是 0.503，既不等于 `--judge-ec-threshold`（0.40），也对不上任何其他默认值。
+所以重跑得到的是一份按同样规则构建的、可比的 pair 集合，而不是这一份。**任何要与 §4、§5、§6
+对照的数字，都请用随仓库发布的这份文件。**
+
+### 7.3 构建自己的 pair 集合
+
+```bash
+# 3. 组装 pair（带种子；同样的参数得到同样的集合）
+python motionlab/build_edit_pairs.py \
+  --doc       <WORK>/edit_experiment_event_doc.json \
+  --cache-dir datasets/animation/newproj/motion_event_cache_semantic_v1 \
+  --out       <WORK>/edit_pairs.json \
+  --n-target 120 --seed 42
+
+# 4. 给该集合的 B 事件打分（需要 judge checkpoint）
+python motionlab/score_edit_pairs_b.py \
+  --pairs <WORK>/edit_pairs.json \
+  --out   <WORK>/edit_pairs_b_scores.json
+```
+
+两步在固定 `--seed` 下都是确定性的。下游每个入口都把 pair 文件作为参数接收（视脚本不同为
+`--pairs-json`、`--pairs_json` 或 `--edit_json`），所以自建集合可以端到端跑通，不必动发布的那份。
