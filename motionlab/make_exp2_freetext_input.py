@@ -21,6 +21,10 @@ The shuffle consumes the RNG once per name in list order, so ``--limit N`` (a pr
 of the list) reproduces the full run's draw for those names. ``--names`` selects an
 arbitrary subset and therefore draws different captions - fine for a smoke test, not
 for reproducing a published run.
+
+Example:
+    python motionlab/make_exp2_freetext_input.py \
+      --run-id 0 --out <OUT>/eb/input/exp2_input_run0.jsonl
 """
 from __future__ import annotations
 
