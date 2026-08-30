@@ -63,12 +63,12 @@ DEFAULT_BANKS = [
     (
         "event_baseline",
         "EventBaseline",
-        "MotionLab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/exports/mb_s1/run_01/results_rotroot135.npz",
+        "motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/exports/mb_s1/run_01/results_rotroot135.npz",
     ),
     (
         "fullseq",
         "FullSeq",
-        "MotionLab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/exports/fs_on_events/run_01/results_rotroot135.npz",
+        "motionlab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/exports/fs_on_events/run_01/results_rotroot135.npz",
     ),
 ]
 

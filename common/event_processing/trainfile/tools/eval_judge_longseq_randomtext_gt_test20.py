@@ -39,7 +39,7 @@ import eval_judge_longseq_randomtext_test20 as base
 
 
 DEFAULT_EXP_CONFIG = Path(
-    "MotionLab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/"
+    "motionlab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/"
     "config_2026-06-08-05-25-48_train.yaml"
 )
 DEFAULT_OUTPUT = Path("datasets/thesis/judge_longseq_randomtext_gt_test20_eval_v1.json")
@@ -60,7 +60,7 @@ def _load_gt_dataset(cfg_path: Path, split: str):
         on the raw 30-fps timeline.
     """
     base._load_runtime_helpers()
-    from MotionLab.rfmotion.data.Custom138 import Custom138TextDataset
+    from rfmotion.data.Custom138 import Custom138TextDataset
 
     cfg = OmegaConf.load(cfg_path)
     cfg.DATASET.CUSTOM138.USE_EVENT_SEGMENTS = False

@@ -70,10 +70,10 @@ DEFAULT_OUTPUT_CSV = DEFAULT_OUTDIR / "event_level_judge_partmatch_current_v1.cs
 DEFAULT_OUTPUT_MD = DEFAULT_OUTDIR / "event_level_judge_partmatch_current_v1.md"
 
 DEFAULT_GEN_ROOTS = [
-    Path("MotionLab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/exports/mb_s1"),
-    Path("MotionLab/experiments/rfmotion_seperate/custom138_text_stage1_integrated_lora_fromtextbaseline_2gpu/exports/mb_i1"),
-    Path("MotionLab/experiments/rfmotion_seperate/custom138_text_stage2_separated_froms1integratedbest_epoch24_20260602_233720/exports/mb_i2"),
-    Path("MotionLab/experiments/rfmotion_seperate/custom138_text_stage2_separated_fromtb2best_epoch194_20260530_134403/exports/mb_s2"),
+    Path("motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/exports/mb_s1"),
+    Path("motionlab/experiments/rfmotion_seperate/custom138_text_stage1_integrated_lora_fromtextbaseline_2gpu/exports/mb_i1"),
+    Path("motionlab/experiments/rfmotion_seperate/custom138_text_stage2_separated_froms1integratedbest_epoch24_20260602_233720/exports/mb_i2"),
+    Path("motionlab/experiments/rfmotion_seperate/custom138_text_stage2_separated_fromtb2best_epoch194_20260530_134403/exports/mb_s2"),
 ]
 
 ACTION_FIELDS = ["topk_010_prob", "topk_010_logit", "topk_005_prob", "focused_mean_prob"]

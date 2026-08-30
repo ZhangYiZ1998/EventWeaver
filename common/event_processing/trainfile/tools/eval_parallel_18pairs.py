@@ -58,7 +58,7 @@ from eval_parallel_core import (   # noqa: E402
 )
 
 # Default MotionLab experiment root.
-DEFAULT_MOTIONLAB_EXP = _ROOT / "MotionLab/experiments/rfmotion_seperate"
+DEFAULT_MOTIONLAB_EXP = _ROOT / "motionlab/experiments/rfmotion_seperate"
 
 # Default model specifications; override with --models.
 DEFAULT_MODELS = [

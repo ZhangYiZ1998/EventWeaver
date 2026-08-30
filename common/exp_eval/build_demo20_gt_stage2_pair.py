@@ -69,12 +69,10 @@ def load_demos():
         ``upper_part``, and optional requested length.
 
     Raises:
-        OSError: If the uppercase ``MotionLab`` generator path cannot be read;
-            this occurs in a case-sensitive checkout containing only
-            ``motionlab``.
+        OSError: If ``motionlab/gen_custom_parallel_demo.py`` cannot be read.
         SyntaxError: If its extracted ``CUSTOM_PAIRS`` value is not literal data.
     """
-    src = (ROOT / "MotionLab/gen_custom_parallel_demo.py").read_text(encoding="utf-8", errors="replace")
+    src = (ROOT / "motionlab/gen_custom_parallel_demo.py").read_text(encoding="utf-8", errors="replace")
     i = src.find("CUSTOM_PAIRS"); j = src.find("[", i); d = 0
     for k in range(j, len(src)):
         if src[k] == "[": d += 1

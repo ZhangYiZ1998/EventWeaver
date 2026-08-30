@@ -43,7 +43,7 @@ DEFAULT_CFG = Path("datasets/configs/dis.yaml")
 DEFAULT_CKPT = Path("datasets/checkpoints/actdis/stage2_joint/stage2_consolidated.ckpt")
 PART6_NAMES = ["spine", "lhand", "rhand", "lleg", "rleg", "root"]
 DEFAULT_NPZ_GLOB = Path(
-    "MotionLab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/"
+    "motionlab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/"
     "eval_exports/test_epoch=844_rootv3_run*.npz"
 )
 DEFAULT_OUTPUT = Path("datasets/thesis/judge_longseq_randomtext_test20_eval_v1.json")

@@ -45,16 +45,16 @@ CHAIN_COLORS = ["#1d5fd0", "#ef3b20", "#242424", "#6e9d8a", "#7e62a3"]
 
 PRESETS = {
     "event": [
-        ("event_baseline", "EventBaseline", "MotionLab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/exports/mb_s1/run_01/results_rotroot135.npz"),
-        ("fullseq", "FullSeq", "MotionLab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/exports/fs_on_events/run_01/results_rotroot135.npz"),
+        ("event_baseline", "EventBaseline", "motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/exports/mb_s1/run_01/results_rotroot135.npz"),
+        ("fullseq", "FullSeq", "motionlab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/exports/fs_on_events/run_01/results_rotroot135.npz"),
     ],
     "parallel": [
-        ("event_baseline", "EventBaseline Parallel", "MotionLab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/fullseq/event_parallel_epoch=194_rootv3_run00.npz"),
-        ("fullseq", "FullSeq Parallel", "MotionLab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/fullseq/val_parallel_epoch=844_rootv3_run00.npz"),
+        ("event_baseline", "EventBaseline Parallel", "motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/fullseq/event_parallel_epoch=194_rootv3_run00.npz"),
+        ("fullseq", "FullSeq Parallel", "motionlab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/fullseq/val_parallel_epoch=844_rootv3_run00.npz"),
     ],
     "longtext": [
-        ("event_chain", "EventChain", "MotionLab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/freetext_chain_test/test_chain_run1.npz"),
-        ("fullseq", "FullSeq", "MotionLab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/freetext_direct/fs_freetext_run00.npz"),
+        ("event_chain", "EventChain", "motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/freetext_chain_test/test_chain_run1.npz"),
+        ("fullseq", "FullSeq", "motionlab/experiments/rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu/freetext_direct/fs_freetext_run00.npz"),
     ],
 }
 

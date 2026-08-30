@@ -53,10 +53,10 @@ DEFAULT_OUTPUT = Path("datasets/thesis/judge_user_study_blockBC_candidate_scores
 DEFAULT_CFG = Path("datasets/configs/dis.yaml")
 DEFAULT_CKPT = Path("datasets/checkpoints/actdis/stage2_joint/stage2_consolidated.ckpt")
 DEFAULT_GEN_ROOTS = [
-    Path("MotionLab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/exports/mb_s1"),
-    Path("MotionLab/experiments/rfmotion_seperate/custom138_text_stage1_integrated_lora_fromtextbaseline_2gpu/exports/mb_i1"),
-    Path("MotionLab/experiments/rfmotion_seperate/custom138_text_stage2_separated_fromtb2best_epoch194_20260530_134403/exports/mb_s2"),
-    Path("MotionLab/experiments/rfmotion_seperate/custom138_text_stage2_separated_froms1integratedbest_epoch24_20260602_233720/exports/mb_i2"),
+    Path("motionlab/experiments/rfmotion_seperate/custom138_text_baseline_2gpu/exports/mb_s1"),
+    Path("motionlab/experiments/rfmotion_seperate/custom138_text_stage1_integrated_lora_fromtextbaseline_2gpu/exports/mb_i1"),
+    Path("motionlab/experiments/rfmotion_seperate/custom138_text_stage2_separated_fromtb2best_epoch194_20260530_134403/exports/mb_s2"),
+    Path("motionlab/experiments/rfmotion_seperate/custom138_text_stage2_separated_froms1integratedbest_epoch24_20260602_233720/exports/mb_i2"),
 ]
 PART6_NAMES = ["spine", "lhand", "rhand", "lleg", "rleg", "root"]
 

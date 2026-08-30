@@ -198,13 +198,11 @@ def main():
         DATASETS_ROOT / "thesis/eval_molingo_exp3_demo20.json"))
     args = ap.parse_args()
 
-    # Resolve every path arg to absolute BEFORE chdir (mirrors
-    # eval_parallel_18pairs.py's own defensive pattern) -- load_judge's own
-    # call chain (PartWiseWTALSingleVerb.__init__) opens
-    # 'HumanML3D/action_dic.pkl' as a CWD-relative path and needs CWD=datasets/;
-    # this script previously had no chdir at all and only worked by the
-    # caller happening to already be in datasets/ (broke when invoked from
-    # MotionLab/, as MARDM's EXP3 job script does -- fixed 2026-07-28).
+    # Resolve every path arg to absolute BEFORE the chdir below (the same
+    # defensive pattern eval_parallel_18pairs.py uses). load_judge's call chain
+    # (PartWiseWTALSingleVerb.__init__) opens 'HumanML3D/action_dic.pkl' as a
+    # CWD-relative path, so it requires CWD=datasets/. Without the chdir this
+    # script only runs when the caller already happens to be in datasets/.
     args.npz_dir = str(Path(args.npz_dir).resolve())
     args.out_json = str(Path(args.out_json).resolve())
     os.chdir(str(DATASETS_ROOT))
