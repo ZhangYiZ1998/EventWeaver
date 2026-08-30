@@ -78,3 +78,115 @@ Event Baseline Chain 的优势在于先把长 caption 分解为 event，再逐 e
 
 **结论（与①③rfmotion的方向一致但发现了新的维度分歧）**：检索类老指标（FID/MMDist/R@）③全面显著领先①（R@1领先约8个百分点、FID/MMDist都更优）——③端到端训练做长文本整体语义-动作对齐，检索模型天然更买账；但judge指标反过来①领先③（A分0.584>0.548，event_window_coverage 0.842>0.767）——①链式生成有清晰的event边界（跟着plan走），judge按事件窗口逐个打分时覆盖率更高，而③连续生成的动态窗口检测更容易受连贯性干扰。**这是MARDM EXP1/3/4都呈现"①全面领先③"、唯独EXP2出现维度分歧的例外，论文中需要单独解释，不能笼统地说"MARDM上①③谁更好"**。
 
+
+
+---
+
+## 6. 管线统一（2026-08-27）
+
+本节是 EXP2 **唯一权威的"哪个脚本产出哪份产物"清单**。此前同一条实验散落在多套脚本、
+多个输出目录里，且 §2 与 §4.2 对 ① 的指向并不一致（§2 指 `chain_baseline_runs_array.sh`
+的非 gtlen 产物，§4.2 标注的"当前口径"是 gtlen 版）。以此表为准。
+
+### 6.1 产物 ↔ 脚本对照
+
+| 产物 | 生成脚本（python 入口） | 用途 | 状态 |
+|---|---|---|---|
+| `test_chain_gtlen_run{0..9}.npz` | `motionlab/infer_custom138_freetext_chain_batch.py` | **① EventChain，当前口径**（§4.2 正式对照组） | ✅ 权威 |
+| ↑ 同上 `.aligned.npz` | 同上，`--stitch aligned\|both` | 接缝修正版，供新旧对照 | ✅ 新增 |
+| ↑ 同上 `.seams.json` | 同上 | 每条链的接缝帧号与 event 数 | ✅ 新增 |
+| `test_chain_run*.npz`（baseline 目录） | 同上 | ① 旧批次，**文本未修正** | ⚠️ 仅历史对照 |
+| `fullseq/test_epoch=844_rootv3_run*.npz` | `motionlab/export_custom138_testset_eval_npz.py` | **③ FullSeq，整段原生生成**（§2 定义） | ✅ 权威（已发表数字来源） |
+| `freetext_direct/fs_freetext_run{00..09}.npz` | `motionlab/export_fullseq_freetext_npz.py` | ③ 的**定性/长度统计**产物（§2.1 的长度表、截图工作台） | ✅ 权威（定性用途） |
+| `debug--...fullseq.../freetext_chain_test/test_chain_run*.npz` | `infer_custom138_freetext_chain_batch.py` + fullseq 权重 | fullseq 走 chain harness 的变体 | ⚠️ 非当前口径 |
+
+> ⚠️ 上表中 `experiments/rfmotion_seperate/...` 下的目录在本仓库里是**软链接**，
+> 指向作者的私有工作区，clone 后无法解析。生成脚本已全部改为显式传入
+> config / checkpoint / 输出目录，**不再依赖这些软链接**。
+
+### 6.2 文本口径：一处实现，两条链路共用
+
+长文本的 caption 抽样此前有**三份实现**：`chain_baseline_gtlen_array.sh` 的内嵌 heredoc、
+`chain_fullseq_runs1-5.sh` 的内嵌 heredoc、以及 `export_fullseq_freetext_npz.py::_pick_text`，
+三者规则并不相同（`_pick_text` 既不跳过 `from ` 行也不做动词有效性过滤）。
+
+现统一为 **`motionlab/make_exp2_freetext_input.py`**：
+
+```bash
+python motionlab/make_exp2_freetext_input.py --run-id 0 --out <out>/exp2_input_run0.jsonl
+```
+
+- 规则与 `chain_baseline_gtlen_array.sh` 当年的 heredoc **逐字段一致**，
+  实测 1934/1934（name / text / total_frames 全部 0 差异），run0 产物逐字节相同；
+- 产出的 jsonl **同时喂给 ① 与 ③**，两条链路因此严格配对；
+- `export_fullseq_freetext_npz.py` 在输入行带 `text` 字段时直接采用，否则回退旧的
+  `_pick_text`（纯 ID 清单场景），**默认行为不变**。
+
+### 6.3 拼接：`--stitch` 三选一
+
+`motionlab/chain_stitch.py` 是接缝对齐与混合的**唯一实现**（纯 NumPy，无模块级状态）。
+
+| 取值 | 行为 | 何时用 |
+|---|---|---|
+| `legacy` | 只偏移 root 位置，不对齐朝向、不混合接缝 | 复现已发表产物（**默认**） |
+| `aligned` | 每个接缝对齐 heading 与地面平面位置，两侧 raised-cosine 混合，6D 重正交化 | 修正版 |
+| `both` | 一次生成落两份 npz | 新旧对照（两份的生成部分逐比特相同） |
+
+实测（3 条链共 13 个接缝，判据为"超出该版本自己的非接缝 p99.9"）：
+
+| 判据 | legacy | aligned |
+|---|---:|---:|
+| heading 跳变 | 10/13 | **0/13** |
+| 单帧最大关节位移 | 5/13 | **0/13** |
+| 脚部最低点高度 | 4/13 | **0/13** |
+| root 水平位移 | 7/13 | 7/13（**未改善**，属逐 event root predictor 的固有不连续，与拼接无关） |
+
+最坏接缝：legacy 127.84° / 101.46 cm → aligned 0.00° / 3.46 cm。
+
+### 6.4 现在怎么跑
+
+> ⚠️ 本仓库保证的是下面这些 **python 入口**。集群作业提交脚本（conda 路径、account、
+> 分区名等）因站点而异，**不随仓库发布**，请按各自集群自行编写。
+
+**第 1 步 · 输入清单（两条链路共用，10 个 run 各一份）**
+
+```bash
+for r in $(seq 0 9); do
+  python motionlab/make_exp2_freetext_input.py --run-id "$r" \
+    --out <OUT>/eb/input/exp2_input_run"$r".jsonl
+done
+```
+
+**第 2 步 · ① EventChain（一次生成同时落 legacy 与 aligned）**
+
+```bash
+python motionlab/infer_custom138_freetext_chain_batch.py \
+  --experiment-dir <OUT>/eb \
+  --config         motionlab/configs/config_rfmotion_custom138_text_baseline_2gpu.yaml \
+  --config-assets  motionlab/configs/assets.yaml \
+  --checkpoint     <权重>/event_epoch=194.ckpt \
+  --input-jsonl    <OUT>/eb/input/exp2_input_run0.jsonl \
+  --output-npz     <OUT>/eb/test_chain_gtlen_run0.npz \
+  --stitch both --seam-smooth 6 --height-smooth 14 \
+  --no-render --min-gap-frames 0 --max-diffusion-batch 32 --plan-batch-size 64 \
+  --seed 0
+```
+
+CWD 需为仓库根。逐 run 把 `--input-jsonl` / `--output-npz` / `--seed` 换成对应的 run 号。
+
+**第 3 步 · ③ FullSeq（定性/长度统计产物；吃与 ① 同一份 jsonl）**
+
+```bash
+cd motionlab            # assets.yaml 用 ./datasets/... 相对路径，CWD 必须是 motionlab
+python export_fullseq_freetext_npz.py \
+  --run-id 0 --seed 0 --device cuda --batch-size 32 \
+  --config          configs/config_rfmotion_custom138_text_fullseq_randsample_2gpu.yaml \
+  --config-assets   configs/assets.yaml \
+  --checkpoint      <权重>/fullseq_epoch=844.ckpt \
+  --experiment-dir  <OUT>/fs \
+  --canonical-jsonl <OUT>/eb/input/exp2_input_run0.jsonl \
+  --out-dir         <OUT>/fs
+```
+
+10 个 run 只需把第 2、3 步的 `--input-jsonl` / `--output-npz` / `--run-id` / `--seed`
+换成对应的 run 号；三个 python 入口都是单进程单卡，可按各自集群的方式并行提交。

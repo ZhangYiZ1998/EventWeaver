@@ -197,7 +197,7 @@ pool = 1条生成的并行动作 + 63条随机采样自 event138 测试集全部
 
 **方法**：demo20 的每个生成run，配对一个不同的候选池run（EC循环使用9个池，FS对应10个池），保持"每次换一组run构成pool"。候选采样不做任何排除，与方案一一致。pool_size=64（1生成+63候选），seed=42。
 
-**脚本**：`common/exp_eval/build_selfpool_r_at_k.py`（一次性构建19个pool embedding缓存于 `exp_retrieval_results/selfpool_cache/`，供后续复用），sbatch 提交 `job_scripts/exp3_demo20_selfpool_1h.sh`（1h，实际耗时 28分43秒，COMPLETED）。
+**脚本**：`common/exp_eval/build_selfpool_r_at_k.py`（一次性构建19个pool embedding缓存于 `exp_retrieval_results/selfpool_cache/`，供后续复用）。单卡实测耗时 28 分 43 秒。
 
 **结果**（MMDist 不受pool影响，故只报R@）：
 

@@ -82,6 +82,7 @@ from infer_custom138_examples import (  # noqa: E402
     resolve_smpl_model_path,
     smooth_temporal_features,
 )
+from chain_stitch import stitch_events  # noqa: E402
 from infer_custom138_event_chain import (  # noqa: E402
     _assemble_chain_features_138d,
     _smooth_inpaint_boundary,
@@ -709,6 +710,20 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--smooth-window", type=int, default=9)
     p.add_argument("--smooth-passes", type=int, default=1)
     p.add_argument("--boundary-smooth-window", type=int, default=12)
+    # Final assembly mode. 'legacy' reproduces the published artifacts; 'aligned'
+    # corrects the seams (see chain_stitch.py).
+    p.add_argument("--stitch", choices=["legacy", "aligned", "both"], default="legacy",
+                   help="How per-event clips are glued into the saved sequence. "
+                        "'legacy' reproduces the published artifacts: root positions are "
+                        "offset but headings are never aligned and seams are never blended. "
+                        "'aligned' aligns heading and ground-plane position at every seam "
+                        "and blends both sides of it. 'both' writes one file per method from "
+                        "a single generation pass, so the two differ only in the assembly "
+                        "(the aligned file gets a '.aligned' suffix).")
+    p.add_argument("--seam-smooth", type=int, default=6,
+                   help="--stitch aligned: half-width in frames of the pose blend at a seam.")
+    p.add_argument("--height-smooth", type=int, default=14,
+                   help="--stitch aligned: half-width in frames of the root-height blend.")
     p.add_argument("--root-traj-source",
                    choices=["feature", "root_predictor_v3"],
                    default="root_predictor_v3")
@@ -1103,30 +1118,73 @@ def main() -> int:
     if output_npz_path is not None:
         # Single-npz mode: accumulate and save once, no per-sample dirs
         npz_data: dict[str, np.ndarray] = {}
+        npz_aligned: dict[str, np.ndarray] = {}
+        seam_log: dict[str, dict] = {}
         mean_np = feature_mean.cpu().float().numpy()
         std_np  = feature_std.cpu().float().numpy()
         for state in sample_states:
             name = names[state.sample_idx]
             text = state.text
-            chain_feat = _assemble_chain_features_138d(
-                state.all_chain_feats, state.all_source_lengths, feature_mean, feature_std
-            ).numpy()                                          # (T, 138) normalised
-            # denorm → rot6d + root_pos_rel  →  (T, 135)
-            feats_denorm = chain_feat * std_np[None] + mean_np[None]
-            rot6d    = feats_denorm[:, :132]
-            joints_np = (
-                state.chain_combined_joints.detach().cpu().numpy()
-                if state.chain_combined_joints is not None
-                else np.zeros((chain_feat.shape[0], 22, 3), dtype=np.float32)
-            )
-            root_rel = joints_np[:, 0, :] - joints_np[:1, 0, :]
-            motion135 = np.concatenate([rot6d, root_rel], axis=1).astype(np.float32)
-            npz_data[f"{name}::txt00"] = motion135
-            npz_data[f"{name}::text"]  = np.frombuffer(text.encode("utf-8"), dtype=np.uint8)
-            print(f"  [{state.sample_idx:04d}] {name} | T={motion135.shape[0]} | {text[:50]}")
+            def _assemble_legacy() -> np.ndarray:
+                chain_feat = _assemble_chain_features_138d(
+                    state.all_chain_feats, state.all_source_lengths, feature_mean, feature_std
+                ).numpy()                                      # (T, 138) normalised
+                # denorm → rot6d + root_pos_rel  →  (T, 135)
+                feats_denorm = chain_feat * std_np[None] + mean_np[None]
+                rot6d    = feats_denorm[:, :132]
+                joints_np = (
+                    state.chain_combined_joints.detach().cpu().numpy()
+                    if state.chain_combined_joints is not None
+                    else np.zeros((chain_feat.shape[0], 22, 3), dtype=np.float32)
+                )
+                root_rel = joints_np[:, 0, :] - joints_np[:1, 0, :]
+                return np.concatenate([rot6d, root_rel], axis=1).astype(np.float32)
+
+            def _assemble_aligned() -> np.ndarray:
+                # Glue the denormalised per-event clips in rotroot135 space, so the
+                # rotation and translation channels of the saved array come from one
+                # and the same assembly instead of two different ones.
+                segments = [
+                    (f.numpy() * std_np[None] + mean_np[None])[:, :135].astype(np.float32)
+                    for f in state.all_chain_feats
+                ]
+                seq, seam_idx = stitch_events(
+                    segments, state.all_source_lengths,
+                    seam_window=int(args.seam_smooth),
+                    height_window=int(args.height_smooth),
+                )
+                # Same storage convention as the legacy branch: root relative to frame 0.
+                if seq.shape[0]:
+                    seq[:, 132:135] -= seq[:1, 132:135]
+                seam_log[name] = {"seams": [int(x) for x in seam_idx],
+                                  "n_events": len(state.all_chain_feats),
+                                  "T": int(seq.shape[0])}
+                return seq
+
+            text_bytes = np.frombuffer(text.encode("utf-8"), dtype=np.uint8)
+            if args.stitch in ("legacy", "both"):
+                m = _assemble_legacy()
+                npz_data[f"{name}::txt00"] = m
+                npz_data[f"{name}::text"] = text_bytes
+            if args.stitch in ("aligned", "both"):
+                m = _assemble_aligned()
+                target = npz_aligned if args.stitch == "both" else npz_data
+                target[f"{name}::txt00"] = m
+                target[f"{name}::text"] = text_bytes
+            print(f"  [{state.sample_idx:04d}] {name} | T={m.shape[0]} | {text[:50]}")
         output_npz_path.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(output_npz_path, **npz_data)
         print(f"[batch_chain] done. {N} samples → {output_npz_path}")
+        if args.stitch == "both":
+            aligned_path = output_npz_path.with_suffix(".aligned.npz")
+            np.savez_compressed(aligned_path, **npz_aligned)
+            print(f"[batch_chain] done. {N} samples → {aligned_path}  (--stitch aligned)")
+        if seam_log:
+            # Seam positions are needed to tell a genuine seam artefact from ordinary
+            # fast motion; they live in a sidecar so the npz keeps only motion arrays.
+            seam_path = output_npz_path.with_suffix(".seams.json")
+            seam_path.write_text(json.dumps(seam_log, indent=1), encoding="utf-8")
+            print(f"[batch_chain] seam index → {seam_path}")
     else:
         for state in sample_states:
             sample_out_dir = output_dir / f"sample_{state.sample_idx:05d}"

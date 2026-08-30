@@ -346,8 +346,8 @@ composing the pool each time." Candidate sampling applies no exclusions, consist
 pool_size=64 (1 generated + 63 candidates), seed=42.
 
 **Script**: `common/exp_eval/build_selfpool_r_at_k.py` (builds 19 pool-embedding caches in one pass,
-stored in `exp_retrieval_results/selfpool_cache/` for later reuse), submitted via sbatch
-`job_scripts/exp3_demo20_selfpool_1h.sh` (1h requested, actual runtime 28m43s, COMPLETED).
+stored in `exp_retrieval_results/selfpool_cache/` for later reuse). Measured runtime on a
+single GPU: 28m43s.
 
 **Results** (MMDist is unaffected by the pool, so only R@ is reported):
 

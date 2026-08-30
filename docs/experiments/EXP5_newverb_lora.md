@@ -53,7 +53,7 @@ Reasons:
 ### Stage 1: S1 excl10 backbone
 Trained from scratch on the remaining 64-verb database (baseline architecture).
 - config: `configs/config_rfmotion_custom138_s1_excl10_2gpu.yaml`
-- job: `job_scripts/train_s1_excl10_2gpu.sh`
+- entry: `motionlab/train.py` (cluster job submission is site-specific and not shipped with this repository)
 - **✅ Complete → `experiments/rfmotion_seperate/debug--custom138_s1_excl10_2gpu/checkpoints/epoch=259.ckpt`**
   (plateau confirms optimum; the run was then stopped)
 
@@ -64,7 +64,7 @@ Freeze the S1 backbone, train an independent LoRA for each of the 10 verbs, one 
 - Script: `train_stage2_verb_lora.py`
 - Key arguments:
   `--verbs "kick,hop,jump,throw,push,catch,squat,crouch,spin,wave" --claim_one --claim_loop --lora_rank 16 --stage2_epochs 1000 --stage2_lr 5e-5`
-- job: `job_scripts/train_s2_excl10_lora.sh`
+- entry: `motionlab/train_stage2_verb_lora.py`
 - **✅ All 10 verbs trained to completion** (jobs 4113919-4113923, 2026-06-27)
   | Verb | Stop reason | best val | Note |
   |---|---|---|---|
@@ -200,7 +200,7 @@ the same evaluation network as EXP1/EXP2's legacy metrics — it can be submitte
 > All three groups reuse existing generation results (no regeneration needed): backbone
 > `run_{01-04}` (4), LoRA `run_{01-08}` (8), baseline directly reuses EXP1's `mb_s1/run_{01-09}`
 > (9 — the script internally filters by the keys of the 474 new-verb events; the remaining
-> 4461-474 samples do not participate). sbatch script: `job_scripts/exp5_retrieval_fixed_ckpt.sh`.
+> 4461-474 samples do not participate). Entry: `datasets/eval138_bundle/scripts/eval_exp5_newverb_retrieval.py`.
 > Results: `datasets/thesis/exp5_eval_v1_fixed/exp5_retrieval_full_fixed.{json,md}`.
 
 | Comparison group | MMDist (↓) | R@1 (↑) | R@2 (↑) | R@3 (↑) | runs |

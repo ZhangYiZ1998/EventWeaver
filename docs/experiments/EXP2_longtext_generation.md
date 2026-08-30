@@ -134,3 +134,124 @@ temporal coherence. **This is the one exception among MARDM's EXP1/3/4, which al
 broadly leads ③" — only EXP2 shows a dimension disagreement, which needs to be explained
 separately in the paper rather than making a blanket statement about "which of ①③ is better on
 MARDM."**
+
+---
+
+## 6. Pipeline consolidation (2026-08-27)
+
+This section is EXP2's **single authoritative "which script produces which artifact" list**.
+The same experiment used to be spread over several scripts and output directories, and §2 and
+§4.2 did not agree on what ① pointed at (§2 named the non-gtlen artifacts, while the "current
+protocol" annotated in §4.2 was the gtlen version). This table takes precedence.
+
+### 6.1 Artifact ↔ script
+
+| Artifact | Generating script (python entry point) | Purpose | Status |
+|---|---|---|---|
+| `test_chain_gtlen_run{0..9}.npz` | `motionlab/infer_custom138_freetext_chain_batch.py` | **① EventChain, current protocol** (the formal comparison arm in §4.2) | ✅ authoritative |
+| ↑ same, `.aligned.npz` | same, `--stitch aligned\|both` | seam-corrected variant, for old-vs-new comparison | ✅ new |
+| ↑ same, `.seams.json` | same | per-chain seam frame indices and event counts | ✅ new |
+| `test_chain_run*.npz` (baseline directory) | same | ① earlier batch, **text not corrected** | ⚠️ historical comparison only |
+| `fullseq/test_epoch=844_rootv3_run*.npz` | `motionlab/export_custom138_testset_eval_npz.py` | **③ FullSeq, native whole-sequence generation** (as defined in §2) | ✅ authoritative (source of the published numbers) |
+| `freetext_direct/fs_freetext_run{00..09}.npz` | `motionlab/export_fullseq_freetext_npz.py` | ③'s **qualitative / length-statistics** artifacts (the length table in §2.1, the screenshot workbench) | ✅ authoritative (qualitative use) |
+| `debug--...fullseq.../freetext_chain_test/test_chain_run*.npz` | `infer_custom138_freetext_chain_batch.py` with fullseq weights | fullseq run through the chain harness | ⚠️ not the current protocol |
+
+> ⚠️ The directories under `experiments/rfmotion_seperate/...` in the table are symlinks into
+> the authors' private workspace and do not resolve in a clone. The generating scripts now take
+> the config, checkpoint and output directory as explicit arguments and **no longer depend on
+> those symlinks**.
+
+### 6.2 Text protocol: one implementation, shared by both arms
+
+Caption sampling for the long text previously had **three implementations**: the inline heredoc
+in `chain_baseline_gtlen_array.sh`, the inline heredoc in `chain_fullseq_runs1-5.sh`, and
+`export_fullseq_freetext_npz.py::_pick_text`. Their rules differed (`_pick_text` neither skipped
+`from ` lines nor filtered on verb validity).
+
+These are now unified into **`motionlab/make_exp2_freetext_input.py`**:
+
+```bash
+python motionlab/make_exp2_freetext_input.py --run-id 0 --out <out>/exp2_input_run0.jsonl
+```
+
+- The rules match the original `chain_baseline_gtlen_array.sh` heredoc **field for field**:
+  measured 1934/1934 (name / text / total_frames all zero differences), and the run0 artifact is
+  byte-identical;
+- the resulting jsonl feeds **both ① and ③**, which is what makes the two arms strictly paired;
+- `export_fullseq_freetext_npz.py` uses the `text` field when an input line supplies one and
+  otherwise falls back to the old `_pick_text` (the bare-id-list case), so **default behaviour is
+  unchanged**.
+
+### 6.3 Stitching: `--stitch`, three choices
+
+`motionlab/chain_stitch.py` is the **single implementation** of seam alignment and blending (pure
+NumPy, no module-level state).
+
+| Value | Behaviour | When to use |
+|---|---|---|
+| `legacy` | offsets root positions only; no heading alignment, no seam blending | reproducing the published artifacts (**default**) |
+| `aligned` | aligns heading and ground-plane position at every seam, raised-cosine blends both sides, re-orthonormalizes the 6D rotations | the corrected version |
+| `both` | writes both npz files in one pass | old-vs-new comparison (the generation part of the two is bit-identical) |
+
+Measured over 3 chains / 13 seams, with "exceeds that version's own non-seam p99.9" as the
+criterion:
+
+| Criterion | legacy | aligned |
+|---|---:|---:|
+| heading jump | 10/13 | **0/13** |
+| max single-frame joint displacement | 5/13 | **0/13** |
+| lowest foot height | 4/13 | **0/13** |
+| root horizontal displacement | 7/13 | 7/13 (**not improved** — this is the per-event root predictor's inherent discontinuity, unrelated to stitching) |
+
+Worst seam: legacy 127.84° / 101.46 cm → aligned 0.00° / 3.46 cm.
+
+### 6.4 How to run it now
+
+> ⚠️ What this repository guarantees are the **python entry points** below. Cluster job
+> submission scripts (conda paths, account, partition names) are site-specific and **are not
+> published with the repository**; write your own for your cluster.
+
+**Step 1 · Input list (shared by both arms, one per run)**
+
+```bash
+for r in $(seq 0 9); do
+  python motionlab/make_exp2_freetext_input.py --run-id "$r" \
+    --out <OUT>/eb/input/exp2_input_run"$r".jsonl
+done
+```
+
+**Step 2 · ① EventChain (one pass writes both legacy and aligned)**
+
+```bash
+python motionlab/infer_custom138_freetext_chain_batch.py \
+  --experiment-dir <OUT>/eb \
+  --config         motionlab/configs/config_rfmotion_custom138_text_baseline_2gpu.yaml \
+  --config-assets  motionlab/configs/assets.yaml \
+  --checkpoint     <weights>/event_epoch=194.ckpt \
+  --input-jsonl    <OUT>/eb/input/exp2_input_run0.jsonl \
+  --output-npz     <OUT>/eb/test_chain_gtlen_run0.npz \
+  --stitch both --seam-smooth 6 --height-smooth 14 \
+  --no-render --min-gap-frames 0 --max-diffusion-batch 32 --plan-batch-size 64 \
+  --seed 0
+```
+
+CWD must be the repository root. For each run, substitute the run number into
+`--input-jsonl` / `--output-npz` / `--seed`.
+
+**Step 3 · ③ FullSeq (qualitative / length-statistics artifacts; eats the same jsonl as ①)**
+
+```bash
+cd motionlab            # assets.yaml uses ./datasets/... relative paths, so CWD must be motionlab
+python export_fullseq_freetext_npz.py \
+  --run-id 0 --seed 0 --device cuda --batch-size 32 \
+  --config          configs/config_rfmotion_custom138_text_fullseq_randsample_2gpu.yaml \
+  --config-assets   configs/assets.yaml \
+  --checkpoint      <weights>/fullseq_epoch=844.ckpt \
+  --experiment-dir  <OUT>/fs \
+  --canonical-jsonl <OUT>/eb/input/exp2_input_run0.jsonl \
+  --out-dir         <OUT>/fs
+```
+
+For all 10 runs, only `--input-jsonl` / `--output-npz` / `--run-id` / `--seed` in steps 2 and 3
+change. All three python entry points are single-process, single-GPU, and can be submitted in
+parallel in whatever way your cluster provides.

@@ -38,7 +38,7 @@
 ### Stage1：S1 excl10 backbone
 在剩余 64 动词数据库上从头训练（baseline 结构）。
 - config: `configs/config_rfmotion_custom138_s1_excl10_2gpu.yaml`
-- job: `job_scripts/train_s1_excl10_2gpu.sh`
+- 入口: `motionlab/train.py`（集群作业提交脚本因站点而异，不随仓库发布，请按各自集群自行编写）
 - **✅ 已完成 → `experiments/rfmotion_seperate/debug--custom138_s1_excl10_2gpu/checkpoints/epoch=259.ckpt`**（plateau 确认最优，随后停止训练）
 
 ### Stage2：per-verb LoRA 顺序训练
@@ -46,7 +46,7 @@
 - config: `configs/config_rfmotion_custom138_s2_excl10_lora.yaml`（`condition_type: 'text'` 匹配 S1）
 - 脚本: `train_stage2_verb_lora.py`
 - 关键参数: `--verbs "kick,hop,jump,throw,push,catch,squat,crouch,spin,wave" --claim_one --claim_loop --lora_rank 16 --stage2_epochs 1000 --stage2_lr 5e-5`
-- job: `job_scripts/train_s2_excl10_lora.sh`
+- 入口: `motionlab/train_stage2_verb_lora.py`
 - **✅ 全部 10 个动词训练完成**（2026-06-27）
   | 动词 | 停止原因 | best val | 备注 |
   |---|---|---|---|
@@ -150,7 +150,7 @@
 >   --cfg  datasets/event138_eval_pkg/configs/flexible_eval_singleevent138_norm_flat_textdedup.yaml \
 >   --pool_size 64 --seed 42 --device cuda
 > ```
-> 三组均为已有生成结果（不需要重新生成）：backbone `run_{01-04}`(4)、LoRA `run_{01-08}`(8)、baseline 直接复用 EXP1 的 `mb_s1/run_{01-09}`(9，脚本内部按474个新词event的key自动过滤，其余4461-474条不参与)。sbatch 脚本：`job_scripts/exp5_retrieval_fixed_ckpt.sh`。结果：`datasets/thesis/exp5_eval_v1_fixed/exp5_retrieval_full_fixed.{json,md}`。
+> 三组均为已有生成结果（不需要重新生成）：backbone `run_{01-04}`(4)、LoRA `run_{01-08}`(8)、baseline 直接复用 EXP1 的 `mb_s1/run_{01-09}`(9，脚本内部按474个新词event的key自动过滤，其余4461-474条不参与)。入口：`datasets/eval138_bundle/scripts/eval_exp5_newverb_retrieval.py`。结果：`datasets/thesis/exp5_eval_v1_fixed/exp5_retrieval_full_fixed.{json,md}`。
 
 | 对比组 | MMDist（↓） | R@1（↑） | R@2（↑） | R@3（↑） | runs |
 |---|---|---|---|---|---|

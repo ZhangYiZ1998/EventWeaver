@@ -45,6 +45,7 @@ from models.smpl_joint import SMPLJoint
 
 from infer_custom138_examples import (
     ROOT_PREDICTOR_V3_CKPT,
+    load_runtime_config,
     ROOT_PREDICTOR_HUMAN3D_MEAN,
     ROOT_PREDICTOR_HUMAN3D_STD,
     ROOT_PREDICTOR_V1_CFG,
@@ -78,6 +79,21 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--seed",    type=int, default=-1,    help="Random seed; -1 uses run-id as the seed")
     p.add_argument("--device",  default="cuda")
     p.add_argument("--batch-size", type=int, default=BATCH_SIZE)
+    # These four used to be module constants pointing inside the training experiment
+    # directory. That directory is a symlink into a private workspace, so a fresh
+    # clone cannot resolve it; every one of them is now an explicit argument whose
+    # default preserves the original behaviour when the symlink is present.
+    p.add_argument("--experiment-dir", default=str(EXP_DIR),
+                   help="Training experiment directory; only used to find a merged config snapshot.")
+    p.add_argument("--config", default=None,
+                   help="Config yaml. Defaults to the newest config_*.yaml inside --experiment-dir. "
+                        "A raw experiment yaml is fine; it is merged with base/module/assets configs.")
+    p.add_argument("--config-assets", default=str(MOTIONLAB_ROOT / "configs" / "assets.yaml"),
+                   help="assets.yaml supplying dataset and model asset paths.")
+    p.add_argument("--checkpoint", default=str(CKPT_PATH), help="FullSeq checkpoint to load.")
+    p.add_argument("--out-dir", default=str(OUT_DIR), help="Directory the run npz/json are written to.")
+    p.add_argument("--canonical-jsonl", default=str(CANONICAL_JSONL),
+                   help="Fixed canonical id list (one {\"name\": ...} object per line).")
     return p.parse_args()
 
 
@@ -121,16 +137,31 @@ def main() -> None:
     rng = random.Random(seed)
 
 # Fixed protocol paths and constants.
-    cfg_paths = sorted(EXP_DIR.glob("config_*.yaml"))
-    if not cfg_paths:
-        raise FileNotFoundError(f"No config_*.yaml in {EXP_DIR}")
-    cfg = OmegaConf.load(cfg_paths[-1])
+    exp_dir  = Path(args.experiment_dir)
+    ckpt_path = Path(args.checkpoint)
+    out_dir   = Path(args.out_dir)
+    canonical_jsonl = Path(args.canonical_jsonl)
+    if args.config:
+        config_path = Path(args.config)
+    else:
+        cfg_paths = sorted(exp_dir.glob("config_*.yaml"))
+        if not cfg_paths:
+            raise FileNotFoundError(
+                f"No config_*.yaml in {exp_dir}. Pass --config explicitly; a raw "
+                f"experiment yaml from motionlab/configs/ is accepted."
+            )
+        config_path = cfg_paths[-1]
+    # A merged training snapshot passes through unchanged; a raw experiment yaml is
+    # merged with base.yaml + the model module config + assets.yaml. Plain
+    # OmegaConf.load() only worked for the former and silently produced a config
+    # without model.denoiser for the latter.
+    cfg = load_runtime_config(config_path, Path(args.config_assets))
     cfg.DATASET.CUSTOM138.USE_BOUNDARY_CONDITION = False  # FullSeq is pure text conditioned.
 
     datasets = get_datasets(cfg)
     datamodule = datasets[0]
     model = get_model(cfg, datamodule)
-    _load_checkpoint_into_model(model, str(CKPT_PATH))
+    _load_checkpoint_into_model(model, str(ckpt_path))
     model = model.to(device).eval()
 
     feature_mean = datamodule.mean.to(device=device, dtype=torch.float32)
@@ -152,13 +183,29 @@ def main() -> None:
 
     # Root predictor v3 reconstructs translation absent from generated rotations.
     items = []
-    for line in CANONICAL_JSONL.read_text(encoding="utf-8").splitlines():
+    supplied_text = 0
+    for line in canonical_jsonl.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
         obj = json.loads(line.strip())
         name = str(obj["name"]).zfill(6)
-        text = _pick_text(name, rng)
-        length = _gt_length(name)
+        # A bare canonical id list carries no text, so a caption is drawn here with the
+        # run seed. When the line already supplies one - as the shared input JSONL from
+        # make_exp2_freetext_input.py does - it is used verbatim, which is what makes a
+        # paired FullSeq/EventChain comparison possible: otherwise the two arms draw
+        # their captions with different rules and end up conditioned on different text.
+        text = obj.get("text")
+        if text:
+            supplied_text += 1
+        else:
+            text = _pick_text(name, rng)
+        # _gt_length() caps at MAX_MOTION_LENGTH, and that cap is the protocol: FullSeq
+        # is defined by being squeezed into one fixed window. A total_frames supplied by
+        # the shared input file is the raw GT length, so it must be capped the same way.
+        length = min(int(obj.get("total_frames") or _gt_length(name)), MAX_MOTION_LENGTH)
         items.append({"name": name, "text": text, "length": length})
-    print(f"[fs_freetext] {len(items)} canonical items | run_id={args.run_id} seed={seed}")
+    print(f"[fs_freetext] {len(items)} canonical items | run_id={args.run_id} seed={seed} "
+          f"| text supplied by input file: {supplied_text}/{len(items)}")
 
     # Materialize the frozen 1,934-sample canonical order before batching.
     results: dict[str, np.ndarray] = {}
@@ -193,6 +240,12 @@ def main() -> None:
             rotroot135 = _feats_to_rotroot135(feat_smoothed, feature_mean, feature_std, root_traj)
             key = f"{name}::txt00"
             results[key] = rotroot135
+            # Embed the caption next to the motion, the same way the chain export
+            # does. Without it the npz is not self-describing: downstream tools
+            # (the qualitative picker, and the judge eval's caption lookup) fall
+            # back to an adjacent sidecar whose name has to match the npz exactly.
+            results[f"{name}::text"] = np.frombuffer(
+                str(texts[i]).encode("utf-8"), dtype=np.uint8)
             metadata[key] = {
                 "name": name,
                 "text": texts[i],
@@ -206,16 +259,16 @@ def main() -> None:
             print(f"[fs_freetext] {done}/{total} done")
 
     # Generate whole captions directly, preserving each capped requested length.
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_npz  = OUT_DIR / f"fs_freetext_run{args.run_id:02d}.npz"
-    out_json = OUT_DIR / f"fs_freetext_run{args.run_id:02d}.json"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_npz  = out_dir / f"fs_freetext_run{args.run_id:02d}.npz"
+    out_json = out_dir / f"fs_freetext_run{args.run_id:02d}.json"
 
     np.savez(str(out_npz), **results)
     out_json.write_text(
         json.dumps({
             "metadata": {
                 "generated_at": datetime.now(timezone.utc).isoformat(),
-                "checkpoint": str(CKPT_PATH),
+                "checkpoint": str(ckpt_path),
                 "num_samples": len(results),
                 "run_id": args.run_id,
                 "seed": seed,
