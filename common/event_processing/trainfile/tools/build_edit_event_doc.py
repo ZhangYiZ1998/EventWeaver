@@ -17,13 +17,16 @@ Outputs:
     inclusive segment, local text/token offsets, part hints, and context flags.
 
 Example:
-    python common/event_processing/trainfile/tools/build_edit_event_doc.py
+    python common/event_processing/trainfile/tools/build_edit_event_doc.py \
+      --cache      datasets/animation/newproj/motion_event_cache_semantic_v1/motion_event_cache_test.json \
+      --motion-dir datasets/HumanML3D/single_motion \
+      --out        <WORK>/edit_experiment_event_doc.json
 
 Notes:
-    This legacy entry point exposes no path arguments. From its current location,
-    its fixed path base resolves to the repository root and therefore targets
-    ``animation/...``, ``HumanML3D/...``, and ``thesis/...`` rather than the
-    tracked ``datasets/...`` layout.
+    Neither input ships with the repository: the semantic-v1 cache is rebuilt with
+    build_semantic_motion_event_cache.py, and the motion cache is regenerated
+    locally (see datasets/README.md). The defaults point at the layout the authors
+    used; pass the three arguments to run against your own.
 """
 from __future__ import annotations
 
@@ -31,6 +34,7 @@ import json
 import re
 from collections import defaultdict
 from datetime import date
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -78,9 +82,9 @@ def tokenize_caption(caption: str) -> list[str]:
     return re.findall(r"[A-Za-z0-9\-']+", caption)
 
 
-def get_motion_n_frames(motion_id: str) -> int | None:
+def get_motion_n_frames(motion_id: str, motion_dir: Path = MOTION_DIR) -> int | None:
     """Return the raw motion-array length, or ``None`` if its file is absent."""
-    path = MOTION_DIR / f"{motion_id}.npy"
+    path = Path(motion_dir) / f"{motion_id}.npy"
     if not path.is_file():
         return None
     arr = np.load(str(path))
@@ -89,7 +93,7 @@ def get_motion_n_frames(motion_id: str) -> int | None:
 
 # Manifest construction.
 
-def build_doc() -> dict:
+def build_doc(cache_json: Path = None, motion_dir: Path = None) -> dict:
     """Construct the edit-event manifest from the fixed cache and motion roots.
 
     Returns:
@@ -103,8 +107,10 @@ def build_doc() -> dict:
         FileNotFoundError: If the fixed semantic-cache path is unavailable.
         ValueError: If a cache key cannot supply integer segment endpoints.
     """
-    print(f"Loading {SEMANTIC_V1_TEST} ...")
-    with SEMANTIC_V1_TEST.open(encoding="utf-8") as f:
+    cache_json = Path(cache_json) if cache_json else SEMANTIC_V1_TEST
+    motion_dir = Path(motion_dir) if motion_dir else MOTION_DIR
+    print(f"Loading {cache_json} ...")
+    with cache_json.open(encoding="utf-8") as f:
         raw = json.load(f)
     items: dict = raw.get("items", raw)
     print(f"  {len(items)} entries total")
@@ -166,7 +172,7 @@ def build_doc() -> dict:
 
         caption  = evs[0]["caption"]
         words    = tokenize_caption(caption)
-        n_frames = get_motion_n_frames(motion_id)
+        n_frames = get_motion_n_frames(motion_id, motion_dir)
 
         # Edit context is defined by temporal order, not caption order.
         slots_sorted = sorted(slots, key=lambda s: s[0]["seg"][0])
@@ -217,7 +223,7 @@ def build_doc() -> dict:
     doc = {
         "meta": {
             "build_date":      str(date.today()),
-            "source_cache":    str(SEMANTIC_V1_TEST),
+            "source_cache":    str(cache_json),
             "parallel_thr":    PARALLEL_THR,
             "n_samples":       len(samples),
             "n_slots_total":   sum(s["n_slots"] for s in samples),
@@ -228,12 +234,34 @@ def build_doc() -> dict:
     return doc
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse the input and output paths, defaulting to the previous constants.
+
+    The semantic event cache and the motion cache are not shipped with the
+    repository, and the output used to be written to a fixed location inside a
+    working directory that a clone does not have, so all three are arguments now.
+
+    Returns:
+        argparse.Namespace: Parsed arguments.
+    """
+    p = argparse.ArgumentParser(
+        description="Build the EXP4 A-slot document from the semantic event cache.")
+    p.add_argument("--cache", default=str(SEMANTIC_V1_TEST),
+                   help="Semantic-v1 test event cache json.")
+    p.add_argument("--motion-dir", default=str(MOTION_DIR),
+                   help="Per-joint motion cache directory the segment lengths come from.")
+    p.add_argument("--out", default=str(OUT_PATH), help="Output document path.")
+    return p.parse_args()
+
+
 def main():
     """Build the fixed manifest, write indented JSON, and print sample previews."""
-    doc = build_doc()
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Saved → {OUT_PATH}")
+    args = parse_args()
+    out_path = Path(args.out)
+    doc = build_doc(Path(args.cache), Path(args.motion_dir))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Saved → {out_path}")
 
     # Representative previews make obvious slot-ordering errors easy to spot.
     print("\n--- Sample previews ---")

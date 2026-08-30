@@ -20,9 +20,12 @@ mode/target/model-family metadata and lower-is-better MMDist plus
 higher-is-better R@1--R@3 aggregates. The output directory must already exist.
 
 Example:
-    python motionlab/run_motionlab_exp34_closedset.py
+    python motionlab/run_motionlab_exp34_closedset.py \
+      --fs-sublib-dir <EXP3_FS_BANK> --ec-edit-dir <EXP4_EC> --fs-edit-dir <EXP4_FS> \
+      --out-dir <OUT>
 """
 import sys
+import argparse
 from pathlib import Path
 
 import torch
@@ -61,8 +64,39 @@ EDIT_GLOB_FS = "edit_fs_run*.npz"
 OUT = ROOT / "datasets/thesis/exp_retrieval_results"
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse the input banks and output directory, defaulting to the constants.
+
+    The generation banks and the output directory used to be fixed paths under
+    the training experiment directories and datasets/thesis/, neither of which
+    resolves in a clone. Each default reproduces the previous constant.
+
+    Returns:
+        argparse.Namespace: Parsed arguments.
+    """
+    p = argparse.ArgumentParser(
+        description="Run the EXP3 merged and EXP4 split48 closed-set retrieval reports.")
+    p.add_argument("--sublib-json", default=str(SUBLIB_JSON), help="EXP3 parallel sub-library json.")
+    p.add_argument("--edit-json", default=str(EDIT_JSON), help="EXP4 edit-pair json.")
+    p.add_argument("--fs-sublib-dir", default=str(FS_SUBLIB_DIR), help="EXP3 FullSeq generation bank.")
+    p.add_argument("--ec-sublib-dir", default=str(EC_SUBLIB_DIR), help="EXP3 EventChain generation bank.")
+    p.add_argument("--ec-edit-dir", default=str(EC_EDIT_DIR), help="EXP4 EventChain edit results.")
+    p.add_argument("--fs-edit-dir", default=str(FS_EDIT_DIR), help="EXP4 FullSeq edit results.")
+    p.add_argument("--out-dir", default=str(OUT), help="Directory the JSON reports are written to.")
+    return p.parse_args()
+
+
 def main():
     """Load the shared evaluator and write the fixed EXP3/EXP4 JSON reports."""
+    args = parse_args()
+    sublib_json   = Path(args.sublib_json)
+    edit_json     = Path(args.edit_json)
+    fs_sublib_dir = Path(args.fs_sublib_dir)
+    ec_sublib_dir = Path(args.ec_sublib_dir)
+    ec_edit_dir   = Path(args.ec_edit_dir)
+    fs_edit_dir   = Path(args.fs_edit_dir)
+    out_dir       = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     batch_size = 32
     print(f"[model] loading on {device}")
@@ -80,32 +114,32 @@ def main():
     # ---------- EXP3 merged: FS = 15+20=35 ----------
     print("### EXP3 merged FS (15+20=35) ###")
     res = run_exp3_merged(model, normalizer, device, batch_size,
-                           SUBLIB_JSON, DEMO20_JSON,
-                           FS_SUBLIB_DIR, DEMO20_DIR, FS_SUBLIB_GLOB, FS_DEMO20_GLOB, n_runs=10)
+                           sublib_json, DEMO20_JSON,
+                           fs_sublib_dir, DEMO20_DIR, FS_SUBLIB_GLOB, FS_DEMO20_GLOB, n_runs=10)
     out = {"mode": "exp3_merged", "target": "fs", "model_family": "motionlab_rfmotion", **res}
-    (OUT / "exp3_merged1520_motionlab_fs_retrieval_10runs.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    (out_dir / "exp3_merged1520_motionlab_fs_retrieval_10runs.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
 
     print("### EXP3 merged GT (matches FS coverage, 15+20=35) ###")
-    ref_npz_fs = sorted(FS_SUBLIB_DIR.glob(FS_SUBLIB_GLOB))[0]
+    ref_npz_fs = sorted(fs_sublib_dir.glob(FS_SUBLIB_GLOB))[0]
     gt35 = run_exp3_merged_gt(model, normalizer, device, batch_size,
-                                SUBLIB_JSON, DEMO20_JSON, ref_npz_fs, DEMO20_GT_NPZ)
-    (OUT / "exp3_merged1520_motionlab_gt_retrieval.json").write_text(
+                                sublib_json, DEMO20_JSON, ref_npz_fs, DEMO20_GT_NPZ)
+    (out_dir / "exp3_merged1520_motionlab_gt_retrieval.json").write_text(
         json.dumps({"mode": "exp3_merged", "target": "gt", "n_samples": gt35["n"], **gt35}, ensure_ascii=False, indent=2))
 
     # ---------- EXP4 split48: EC / FS ----------
     print("### EXP4 split48 EC ###")
-    res = run_exp4_split48(model, normalizer, device, batch_size, EDIT_JSON, EC_EDIT_DIR, EDIT_GLOB_EC, n_runs=20)
+    res = run_exp4_split48(model, normalizer, device, batch_size, edit_json, ec_edit_dir, EDIT_GLOB_EC, n_runs=20)
     out = {"mode": "exp4_split48", "target": "ec", "model_family": "motionlab_rfmotion", **res}
-    (OUT / "exp4_split48_motionlab_ec_retrieval_20runs.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    (out_dir / "exp4_split48_motionlab_ec_retrieval_20runs.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
 
     print("### EXP4 split48 FS ###")
-    res = run_exp4_split48(model, normalizer, device, batch_size, EDIT_JSON, FS_EDIT_DIR, EDIT_GLOB_FS, n_runs=20)
+    res = run_exp4_split48(model, normalizer, device, batch_size, edit_json, fs_edit_dir, EDIT_GLOB_FS, n_runs=20)
     out = {"mode": "exp4_split48", "target": "fs", "model_family": "motionlab_rfmotion", **res}
-    (OUT / "exp4_split48_motionlab_fs_retrieval_20runs.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    (out_dir / "exp4_split48_motionlab_fs_retrieval_20runs.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
 
     print("### EXP4 split48 GT ###")
-    resg = run_exp4_split48_gt(model, normalizer, device, batch_size, EDIT_JSON)
-    (OUT / "exp4_split48_motionlab_gt_retrieval.json").write_text(
+    resg = run_exp4_split48_gt(model, normalizer, device, batch_size, edit_json)
+    (out_dir / "exp4_split48_motionlab_gt_retrieval.json").write_text(
         json.dumps({"mode": "exp4_split48", "target": "gt", **resg}, ensure_ascii=False, indent=2))
 
     print("ALL_DONE")

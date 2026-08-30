@@ -18,12 +18,15 @@ Outputs:
     30-FPS MP4 preview. Existing judge scores remain those in ``report.json``.
 
 Example:
-    python rerender_custom_single_event_best.py
+    python rerender_custom_single_event_best.py \
+      --out-dir <DEMO_OUT> --checkpoint <weights>/event_epoch=194.ckpt \
+      --config  configs/config_rfmotion_custom138_text_baseline_2gpu.yaml
 """
 from __future__ import annotations
 
 import json
 import random
+import argparse
 import sys
 from pathlib import Path
 
@@ -40,6 +43,7 @@ sys.path.insert(0, str(MOTIONLAB_ROOT))
 
 from common.datautil import animation_multi
 from infer_custom138_examples import (
+    add_config_arguments,
     ROOT_PREDICTOR_V1_CFG, ROOT_PREDICTOR_V3_CKPT,
     ROOT_PREDICTOR_HUMAN3D_MEAN, ROOT_PREDICTOR_HUMAN3D_STD,
     load_root_predictor_v3, resolve_smpl_model_path,
@@ -54,14 +58,41 @@ from gen_custom_single_event_demo import (
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse the paths this rerender needs, defaulting to the previous constants.
+
+    The report and the artifacts it names are written by
+    ``gen_custom_single_event_demo.py`` into the training experiment directory,
+    which is a symlink into a private workspace and does not resolve in a clone.
+
+    Returns:
+        argparse.Namespace: Parsed arguments.
+    """
+    p = argparse.ArgumentParser(
+        description="Re-render the stored single-event winners from their saved rotroot135.")
+    p.add_argument("--report", default=None,
+                   help="report.json from a previous demo run. Defaults to report.json inside --out-dir.")
+    p.add_argument("--out-dir", default=str(OUT_DIR),
+                   help="Directory holding the demo artifacts to re-render in place.")
+    p.add_argument("--experiment-dir", default=str(EB_EXP_DIR),
+                   help="Experiment directory searched for a config snapshot.")
+    add_config_arguments(p)
+    p.add_argument("--checkpoint", default=str(EB_CKPT), help="Event baseline checkpoint.")
+    return p.parse_args()
+
+
 def main() -> None:
     """Regenerate all recorded winners and overwrite their NPZ/MP4 artifacts."""
+    args = parse_args()
+    out_dir = Path(args.out_dir)
     device = torch.device(DEVICE)
-    report_path = OUT_DIR / "report.json"
+    report_path = Path(args.report) if args.report else out_dir / "report.json"
     report = json.loads(report_path.read_text(encoding="utf-8"))
 
     print("[rerender] loading event baseline model (epoch=194)...")
-    eb_model, eb_mean, eb_std, eb_cfg = load_motion_model(EB_EXP_DIR, EB_CKPT, device)
+    eb_model, eb_mean, eb_std, eb_cfg = load_motion_model(
+        Path(args.experiment_dir), Path(args.checkpoint), device,
+        args.config, args.config_assets)
     smpl_model = SMPLJoint(str(resolve_smpl_model_path(eb_cfg)), ext="npz")
     root_predictor = load_root_predictor_v3(
         cfg_path=ROOT_PREDICTOR_V1_CFG,
@@ -87,16 +118,16 @@ def main() -> None:
         )
 
         # The saved winner should reproduce exactly under its recorded seed.
-        old_rr135 = np.load(str(OUT_DIR / f"{inst_id}_BEST.npz"))["rotroot135"]
+        old_rr135 = np.load(str(out_dir / f"{inst_id}_BEST.npz"))["rotroot135"]
         max_diff = float(np.abs(rr135 - old_rr135).max())
         print(f"    max|rr135_new - rr135_old| = {max_diff:.6f}  (should be near 0, confirming a deterministic reproduction)")
 
-        out_npz = OUT_DIR / f"{inst_id}_BEST.npz"
+        out_npz = out_dir / f"{inst_id}_BEST.npz"
         np.savez(str(out_npz), rotroot135=rr135, joints=joints_np, **{
             k: v for k, v in best.items() if k not in ("part6_mean_prob",)
         })
 
-        out_mp4 = OUT_DIR / f"{inst_id}_BEST.mp4"
+        out_mp4 = out_dir / f"{inst_id}_BEST.mp4"
         animation_multi([joints_np], str(out_mp4), title=f"[BEST] {inst_id} | {text}", fps=FPS)
         print(f"    -> rendered {out_mp4} (joints shape={joints_np.shape})")
 

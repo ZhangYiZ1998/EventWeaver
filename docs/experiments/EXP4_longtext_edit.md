@@ -164,9 +164,10 @@ how the file was assembled, and how to build a comparable set of your own.
 | 3 | `motionlab/build_edit_pairs.py` | that document + the semantic_v1 cache directory | a pair set: A slot to replace, B event to replace it with, part-match eligibility |
 | 4 | `motionlab/score_edit_pairs_b.py` | a pair set | per-pair judge action score and part-match diagnostics for the B events |
 
-Steps 1 and 2 write into locations this repository does not publish, so pass explicit paths
-(`--out_dir`, and for step 3 `--doc` / `--cache-dir` / `--out`) if you do not want to recreate the
-authors' layout.
+Every step takes its inputs and outputs as arguments, so none of them requires recreating the
+authors' directory layout: step 1 has `--out_dir`, step 2 `--cache` / `--motion-dir` / `--out`,
+step 3 `--doc` / `--cache-dir` / `--out`, step 4 `--pairs` / `--out`. The defaults reproduce the
+authors' paths, several of which are symlinks a clone does not have.
 
 ### 7.2 What a rerun gives you, and what it does not
 
@@ -184,6 +185,12 @@ meant to be compared against §4, §5 or §6.
 ### 7.3 Building your own pair set
 
 ```bash
+# 2. build the A-slot document
+python common/event_processing/trainfile/tools/build_edit_event_doc.py \
+  --cache      datasets/animation/newproj/motion_event_cache_semantic_v1/motion_event_cache_test.json \
+  --motion-dir datasets/HumanML3D/single_motion \
+  --out        <WORK>/edit_experiment_event_doc.json
+
 # 3. assemble pairs (seeded; the same arguments give the same set)
 python motionlab/build_edit_pairs.py \
   --doc       <WORK>/edit_experiment_event_doc.json \

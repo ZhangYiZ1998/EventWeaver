@@ -108,8 +108,9 @@ EXP4 不需要跑下面任何一步；本节说明这份文件是怎么组装出
 | 3 | `motionlab/build_edit_pairs.py` | 上一步的文档 + semantic_v1 缓存目录 | 一份 pair 集合：待替换的 A 槽、用来替换的 B 事件、以及 part-match 资格 |
 | 4 | `motionlab/score_edit_pairs_b.py` | 一份 pair 集合 | 每对 B 事件的 judge 动作分与 part-match 诊断 |
 
-第 1、2 步写入的位置本仓库不发布，若不想重建作者的目录布局，显式传路径即可
-（`--out_dir`；第 3 步是 `--doc` / `--cache-dir` / `--out`）。
+每一步的输入输出都是参数，所以没有哪一步要求你重建作者的目录布局：第 1 步是 `--out_dir`，
+第 2 步是 `--cache` / `--motion-dir` / `--out`，第 3 步是 `--doc` / `--cache-dir` / `--out`，
+第 4 步是 `--pairs` / `--out`。默认值复现的是作者的路径，其中若干是 clone 里没有的软链接。
 
 ### 7.2 重跑能得到什么、不能得到什么
 
@@ -125,6 +126,12 @@ EXP4 不需要跑下面任何一步；本节说明这份文件是怎么组装出
 ### 7.3 构建自己的 pair 集合
 
 ```bash
+# 2. 构建 A 槽文档
+python common/event_processing/trainfile/tools/build_edit_event_doc.py \
+  --cache      datasets/animation/newproj/motion_event_cache_semantic_v1/motion_event_cache_test.json \
+  --motion-dir datasets/HumanML3D/single_motion \
+  --out        <WORK>/edit_experiment_event_doc.json
+
 # 3. 组装 pair（带种子；同样的参数得到同样的集合）
 python motionlab/build_edit_pairs.py \
   --doc       <WORK>/edit_experiment_event_doc.json \
