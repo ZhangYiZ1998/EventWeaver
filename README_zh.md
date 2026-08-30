@@ -118,10 +118,16 @@ cd paper_code_release
 ```bash
 python export_custom138_testset_eval_npz.py \
   --experiment-dir experiments/rfmotion_seperate/custom138_text_baseline_2gpu \
+  --config configs/config_rfmotion_custom138_text_baseline_2gpu.yaml \
   --checkpoint event_epoch=194.ckpt --prepend-subject "a person" --seed 42 --run-id 0
 python ../common/event_processing/trainfile/tools/eval_event_level_judge_partmatch_current.py \
   --gen_roots experiments/rfmotion_seperate/custom138_text_baseline_2gpu
 ```
+
+`--config` 指的是这个 checkpoint 当初训练用的实验 yaml。训练时还会往实验目录里写一份合并后的
+`config_*.yaml` 快照，省略 `--config` 时各入口会回退去找它；clone 下来只有下载的权重、没有那份
+快照，所以要显式传。所有生成/导出入口都接受同一对参数（`--config`，以及当 `assets.yaml` 不是
+`motionlab/configs/` 里那份时用的 `--config-assets`）。
 
 跑出的 A 分 / PM-found 应接近 [`docs/experiments/EXP1_event_generation.md`](docs/experiments/EXP1_event_generation.md)
 §4.1 表格中 ① event baseline 一行的数值（单次 run 有随机波动，属正常）；若明显偏离，大概率是

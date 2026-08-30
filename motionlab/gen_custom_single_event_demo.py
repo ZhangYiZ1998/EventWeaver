@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import random
+import argparse
 import sys
 from pathlib import Path
 
@@ -49,6 +50,8 @@ from models.smpl_joint import SMPLJoint
 from common.datautil import animation_multi
 
 from infer_custom138_examples import (
+    add_config_arguments,
+    resolve_runtime_config,
     ROOT_PREDICTOR_V1_CFG, ROOT_PREDICTOR_V3_CKPT,
     ROOT_PREDICTOR_HUMAN3D_MEAN, ROOT_PREDICTOR_HUMAN3D_STD,
     _load_checkpoint_into_model, generate_text_features_batch,
@@ -117,20 +120,23 @@ def _ensure_judge_helpers():
 # ─────────────────────────────────────────────────────────────────────────────
 # Model loading
 # ─────────────────────────────────────────────────────────────────────────────
-def load_motion_model(exp_dir: Path, ckpt: Path, device: torch.device):
+def load_motion_model(exp_dir: Path, ckpt: Path, device: torch.device,
+                      config=None, config_assets=None):
     """Load the pure-generation event baseline and CUSTOM138 statistics.
 
     Args:
         exp_dir: Experiment directory containing ``config_*_train.yaml``.
         ckpt: Lightning checkpoint to load.
         device: Torch device for the model and statistics.
+        config: Explicit config yaml; wins over the snapshot search and accepts a
+            raw experiment yaml from ``motionlab/configs/``.
+        config_assets: ``assets.yaml`` used when ``config`` is a raw yaml.
 
     Returns:
         Tuple ``(model, mean, std, cfg)`` with an evaluation-mode model and
         float32 ``mean``/``std`` tensors shaped ``[138]`` on ``device``.
     """
-    cfg_paths = sorted(exp_dir.glob("config_*_train.yaml"))
-    cfg = OmegaConf.load(cfg_paths[-1])
+    cfg = resolve_runtime_config(exp_dir, config, config_assets)
     cfg.DATASET.CUSTOM138.USE_BOUNDARY_CONDITION = False
     dm = get_datasets(cfg)[0]
     model = get_model(cfg, dm)
@@ -218,17 +224,41 @@ def score_candidate(judge, verb: str, rotroot135: np.ndarray, device: torch.devi
     return rec
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse the generator paths, defaulting to the previous constants.
+
+    ``EB_EXP_DIR``/``EB_CKPT`` used to be read directly; the experiment directory is
+    a symlink into a private workspace and does not resolve in a clone.
+
+    Returns:
+        argparse.Namespace: Parsed arguments.
+    """
+    p = argparse.ArgumentParser(
+        description="Generate the four fixed single-event demo clips.")
+    p.add_argument("--experiment-dir", default=str(EB_EXP_DIR),
+                   help="Experiment directory searched for a config snapshot.")
+    add_config_arguments(p)
+    p.add_argument("--checkpoint", default=str(EB_CKPT), help="Event baseline checkpoint.")
+    p.add_argument("--out-dir", default=str(OUT_DIR), help="Directory the clips are written to.")
+    return p.parse_args()
+
+
 def main() -> None:
     """Generate all seeded candidates, select winners, and write demo artifacts."""
     import os
     os.chdir(DATASETS_ROOT)  # Judge assets are resolved relative to ``datasets``.
 
+    args = parse_args()
+    out_dir = Path(args.out_dir)
+
     device = torch.device(DEVICE)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"[demo] device={device}  n_candidates={N_CANDIDATES}  output → {OUT_DIR}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"[demo] device={device}  n_candidates={N_CANDIDATES}  output → {out_dir}")
 
     print("[demo] loading event baseline model (epoch=194)...")
-    eb_model, eb_mean, eb_std, eb_cfg = load_motion_model(EB_EXP_DIR, EB_CKPT, device)
+    eb_model, eb_mean, eb_std, eb_cfg = load_motion_model(
+        Path(args.experiment_dir), Path(args.checkpoint), device,
+        args.config, args.config_assets)
     smpl_model = SMPLJoint(str(resolve_smpl_model_path(eb_cfg)), ext="npz")
     root_predictor = load_root_predictor_v3(
         cfg_path=ROOT_PREDICTOR_V1_CFG,
@@ -251,7 +281,7 @@ def main() -> None:
         print(f"\n[demo] ═══ {inst_id} ═══  verb={verb}  text=\"{text}\"  "
               f"dur={dur_sec}s → {num_frames} frames  PM={'yes(' + pm_target + ')' if pm_target else 'no'}")
 
-        inst_dir = OUT_DIR / inst_id
+        inst_dir = out_dir / inst_id
         inst_dir.mkdir(parents=True, exist_ok=True)
 
         candidates = []
@@ -287,13 +317,13 @@ def main() -> None:
         best_data = np.load(str(best_npz))
         best_rr135 = best_data["rotroot135"]
         best_joints = best_data["joints"]
-        best_out_npz = OUT_DIR / f"{inst_id}_BEST.npz"
+        best_out_npz = out_dir / f"{inst_id}_BEST.npz"
         np.savez(str(best_out_npz), rotroot135=best_rr135, joints=best_joints, **{
             k: v for k, v in best.items() if k not in ("part6_mean_prob",)
         })
 
         # Render the stored FK joints; judge motion16 lacks non-root XYZ.
-        out_mp4 = OUT_DIR / f"{inst_id}_BEST.mp4"
+        out_mp4 = out_dir / f"{inst_id}_BEST.mp4"
         try:
             animation_multi([best_joints], str(out_mp4), title=f"[BEST] {inst_id} | {text}", fps=FPS)
             print(f"    → rendered {out_mp4.name}")
@@ -311,7 +341,7 @@ def main() -> None:
             "best_part6_mean_prob": best.get("part6_mean_prob"),
         }
 
-    report_path = OUT_DIR / "report.json"
+    report_path = out_dir / "report.json"
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\n[demo] report → {report_path}")
 

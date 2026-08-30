@@ -45,7 +45,7 @@ from models.smpl_joint import SMPLJoint
 
 from infer_custom138_examples import (
     ROOT_PREDICTOR_V3_CKPT,
-    load_runtime_config,
+    resolve_runtime_config,
     ROOT_PREDICTOR_HUMAN3D_MEAN,
     ROOT_PREDICTOR_HUMAN3D_STD,
     ROOT_PREDICTOR_V1_CFG,
@@ -141,21 +141,12 @@ def main() -> None:
     ckpt_path = Path(args.checkpoint)
     out_dir   = Path(args.out_dir)
     canonical_jsonl = Path(args.canonical_jsonl)
-    if args.config:
-        config_path = Path(args.config)
-    else:
-        cfg_paths = sorted(exp_dir.glob("config_*.yaml"))
-        if not cfg_paths:
-            raise FileNotFoundError(
-                f"No config_*.yaml in {exp_dir}. Pass --config explicitly; a raw "
-                f"experiment yaml from motionlab/configs/ is accepted."
-            )
-        config_path = cfg_paths[-1]
     # A merged training snapshot passes through unchanged; a raw experiment yaml is
     # merged with base.yaml + the model module config + assets.yaml. Plain
     # OmegaConf.load() only worked for the former and silently produced a config
     # without model.denoiser for the latter.
-    cfg = load_runtime_config(config_path, Path(args.config_assets))
+    cfg = resolve_runtime_config(exp_dir, args.config, args.config_assets,
+                                 snapshot_pattern="config_*.yaml")
     cfg.DATASET.CUSTOM138.USE_BOUNDARY_CONDITION = False  # FullSeq is pure text conditioned.
 
     datasets = get_datasets(cfg)

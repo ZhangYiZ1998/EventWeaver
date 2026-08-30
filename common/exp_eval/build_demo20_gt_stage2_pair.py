@@ -14,12 +14,6 @@ Outputs: JSON with ``summary``, selected ``params``, and per-demo ``results``.
     records with motion name, stored slice endpoints, rounded unitless ``A``, and
     length in frames.
 
-Notes:
-    ``load_demos`` currently reads an uppercase ``MotionLab`` path. On a
-    case-sensitive checkout containing only ``motionlab``, the entry point raises
-    ``FileNotFoundError`` before candidate pairing; this path requires a separate
-    implementation fix.
-
 Example:
     python common/exp_eval/build_demo20_gt_stage2_pair.py \
         --a_thr 0.5 --tol 10 --device cuda

@@ -154,10 +154,17 @@ First set up `PYTHONPATH` per the "Environment setup" section of
 ```bash
 python export_custom138_testset_eval_npz.py \
   --experiment-dir experiments/rfmotion_seperate/custom138_text_baseline_2gpu \
+  --config configs/config_rfmotion_custom138_text_baseline_2gpu.yaml \
   --checkpoint event_epoch=194.ckpt --prepend-subject "a person" --seed 42 --run-id 0
 python ../common/event_processing/trainfile/tools/eval_event_level_judge_partmatch_current.py \
   --gen_roots experiments/rfmotion_seperate/custom138_text_baseline_2gpu
 ```
+
+`--config` names the experiment yaml this checkpoint was trained from. Training also writes a
+merged `config_*.yaml` snapshot into the experiment directory, and the entry points fall back to
+that when `--config` is omitted; a clone only has the downloaded checkpoints, so pass it
+explicitly. Every generation and export entry point takes the same pair of options
+(`--config`, and `--config-assets` if your `assets.yaml` is not the one in `motionlab/configs/`).
 
 The resulting A-score / PM-found should be close to the ① event baseline row reported in
 §4.1 of [`docs/experiments/EXP1_event_generation.md`](docs/experiments/EXP1_event_generation.md)

@@ -221,10 +221,11 @@ length = d[f"{motion_id}::txt00"].shape[0]
 
 ```bash
 # 在 GPU dev 节点上（srun --overlap 或直接 interactive）
-cd <repo_root>/MotionLab
+cd <repo_root>/motionlab
 
 # val set（15 对）
-python export_parallel_val_npz.py
+python export_parallel_val_npz.py \
+  --config configs/config_rfmotion_custom138_text_fullseq_randsample_2gpu.yaml
 # 输出：fullseq/val_parallel_epoch=844_rootv3_run{00..19}.npz
 
 # test set（用已有的 test NPZ，在之前 export_custom138_testset_eval_npz.py 中生成）
@@ -253,8 +254,9 @@ filtered_dataset = Subset(val_dataset, target_indices)
 模型：`rfmotion_seperate/custom138_text_baseline_2gpu`，checkpoint `epoch=194`
 
 ```bash
-cd <repo_root>/MotionLab
-python export_parallel_eventchain_npz.py
+cd <repo_root>/motionlab
+python export_parallel_eventchain_npz.py \
+  --config configs/config_rfmotion_custom138_text_baseline_2gpu.yaml
 # 输出：custom138_text_baseline_2gpu/fullseq/event_parallel_epoch=194_rootv3_run{00..19}.npz
 ```
 

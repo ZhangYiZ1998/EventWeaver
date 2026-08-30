@@ -252,10 +252,11 @@ Model: `rfmotion_seperate/debug--custom138_text_fullseq_randsample_2gpu`, checkp
 
 ```bash
 # on a GPU dev node (srun --overlap or direct interactive)
-cd <repo_root>/MotionLab
+cd <repo_root>/motionlab
 
 # val set (15 pairs)
-python export_parallel_val_npz.py
+python export_parallel_val_npz.py \
+  --config configs/config_rfmotion_custom138_text_fullseq_randsample_2gpu.yaml
 # Output: fullseq/val_parallel_epoch=844_rootv3_run{00..19}.npz
 
 # test set (uses the existing test NPZ, generated earlier by export_custom138_testset_eval_npz.py)
@@ -287,8 +288,9 @@ filtered_dataset = Subset(val_dataset, target_indices)
 Model: `rfmotion_seperate/custom138_text_baseline_2gpu`, checkpoint `epoch=194`
 
 ```bash
-cd <repo_root>/MotionLab
-python export_parallel_eventchain_npz.py
+cd <repo_root>/motionlab
+python export_parallel_eventchain_npz.py \
+  --config configs/config_rfmotion_custom138_text_baseline_2gpu.yaml
 # Output: custom138_text_baseline_2gpu/fullseq/event_parallel_epoch=194_rootv3_run{00..19}.npz
 ```
 

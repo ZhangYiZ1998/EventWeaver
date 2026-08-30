@@ -53,6 +53,7 @@ import json
 import random
 import sys
 from datetime import datetime, timezone
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -67,6 +68,8 @@ if str(DATASETS_ROOT) in sys.path:
 sys.path.insert(0, str(DATASETS_ROOT))
 
 from infer_custom138_examples import (
+    add_config_arguments,
+    resolve_runtime_config,
     ROOT_PREDICTOR_V1_CFG,
     ROOT_PREDICTOR_V3_CKPT,
     ROOT_PREDICTOR_HUMAN3D_MEAN,
@@ -189,6 +192,25 @@ def _build_event_info(motion_ids: list[str]) -> dict[str, dict]:
     return info
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse the paths this export needs, defaulting to the previous constants.
+
+    ``EXP_DIR``/``CKPT_PATH``/``OUT_DIR`` used to be read directly. The experiment
+    directory is a symlink into a private workspace and does not resolve in a
+    clone, so each is now an argument whose default is the old constant.
+
+    Returns:
+        argparse.Namespace: Parsed arguments.
+    """
+    p = argparse.ArgumentParser(description='Export EXP3 parallel event-chain generations to eval-format npz.')
+    p.add_argument("--experiment-dir", default=str(EXP_DIR),
+                   help="Experiment directory searched for a config snapshot.")
+    add_config_arguments(p, snapshot_pattern="config_*_train.yaml")
+    p.add_argument("--checkpoint", default=str(CKPT_PATH), help="Generator checkpoint to load.")
+    p.add_argument("--out-dir", default=str(OUT_DIR), help="Directory the npz/json go to.")
+    return p.parse_args()
+
+
 def main() -> None:
     """Generate and export all runs of the parallel-event evaluation set.
 
@@ -197,7 +219,7 @@ def main() -> None:
     generates the lower and upper events as two batched calls, blends them per pair,
     and writes the run's rotroot135 arrays.
 
-    Side effects: creates ``OUT_DIR`` and writes one NPZ plus one JSON sidecar per
+    Side effects: creates ``out_dir`` and writes one NPZ plus one JSON sidecar per
     run. Each NPZ maps ``"<motion_id>::txt00"`` to a ``float32[T, 135]``
     rotroot135 array, where ``T`` is the reference frame count. The sidecar stores
     run metadata under ``metadata`` and per-key text, parts, length, run, and seed
@@ -208,6 +230,10 @@ def main() -> None:
         FileNotFoundError: If the experiment directory has no training config snapshot.
         RuntimeError: If any pair's length is missing from the fullseq exports.
     """
+    args = parse_args()
+    exp_dir   = Path(args.experiment_dir)
+    ckpt_path = Path(args.checkpoint)
+    out_dir   = Path(args.out_dir)
     device = torch.device(DEVICE)
 
     # ── Resolve the 18 motion ids ─────────────────────────────────────────────
@@ -232,18 +258,16 @@ def main() -> None:
         print(f"  {mid}: lower={ei['lower_act']}({ei['lower_parts']}) upper={ei['upper_act']}({ei['upper_parts']})")
 
     # ── Load the event model ──────────────────────────────────────────────────
-    cfg_paths = sorted(EXP_DIR.glob("config_*_train.yaml"))
-    if not cfg_paths:
-        raise FileNotFoundError(f"No config_*_train.yaml in {EXP_DIR}")
-    cfg = OmegaConf.load(cfg_paths[-1])
+    cfg = resolve_runtime_config(exp_dir, args.config, args.config_assets,
+                                 snapshot_pattern="config_*_train.yaml")
     cfg.DATASET.CUSTOM138.USE_BOUNDARY_CONDITION = False
 
     datasets_list = get_datasets(cfg)
     datamodule = datasets_list[0]
     model = get_model(cfg, datamodule)
-    _load_checkpoint_into_model(model, CKPT_PATH)
+    _load_checkpoint_into_model(model, ckpt_path)
     model = model.to(device).eval()
-    print(f"[event_chain] model loaded from {CKPT_PATH.name}")
+    print(f"[event_chain] model loaded from {ckpt_path.name}")
 
     feature_mean = datamodule.mean.to(device=device, dtype=torch.float32)
     feature_std  = datamodule.std.to(device=device, dtype=torch.float32)
@@ -261,7 +285,7 @@ def main() -> None:
     )
     print("[event_chain] root predictor v3 loaded")
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     max_T = max(lengths.values())
 
     # ── Generate all repeated runs ────────────────────────────────────────────
@@ -346,14 +370,14 @@ def main() -> None:
                 "length": T, "run_id": run_id, "seed": seed,
             }
 
-        out_npz  = OUT_DIR / f"event_parallel_epoch=194_rootv3_run{run_id:02d}.npz"
+        out_npz  = out_dir / f"event_parallel_epoch=194_rootv3_run{run_id:02d}.npz"
         out_json = out_npz.with_suffix(".json")
         np.savez(str(out_npz), **results)
         out_json.write_text(json.dumps({
             "metadata": {
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "experiment_dir": str(EXP_DIR),
-                "checkpoint": str(CKPT_PATH),
+                "checkpoint": str(ckpt_path),
                 "split": "parallel_18pairs",
                 "seed": seed, "run_id": run_id,
                 "num_samples": len(results),
@@ -366,7 +390,7 @@ def main() -> None:
               f"elapsed={elapsed:.0f}s  → {out_npz.name}")
 
     total = (datetime.now(timezone.utc) - t_start).total_seconds()
-    print(f"\n[event_chain] done. {N_RUNS} runs in {total:.0f}s → {OUT_DIR}")
+    print(f"\n[event_chain] done. {N_RUNS} runs in {total:.0f}s → {out_dir}")
 
 
 if __name__ == "__main__":

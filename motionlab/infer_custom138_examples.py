@@ -302,6 +302,77 @@ def load_runtime_config(config_path: Path, config_assets_path: Path) -> OmegaCon
     return OmegaConf.merge(cfg_exp, cfg_model, cfg_assets)
 
 
+DEFAULT_CONFIG_ASSETS = MOTIONLAB_ROOT / "configs" / "assets.yaml"
+
+
+def add_config_arguments(parser, snapshot_pattern: str = "config_*_train.yaml") -> None:
+    """Register the ``--config`` / ``--config-assets`` pair on an argument parser.
+
+    Every entry point that loads a generator needs the same two options, so they are
+    registered from one place to keep the flag names and help text identical.
+
+    Args:
+        parser (argparse.ArgumentParser): Parser to add the two options to.
+        snapshot_pattern (str): Snapshot glob this entry point falls back to, quoted
+            in the help text so ``--help`` states what the default actually looks for.
+
+    Returns:
+        None.
+    """
+    parser.add_argument(
+        "--config", default=None,
+        help=f"Config yaml. Defaults to the newest {snapshot_pattern} inside the "
+             f"experiment directory, which only exists for a locally trained run. "
+             f"Pass the matching yaml from motionlab/configs/ otherwise.")
+    parser.add_argument(
+        "--config-assets", default=str(DEFAULT_CONFIG_ASSETS),
+        help="assets.yaml supplying dataset and model asset paths. Only consulted "
+             "when --config is a raw experiment yaml rather than a merged snapshot.")
+
+
+def resolve_runtime_config(experiment_dir,
+                           config_path=None,
+                           config_assets_path=None,
+                           snapshot_pattern: str = "config_*_train.yaml"):
+    """Load the runtime config for an experiment, preferring an explicit path.
+
+    Training writes a merged ``config_*_train.yaml`` snapshot into the experiment
+    directory, and the entry points used to read only that. A clone that downloaded
+    the released checkpoints has no such snapshot, so ``config_path`` takes priority
+    and accepts the raw experiment yaml committed under ``motionlab/configs/``;
+    :func:`load_runtime_config` expands it into the same runtime config.
+
+    Args:
+        experiment_dir (Path): Experiment directory to search when no explicit
+            config is given.
+        config_path (Path | str | None): Explicit config yaml. Wins when set.
+        config_assets_path (Path | str | None): assets.yaml for the raw-yaml branch.
+            Defaults to ``motionlab/configs/assets.yaml``.
+        snapshot_pattern (str): Glob for the fallback snapshot.
+
+    Returns:
+        OmegaConf: Runtime config ready to hand to ``get_datasets``/``get_model``.
+
+    Raises:
+        FileNotFoundError: If no explicit config was given and the experiment
+            directory holds no matching snapshot. The message names the configs
+            that ship with the repository.
+    """
+    assets = Path(config_assets_path) if config_assets_path else DEFAULT_CONFIG_ASSETS
+    if config_path:
+        return load_runtime_config(Path(config_path), assets)
+    experiment_dir = Path(experiment_dir)
+    candidates = sorted(experiment_dir.glob(snapshot_pattern))
+    if not candidates:
+        shipped = sorted(p.name for p in (MOTIONLAB_ROOT / "configs").glob("config_*.yaml"))
+        raise FileNotFoundError(
+            f"No {snapshot_pattern} in {experiment_dir}. That snapshot is written by "
+            f"train.py, so it only exists for a run trained in place. Pass --config "
+            f"with the experiment yaml this checkpoint was trained from; the ones "
+            f"shipped in motionlab/configs/ are: {', '.join(shipped)}")
+    return load_runtime_config(candidates[-1], assets)
+
+
 def resolve_best_checkpoint(experiment_dir: Path) -> Path:
     """Select the highest-epoch checkpoint under an experiment directory.
 

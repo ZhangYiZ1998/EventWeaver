@@ -30,6 +30,7 @@ import json
 import random
 import sys
 from datetime import datetime, timezone
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -51,6 +52,8 @@ from rfmotion.models.get_model import get_model        # noqa: E402
 from models.smpl_joint import SMPLJoint                # noqa: E402
 
 from infer_custom138_examples import (                  # noqa: E402
+    add_config_arguments,
+    resolve_runtime_config,
     ROOT_PREDICTOR_V3_CKPT,
     ROOT_PREDICTOR_HUMAN3D_MEAN,
     ROOT_PREDICTOR_HUMAN3D_STD,
@@ -85,8 +88,31 @@ def set_seed(seed: int) -> None:
     torch.manual_seed(seed)
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse the paths this export needs, defaulting to the previous constants.
+
+    ``EXP_DIR``/``CKPT_PATH``/``OUT_DIR`` used to be read directly. The experiment
+    directory is a symlink into a private workspace and does not resolve in a
+    clone, so each is now an argument whose default is the old constant.
+
+    Returns:
+        argparse.Namespace: Parsed arguments.
+    """
+    p = argparse.ArgumentParser(description='Export EXP3 parallel val-split generations to eval-format npz.')
+    p.add_argument("--experiment-dir", default=str(EXP_DIR),
+                   help="Experiment directory searched for a config snapshot.")
+    add_config_arguments(p, snapshot_pattern="config_*.yaml")
+    p.add_argument("--checkpoint", default=str(CKPT_PATH), help="Generator checkpoint to load.")
+    p.add_argument("--out-dir", default=str(OUT_DIR), help="Directory the npz/json go to.")
+    return p.parse_args()
+
+
 def main() -> None:
     """Load the fixed EXP3 assets and write 20 evaluator-ready NPZ/JSON runs."""
+    args = parse_args()
+    exp_dir   = Path(args.experiment_dir)
+    ckpt_path = Path(args.checkpoint)
+    out_dir   = Path(args.out_dir)
     # ── load target val motion IDs from sublib ────────────────────────────────
     sublib = json.loads(SUBLIB.read_text())
     val_ids: set[str] = {
@@ -97,10 +123,8 @@ def main() -> None:
     device = torch.device(DEVICE)
 
     # ── load cfg ──────────────────────────────────────────────────────────────
-    cfg_paths = sorted(EXP_DIR.glob("config_*.yaml"))
-    if not cfg_paths:
-        raise FileNotFoundError(f"No config_*.yaml in {EXP_DIR}")
-    cfg = OmegaConf.load(cfg_paths[-1])
+    cfg = resolve_runtime_config(exp_dir, args.config, args.config_assets,
+                                 snapshot_pattern="config_*.yaml")
     cfg.DATASET.CUSTOM138.USE_BOUNDARY_CONDITION = False   # pure-text model
 
     # ── build true val dataset (split="val") ─────────────────────────────────
@@ -134,9 +158,9 @@ def main() -> None:
     datasets_list = get_datasets(cfg)
     datamodule = datasets_list[0]
     model = get_model(cfg, datamodule)
-    _load_checkpoint_into_model(model, CKPT_PATH)
+    _load_checkpoint_into_model(model, ckpt_path)
     model = model.to(device).eval()
-    print(f"[export_parallel_val] model loaded from {CKPT_PATH.name}")
+    print(f"[export_parallel_val] model loaded from {ckpt_path.name}")
 
     feature_mean = datamodule.mean.to(device=device, dtype=torch.float32)
     feature_std  = datamodule.std.to(device=device, dtype=torch.float32)
@@ -155,7 +179,7 @@ def main() -> None:
     print("[export_parallel_val] root predictor v3 loaded")
 
     collate_fn = get_collate_fn("custom138", phase="test")
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     # ── 20 runs ───────────────────────────────────────────────────────────────
     t_start = datetime.now(timezone.utc)
@@ -209,14 +233,14 @@ def main() -> None:
                 }
 
         # save NPZ + sidecar JSON
-        out_npz  = OUT_DIR / f"val_parallel_epoch=844_rootv3_run{run_id:02d}.npz"
+        out_npz  = out_dir / f"val_parallel_epoch=844_rootv3_run{run_id:02d}.npz"
         out_json = out_npz.with_suffix(".json")
         np.savez(str(out_npz), **results)
         out_json.write_text(json.dumps({
             "metadata": {
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "experiment_dir": str(EXP_DIR),
-                "checkpoint": str(CKPT_PATH),
+                "checkpoint": str(ckpt_path),
                 "output_npz": str(out_npz),
                 "split": "val_parallel",
                 "seed": seed,
@@ -231,7 +255,7 @@ def main() -> None:
               f"elapsed={elapsed:.0f}s  → {out_npz.name}")
 
     total = (datetime.now(timezone.utc) - t_start).total_seconds()
-    print(f"\n[export_parallel_val] done. {N_RUNS} runs in {total:.0f}s → {OUT_DIR}")
+    print(f"\n[export_parallel_val] done. {N_RUNS} runs in {total:.0f}s → {out_dir}")
 
 
 if __name__ == "__main__":

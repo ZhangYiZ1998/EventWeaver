@@ -17,12 +17,12 @@ Example:
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
 import numpy as np
 import torch
-from omegaconf import OmegaConf
 
 MOTIONLAB_ROOT = Path(__file__).resolve().parent
 WORKSPACE_ROOT = MOTIONLAB_ROOT.parent
@@ -34,7 +34,11 @@ sys.path.insert(0, str(MOTIONLAB_ROOT))
 
 from common.datautil import split_motion, animation_multi
 from models.smpl_joint import SMPLJoint
-from infer_custom138_examples import resolve_smpl_model_path
+from infer_custom138_examples import (
+    add_config_arguments,
+    resolve_runtime_config,
+    resolve_smpl_model_path,
+)
 
 from gen_custom_single_event_demo import OUT_DIR, FPS, EB_EXP_DIR
 
@@ -100,8 +104,26 @@ def rotroot135_to_fk_joints(rr135: np.ndarray, smpl_model: SMPLJoint) -> np.ndar
     return (local_joints + root_pos.unsqueeze(1)).numpy().astype(np.float32)
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse the config location, defaulting to the previous constant.
+
+    The config is only read to resolve the SMPL model path, but it used to be
+    looked up inside the training experiment directory, which is a symlink into a
+    private workspace and does not resolve in a clone.
+
+    Returns:
+        argparse.Namespace: Parsed arguments.
+    """
+    p = argparse.ArgumentParser(description='Concatenate the raise and sit clips into one chain and render it.')
+    p.add_argument("--experiment-dir", default=str(EB_EXP_DIR),
+                   help="Experiment directory searched for a config snapshot.")
+    add_config_arguments(p)
+    return p.parse_args()
+
+
 def main() -> None:
     """Load the fixed demo clips and write the chained NPZ and MP4 artifacts."""
+    args = parse_args()
     clip_a = np.load(str(OUT_DIR / f"{FIRST_ID}_BEST.npz"))["rotroot135"]
     clip_b = np.load(str(OUT_DIR / f"{SECOND_ID}_BEST.npz"))["rotroot135"]
     print(f"[chain] first(raise)={clip_a.shape}  second(sit)={clip_b.shape}")
@@ -109,8 +131,7 @@ def main() -> None:
     combined = concat_tail_aligned(clip_a, clip_b, BOUNDARY_SMOOTH_WINDOW)
     print(f"[chain] combined={combined.shape}  (= {clip_a.shape[0]} + {clip_b.shape[0]}, no frames dropped)")
 
-    cfg_paths = sorted(EB_EXP_DIR.glob("config_*_train.yaml"))
-    cfg = OmegaConf.load(cfg_paths[-1])
+    cfg = resolve_runtime_config(args.experiment_dir, args.config, args.config_assets)
     smpl_model = SMPLJoint(str(resolve_smpl_model_path(cfg)), ext="npz")
     joints = rotroot135_to_fk_joints(combined, smpl_model)
 

@@ -53,6 +53,8 @@ from models.smpl_joint import SMPLJoint
 from common.datautil import animation_multi
 
 from infer_custom138_examples import (
+    add_config_arguments,
+    resolve_runtime_config,
     ROOT_PREDICTOR_V1_CFG, ROOT_PREDICTOR_V3_CKPT,
     ROOT_PREDICTOR_HUMAN3D_MEAN, ROOT_PREDICTOR_HUMAN3D_STD,
     _load_checkpoint_into_model, generate_text_features_batch,
@@ -203,7 +205,8 @@ def _ensure_judge_helpers():
 # Model loading
 # ─────────────────────────────────────────────────────────────────────────────
 
-def load_motion_model(exp_dir: Path, ckpt: Path, device: torch.device):
+def load_motion_model(exp_dir: Path, ckpt: Path, device: torch.device,
+                      config=None, config_assets=None):
     """Load a MotionLab checkpoint and its CUSTOM138 normalization contract.
 
     Boundary conditioning is disabled so both compared routes perform pure
@@ -220,8 +223,7 @@ def load_motion_model(exp_dir: Path, ckpt: Path, device: torch.device):
         ``mean`` and ``std`` are float32 tensors shaped ``[138]`` on ``device``;
         and ``cfg`` is the effective OmegaConf configuration.
     """
-    cfg_paths = sorted(exp_dir.glob("config_*_train.yaml"))
-    cfg = OmegaConf.load(cfg_paths[-1])
+    cfg = resolve_runtime_config(exp_dir, config, config_assets)
     cfg.DATASET.CUSTOM138.USE_BOUNDARY_CONDITION = False
     dm = get_datasets(cfg)[0]
     model = get_model(cfg, dm)
@@ -435,15 +437,15 @@ def _load_or_generate(
 # Main pipeline
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _npz_path_for_run(pair_id: str, run_id: int) -> Path:
+def _npz_path_for_run(pair_id: str, run_id: int, out_dir: Path = OUT_DIR) -> Path:
     """Resolve a run cache path while preserving the legacy run-0 filename."""
     if run_id == 0:
         # Prefer the explicit run name, falling back to a legacy cache.
-        p = OUT_DIR / f"{pair_id}_run0.npz"
-        if not p.exists() and (OUT_DIR / f"{pair_id}.npz").exists():
-            return OUT_DIR / f"{pair_id}.npz"
+        p = out_dir / f"{pair_id}_run0.npz"
+        if not p.exists() and (out_dir / f"{pair_id}.npz").exists():
+            return out_dir / f"{pair_id}.npz"
         return p
-    return OUT_DIR / f"{pair_id}_run{run_id}.npz"
+    return out_dir / f"{pair_id}_run{run_id}.npz"
 
 
 def _agg_runs(run_evals: list[dict]) -> dict:
@@ -509,6 +511,24 @@ def main() -> None:
                         help="Seed the RNGs before the first run. Generation is stochastic; "
                              "without this each invocation differs. Omit to keep the unseeded "
                              "behaviour the reported numbers were averaged over.")
+    # Two generators are loaded, so the experiment/config/checkpoint triple is
+    # per-arm. All six used to be module constants under the training experiment
+    # directories, which are symlinks into a private workspace and do not resolve
+    # in a clone; every default below reproduces the old constant.
+    add_config_arguments(parser)
+    parser.add_argument("--eb-experiment-dir", default=str(EB_EXP_DIR),
+                        help="Event baseline experiment directory.")
+    parser.add_argument("--eb-checkpoint", default=str(EB_CKPT),
+                        help="Event baseline checkpoint.")
+    parser.add_argument("--fs-experiment-dir", default=str(FS_EXP_DIR),
+                        help="FullSeq experiment directory.")
+    parser.add_argument("--fs-config", default=None,
+                        help="Config yaml for the FullSeq arm; --config covers the event "
+                             "baseline arm. Same fallback rule as --config.")
+    parser.add_argument("--fs-checkpoint", default=str(FS_CKPT),
+                        help="FullSeq checkpoint.")
+    parser.add_argument("--out-dir", default=str(OUT_DIR),
+                        help="Directory the demo artifacts are written to.")
     args = parser.parse_args()
 
     if args.seed is not None:
@@ -517,15 +537,18 @@ def main() -> None:
         np.random.seed(args.seed)
         torch.manual_seed(args.seed)
 
+    out_dir = Path(args.out_dir)
     os.chdir(DATASETS_ROOT)   # Judge assets are resolved relative to ``datasets``.
 
     device = torch.device(DEVICE)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     run_ids = list(range(args.start_run, args.start_run + args.n_runs))
-    print(f"[demo] device={device}  runs={run_ids}  output → {OUT_DIR}")
+    print(f"[demo] device={device}  runs={run_ids}  output → {out_dir}")
 
     print("[demo] loading event baseline model (epoch=194)...")
-    eb_model, eb_mean, eb_std, eb_cfg = load_motion_model(EB_EXP_DIR, EB_CKPT, device)
+    eb_model, eb_mean, eb_std, eb_cfg = load_motion_model(
+        Path(args.eb_experiment_dir), Path(args.eb_checkpoint), device,
+        args.config, args.config_assets)
     smpl_model     = SMPLJoint(str(resolve_smpl_model_path(eb_cfg)), ext="npz")
     root_predictor = load_root_predictor_v3(
         cfg_path=ROOT_PREDICTOR_V1_CFG,
@@ -536,7 +559,9 @@ def main() -> None:
     )
 
     print("[demo] loading fullseq model (epoch=844)...")
-    fs_model, fs_mean, fs_std, _ = load_motion_model(FS_EXP_DIR, FS_CKPT, device)
+    fs_model, fs_mean, fs_std, _ = load_motion_model(
+        Path(args.fs_experiment_dir), Path(args.fs_checkpoint), device,
+        args.fs_config, args.config_assets)
 
     print("[demo] loading judge model...")
     _ensure_judge_helpers()
@@ -555,7 +580,7 @@ def main() -> None:
         pair_run_evals[pair_id] = {"eb": [], "fs": []}
 
         for run_id in run_ids:
-            npz_path = _npz_path_for_run(pair_id, run_id)
+            npz_path = _npz_path_for_run(pair_id, run_id, out_dir)
 
             eb_rr, fs_rr = _load_or_generate(
                 npz_path, fullseq_text,
@@ -582,7 +607,7 @@ def main() -> None:
             # Only run 0 receives previews to limit rendering cost.
             if run_id == 0:
                 for tag, rr in [("eb", eb_rr), ("fs", fs_rr)]:
-                    out_mp4 = OUT_DIR / f"{pair_id}_{tag}.mp4"
+                    out_mp4 = out_dir / f"{pair_id}_{tag}.mp4"
                     if not out_mp4.exists():
                         try:
                             joints = rotroot135_to_joints(rr)
@@ -655,11 +680,11 @@ def main() -> None:
     print(f"\n  detection failure rate  EB={eb_fail_pct:.1f}%({fail_eb}/{total_eb})  FS={fs_fail_pct:.1f}%({fail_fs}/{total_fs})")
     print(f"{'═'*106}")
 
-    out_json = OUT_DIR / "results_multirun.json"
+    out_json = out_dir / "results_multirun.json"
     with open(out_json, "w", encoding="utf-8") as fp:
         json.dump({"run_ids": run_ids, "pairs": agg_results}, fp, ensure_ascii=False, indent=2)
     print(f"\n[demo] results → {out_json}")
-    print(f"[demo] done → {OUT_DIR}")
+    print(f"[demo] done → {out_dir}")
 
 
 if __name__ == "__main__":

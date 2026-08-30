@@ -44,6 +44,8 @@ from rfmotion.data.get_data import get_datasets  # noqa: E402
 from models.smpl_joint import SMPLJoint  # type: ignore  # noqa: E402
 
 from infer_custom138_examples import (  # noqa: E402
+    add_config_arguments,
+    resolve_runtime_config,
     ROOT_PREDICTOR_V3_CKPT,
     ROOT_PREDICTOR_HUMAN3D_MEAN,
     ROOT_PREDICTOR_HUMAN3D_STD,
@@ -63,6 +65,7 @@ def parse_args() -> argparse.Namespace:
     """Parse MARDM test-split export options."""
     p = argparse.ArgumentParser(description="Export MARDM test-split generations to eval-format .npz")
     p.add_argument("--experiment-dir", required=True)
+    add_config_arguments(p, snapshot_pattern="config_*.yaml")
     p.add_argument("--checkpoint", default="")
     p.add_argument("--output-npz", default="")
     p.add_argument("--split", default="test")
@@ -176,10 +179,8 @@ def main() -> None:
 
     device = torch.device(args.device if torch.cuda.is_available() or args.device == "cpu" else "cpu")
     exp_dir = Path(args.experiment_dir).expanduser().resolve()
-    cfg_paths = sorted(exp_dir.glob("config_*.yaml"))
-    if not cfg_paths:
-        raise FileNotFoundError(f"No config_*.yaml found in {exp_dir}")
-    cfg = OmegaConf.load(cfg_paths[-1])
+    cfg = resolve_runtime_config(exp_dir, args.config, args.config_assets,
+                                 snapshot_pattern="config_*.yaml")
     print(f"[export] model_type={cfg.model.model_type}  condition_type={cfg.model.get('condition_type', 'text')}")
 
     checkpoint_path = Path(args.checkpoint).expanduser().resolve() if args.checkpoint else _find_best_checkpoint(exp_dir)

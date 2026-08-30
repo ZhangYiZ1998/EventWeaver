@@ -45,6 +45,8 @@ from models.smpl_joint import SMPLJoint  # type: ignore  # noqa: E402
 
 # reuse utilities from inference script
 from infer_custom138_examples import (  # noqa: E402
+    add_config_arguments,
+    resolve_runtime_config,
     ROOT_PREDICTOR_V3_CKPT,
     ROOT_PREDICTOR_HUMAN3D_MEAN,
     ROOT_PREDICTOR_HUMAN3D_STD,
@@ -69,6 +71,7 @@ def parse_args() -> argparse.Namespace:
     """
     p = argparse.ArgumentParser(description="Export test-split generations to eval-format .npz")
     p.add_argument("--experiment-dir", required=True)
+    add_config_arguments(p, snapshot_pattern="config_*.yaml")
     p.add_argument("--checkpoint", default="")
     p.add_argument("--output-npz", default="")
     p.add_argument("--split", default="test")
@@ -188,10 +191,8 @@ def main() -> None:
 
     device = torch.device(args.device if torch.cuda.is_available() or args.device == "cpu" else "cpu")
     exp_dir = Path(args.experiment_dir).expanduser().resolve()
-    cfg_paths = sorted(exp_dir.glob("config_*.yaml"))
-    if not cfg_paths:
-        raise FileNotFoundError(f"No config_*.yaml found in {exp_dir}")
-    cfg = OmegaConf.load(cfg_paths[-1])
+    cfg = resolve_runtime_config(exp_dir, args.config, args.config_assets,
+                                 snapshot_pattern="config_*.yaml")
 
     # Detect model condition_type from config to decide inference mode
     model_condition_type = str(cfg.model.get("condition_type", "text")).strip()

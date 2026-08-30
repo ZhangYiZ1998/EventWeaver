@@ -85,14 +85,18 @@ TARGET_EVENTS = [
 ]
 
 
-def load_model_and_dataset(exp_dir: str, ckpt: str, device: torch.device):
-    """Load the newest experiment config, first datamodule, and merged model.
+def load_model_and_dataset(exp_dir: str, ckpt: str, device: torch.device,
+                           config: str = None, config_assets: str = None):
+    """Load the experiment config, first datamodule, and merged model.
 
     Args:
-        exp_dir: Directory containing ``config_*.yaml``; the lexicographically
-            last file is selected.
+        exp_dir: Directory searched for ``config_*.yaml`` when ``config`` is not
+            given; the lexicographically last file is selected.
         ckpt: Stage-2 checkpoint understood by ``load_state_dict_and_meta``.
         device: Torch device receiving the model.
+        config: Explicit config yaml. Takes priority over the snapshot search,
+            and accepts a raw experiment yaml from ``motionlab/configs/``.
+        config_assets: ``assets.yaml`` used when ``config`` is a raw yaml.
 
     Returns:
         ``(model, cfg, datamodule)`` with the model in eval mode on ``device``.
@@ -105,12 +109,11 @@ def load_model_and_dataset(exp_dir: str, ckpt: str, device: torch.device):
     from rfmotion.data.get_data import get_datasets
     from rfmotion.stage2.verb_lora_utils import load_state_dict_and_meta
 
+    from infer_custom138_examples import resolve_runtime_config
+
     exp_dir = Path(exp_dir)
-    cfg_paths = sorted(exp_dir.glob("config_*.yaml"))
-    if not cfg_paths:
-        raise FileNotFoundError(f"No config_*.yaml found in {exp_dir}")
-    cfg = OmegaConf.load(str(cfg_paths[-1]))
-    print(f"[load_model] config: {cfg_paths[-1].name}")
+    cfg = resolve_runtime_config(exp_dir, config, config_assets,
+                                 snapshot_pattern="config_*.yaml")
 
     datasets = get_datasets(cfg)
     datamodule = datasets[0]
@@ -266,6 +269,8 @@ def run_inference_on_batch(model, batch: dict, device) -> dict:
 
 def main():
     """Load assets once and render every fixed semantic merged-event example."""
+    from infer_custom138_examples import add_config_arguments
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--exp-dir", default=(
         "experiments/rfmotion_seperate/debug--custom138_text_stage1_retrain_semantic_2gpu"
@@ -277,6 +282,7 @@ def main():
     parser.add_argument("--motion-root", default=(
         str(DATASETS_ROOT / "HumanML3D" / "single_motionnew")
     ))
+    add_config_arguments(parser, snapshot_pattern="config_*.yaml")
     parser.add_argument("--mean", default="datasets/custom138/Mean.npy")
     parser.add_argument("--std", default="datasets/custom138/Std.npy")
     parser.add_argument("--output-dir", default="vis_merged_events_output")
@@ -297,7 +303,8 @@ def main():
     std = np.where(std < 1e-8, 1.0, std)
 
     print("[vis] loading model + dataset (for model params only)...")
-    model, cfg, datamodule = load_model_and_dataset(args.exp_dir, args.checkpoint, device)
+    model, cfg, datamodule = load_model_and_dataset(
+        args.exp_dir, args.checkpoint, device, args.config, args.config_assets)
 
     print("[vis] loading SMPL...")
     smpl_model = load_smpl(cfg)
