@@ -10,12 +10,6 @@ control), plus the comparison-experiment code against two third-party methods, M
 MoLingo. Shared infrastructure (motion representation/normalization, the part-aware judge,
 event extraction/semantic parsing, cross-model evaluation scripts) lives in `common/`.
 
-> **Anonymity notice.** This is an anonymized release accompanying a paper under double-blind
-> review. Author names, affiliations, acknowledgements, funding information and the authors'
-> own infrastructure paths have been removed from the code, the documentation and the released
-> checkpoints alike. Please do not attempt to deanonymize it. The real author list, the citation
-> entry and the acknowledgements will be restored once the review concludes.
-
 > An early third model variant, the *event-context* branch, was explored in the paper but was
 > **abandoned and does not participate in the formal conclusions**. It has been removed from
 > this repository; the corresponding training/inference scripts are not published.
@@ -309,5 +303,6 @@ MPG) is in [`motionlab/rfmotion/PROVENANCE.md`](motionlab/rfmotion/PROVENANCE.md
 
 ## Citation
 
-A BibTeX citation will be added here once the paper is accepted (withheld during double-blind
-review to avoid revealing author identity).
+If you use this code, please cite the accompanying paper. A BibTeX entry with the publication
+venue will be added here once the paper appears; until then, cite this repository through
+[`CITATION.cff`](CITATION.cff).
